@@ -71,15 +71,42 @@ def draw_scene(ax, params: EpisodeParams, x_goal: float) -> None:
         sp.set_visible(False)
 
 
+# Paletas de color del vehiculo (cuerpo, detalles oscuros, cabina, asiento,
+# acento y techo). "rojo" es la original.
+VEHICLE_PALETTES: dict[str, dict[str, str]] = {
+    "rojo": {"body": "#c0393b", "body_dark": "#8e2a2c", "cabin": "#2e3a78",
+             "seat": "#1a1a1a", "accent": "#f2c14e", "roof": "#ececec"},
+    "verde": {"body": "#3f7d3a", "body_dark": "#2c5a29", "cabin": "#1f2a20",
+              "seat": "#1a1a1a", "accent": "#f2c230", "roof": "#ece6cc"},
+    "azul": {"body": "#2f6db5", "body_dark": "#1f4c82", "cabin": "#1b2a44",
+             "seat": "#1a1a1a", "accent": "#ffffff", "roof": "#dfe7f2"},
+    "naranja": {"body": "#e07b24", "body_dark": "#a9561a", "cabin": "#2b2b2b",
+                "seat": "#1a1a1a", "accent": "#3b3b3b", "roof": "#f4efe7"},
+    "amarillo": {"body": "#e3b22b", "body_dark": "#a9811c", "cabin": "#2b2b2b",
+                 "seat": "#1a1a1a", "accent": "#2b2b2b", "roof": "#f6f1df"},
+    "gris": {"body": "#8d949b", "body_dark": "#5f666c", "cabin": "#23282d",
+             "seat": "#1a1a1a", "accent": "#d9443b", "roof": "#eef0f2"},
+}
+# Formas de dibujo: tractor clasico (cabina abierta), tractor con cabina
+# cerrada, tractor estrecho de vinedo (sin cabina, con arco de seguridad) y
+# vehiculo utilitario compacto tipo Twizy.
+VEHICLE_SHAPES = ("clasico", "cabina", "vinedo", "utilitario")
+
+
 class VehicleArtist:
-    """Vehiculo vectorial desde arriba; `update(x, y, th, delta)` lo mueve."""
+    """Vehiculo vectorial desde arriba; `update(x, y, th, delta)` lo mueve.
+
+    `shape` elige el dibujo (VEHICLE_SHAPES) y `palette` el color
+    (VEHICLE_PALETTES). Todos respetan la huella del vehiculo (largo segun su
+    batalla) y giran las ruedas delanteras con la direccion.
+    """
 
     def __init__(self, ax, veh: VehicleParams, zorder: int = 6, alpha: float = 1.0,
-                 ghost: bool = False):
+                 ghost: bool = False, shape: str = "clasico", palette: str = "rojo"):
         self.ax = ax
         L, W = veh.L, veh.width
         hw, xr, xf = W / 2, -veh.rear_overhang, veh.L + veh.front_overhang
-        c = PALETTE
+        c = {**PALETTE, **VEHICLE_PALETTES[palette]}
         self._parts: list[tuple[object, tuple[float, float] | None]] = []
 
         def box(x, y, w, h, color, z, r=0.04, steer=None):
@@ -96,6 +123,9 @@ class VehicleArtist:
         if ghost:  # solo el contorno de la huella
             box(xr, -hw, xf - xr, W, None, zorder, r=0.12)
             return
+        if shape == "utilitario":
+            self._draw_utility(box, c, L, W, hw, xr, xf, zorder)
+            return
 
         rw_l, rw_w = min(0.66, 0.45 * L), 0.28  # rueda trasera
         fw_l, fw_w = min(0.46, 0.30 * L), 0.19  # rueda delantera
@@ -109,22 +139,51 @@ class VehicleArtist:
             box(-rw_l / 2, sgn * ry - rw_w / 2, rw_l, rw_w, c["tyre"], zorder + 1, r=0.07)
             box(L - fw_l / 2, sgn * fy - fw_w / 2, fw_l, fw_w, c["tyre"], zorder + 1, r=0.06,
                 steer=(L, sgn * fy))
-        # capo (de la cabina al frontal)
-        hood_w = 0.40 * W
+        # capo (de la cabina al frontal); el de vinedo es mas estrecho
+        hood_w = (0.32 if shape == "vinedo" else 0.40) * W
         box(0.35, -hood_w / 2, xf - 0.38, hood_w, c["body"], zorder + 2, r=0.10)
         box(0.40, -hood_w * 0.68, 0.45 * L, hood_w * 1.36, c["body"], zorder + 2, r=0.08)
-        box(0.55, -0.025, xf - 0.75, 0.05, c["body_dark"], zorder + 3, r=0.02)
+        stripe = c["accent"] if shape in ("cabina", "vinedo") else c["body_dark"]
+        box(0.55, -0.025, xf - 0.75, 0.05, stripe, zorder + 3, r=0.02)
         box(xf - 0.16, -hood_w * 0.35, 0.12, hood_w * 0.7, c["body_dark"], zorder + 3, r=0.04)
         # guardabarros traseros: mas cortos que la rueda y hacia dentro, para
         # que el neumatico asome por delante y por detras
+        fender_w = 0.22 if shape == "cabina" else 0.18
         for sgn in (-1, 1):
-            box(-rw_l * 0.36, sgn * (ry - 0.05) - 0.09, rw_l * 0.72, 0.18, c["body"],
+            box(-rw_l * 0.36, sgn * (ry - 0.05) - fender_w / 2, rw_l * 0.72, fender_w, c["body"],
                 zorder + 2, r=0.07)
-        # cabina y asiento
         cab_w = 0.62 * W
-        box(-0.22, -cab_w / 2, 0.72, cab_w, c["cabin"], zorder + 3, r=0.10)
-        box(-0.12, -cab_w * 0.3, 0.42, cab_w * 0.6, c["seat"], zorder + 4, r=0.06)
-        box(0.36, -cab_w * 0.42, 0.08, cab_w * 0.84, c["body"], zorder + 4, r=0.03)
+        if shape == "cabina":
+            # cabina cerrada vista desde arriba: cristales oscuros y techo claro
+            box(-0.30, -cab_w * 0.62, 0.86, cab_w * 1.24, c["cabin"], zorder + 3, r=0.10)
+            box(-0.24, -cab_w * 0.52, 0.74, cab_w * 1.04, c["roof"], zorder + 4, r=0.08)
+            box(0.38, -cab_w * 0.45, 0.06, cab_w * 0.9, c["body_dark"], zorder + 5, r=0.02)
+        elif shape == "vinedo":
+            # sin cabina: asiento, volante y arco de seguridad detras del asiento
+            box(-0.14, -cab_w * 0.32, 0.36, cab_w * 0.64, c["seat"], zorder + 3, r=0.08)
+            box(0.24, -0.09, 0.08, 0.18, c["seat"], zorder + 3, r=0.04)
+            box(-0.26, -cab_w * 0.55, 0.07, cab_w * 1.10, c["body_dark"], zorder + 4, r=0.02)
+        else:
+            # cabina abierta y asiento
+            box(-0.22, -cab_w / 2, 0.72, cab_w, c["cabin"], zorder + 3, r=0.10)
+            box(-0.12, -cab_w * 0.3, 0.42, cab_w * 0.6, c["seat"], zorder + 4, r=0.06)
+            box(0.36, -cab_w * 0.42, 0.08, cab_w * 0.84, c["body"], zorder + 4, r=0.03)
+
+    @staticmethod
+    def _draw_utility(box, c, L, W, hw, xr, xf, zorder) -> None:
+        """Vehiculo utilitario compacto (tipo Twizy): carroceria completa y parabrisas."""
+        wl, ww = min(0.42, 0.28 * L), 0.18
+        wy = hw - ww / 2
+        for sgn in (-1, 1):  # ruedas en las esquinas, asomando por los lados
+            box(-wl / 2, sgn * wy - ww / 2, wl, ww, c["tyre"], zorder, r=0.05)
+            box(L - wl / 2, sgn * wy - ww / 2, wl, ww, c["tyre"], zorder, r=0.05,
+                steer=(L, sgn * wy))
+        bw = 0.80 * W
+        box(xr + 0.04, -bw / 2, xf - xr - 0.08, bw, c["body"], zorder + 1, r=0.22)
+        box(xr + 0.10, -bw * 0.40, 0.20, bw * 0.80, c["body_dark"], zorder + 2, r=0.08)
+        box(0.12 * L, -bw * 0.40, 0.50 * L, bw * 0.80, c["roof"], zorder + 2, r=0.12)
+        box(0.62 * L, -bw * 0.38, 0.18 * L, bw * 0.76, c["cabin"], zorder + 2, r=0.06)
+        box(xf - 0.14, -bw * 0.30, 0.08, bw * 0.60, c["accent"], zorder + 2, r=0.03)
 
     def update(self, x: float, y: float, th: float, delta: float = 0.0) -> list:
         base = Affine2D().rotate(th).translate(x, y) + self.ax.transData

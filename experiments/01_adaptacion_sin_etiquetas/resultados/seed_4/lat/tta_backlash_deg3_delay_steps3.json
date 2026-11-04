@@ -1,0 +1,58 @@
+{
+ "student": "runs/F_lat_jepa/seed_4/student_best.pt",
+ "perturbation": {
+  "slope_bias_mps": 0.0,
+  "slip_long": 0.0,
+  "understeer": 0.0,
+  "backlash_deg": 3.0,
+  "lag_speed_gain": 0.0,
+  "deadband_mps": 0.0,
+  "delay_steps": 3
+ },
+ "before": 0.22608695652173913,
+ "before_ci95": [
+  0.15921531717670895,
+  0.31066728285560297
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "drive_success": 0.25,
+   "jepa_pred": 0.01995635587722063,
+   "exam_success": 0.24347826086956523
+  },
+  {
+   "round": 1,
+   "drive_success": 0.35,
+   "jepa_pred": 0.019440417103469373,
+   "exam_success": 0.24347826086956523
+  },
+  {
+   "round": 2,
+   "drive_success": 0.35,
+   "jepa_pred": 0.019075561811526618,
+   "exam_success": 0.23478260869565218
+  }
+ ],
+ "args": {
+  "student": "runs/F_lat_jepa/seed_4/student_best.pt",
+  "config": "configs/train_F_lat_jepa.yaml",
+  "perturbation": [
+   "backlash_deg=3",
+   "delay_steps=3"
+  ],
+  "episodes": 40,
+  "rounds": 3,
+  "grad_steps": 300,
+  "lr": 0.0003,
+  "anchor": 1.0,
+  "layers": "fc",
+  "regimes": [
+   "id",
+   "ood_dynamics"
+  ],
+  "seed": 4,
+  "limit": null,
+  "out": "experiments/01_adaptacion_sin_etiquetas/resultados/seed_4/lat"
+ }
+}

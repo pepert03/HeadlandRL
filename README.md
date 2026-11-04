@@ -35,7 +35,26 @@ The study systematically measures **how randomizing the crop geometry and the ve
 
 Nominal scenario: Twizy with a 1.69 m wheelbase and 26° maximum steering (3.47 m minimum turning radius), a 6 m headland and an adjacent target row 2.5 m away. With the vehicle's real footprint **there is no forward-only manoeuvre**, so the policy has to use reverse.
 
-> Step A is the study's **lower baseline**: the policy has only ever seen this scenario. What makes it a baseline is evaluating it in the out-of-distribution regimes, which is still to be done.
+### Out-of-distribution exam
+
+Every condition is evaluated on the same fixed set of 300 scenarios (`data/eval/eval_set_v1.json`), each labelled feasible or infeasible by the Hybrid A* planner. A manoeuvre counts as feasible only if it needs at most 5 segments: with unlimited reverse, almost any headland can be solved with many back-and-forth segments, which is not acceptable in practice.
+
+| Regime | Success | Collision | Timeout |
+|---|---|---|---|
+| In-distribution (training ranges of B–D) | 2 % | 93 % | 5 % |
+| OOD geometry | 0 % | 97 % | 3 % |
+| OOD dynamics | 0 % | 90 % | 10 % |
+| OOD joint | 2 % | 88 % | 10 % |
+| Feasibility boundary (0/23 infeasible cases recognized) | 0 % | 100 % | 0 % |
+| Nominal + small start-pose noise (control) | 40 % | 60 % | 0 % |
+
+<p align="center">
+  <img src="docs/media/examen_A_nominal_fallo.gif" alt="Nominal scenario with a small start offset: the vehicle enters the target row misaligned and collides" width="240">
+  &nbsp;&nbsp;
+  <img src="docs/media/examen_A_id_fallo.gif" alt="Target two rows away: the vehicle repeats the trained manoeuvre and ends up facing the wrong row" width="240">
+</p>
+
+Step A has **memorized a trajectory** rather than learned to drive: it repeats the same turn when the target is two rows away (right) and does not correct a 15 cm start offset, entering the target row misaligned (left). This is the expected behaviour of the **lower baseline**; steps B–F measure how much training variety fixes it.
 
 ## How it works
 
@@ -100,7 +119,10 @@ Step A:
 uv run python scripts/plan_reference.py      # only if data/references/reference_A.npy is missing (~1 min)
 uv run python scripts/train.py --config configs/train_A.yaml --seed 0
 uv run python scripts/evaluate.py --model runs/A/seed_0/best_model.zip --episodes 20
+uv run python scripts/evaluate_regimes.py --model runs/A/seed_0/best_model.zip   # exam on the 5 regimes
 ```
+
+The scenario set is built once with `uv run python scripts/build_eval_set.py` (~12 min on 8 cores).
 
 Visualization:
 
@@ -119,6 +141,7 @@ configs/
   env_default.yaml         # ranges from the proposal and implementation decisions
   train_A.yaml             # step A: PPO, curriculum, reward
 data/references/           # expert references for backplay
+data/eval/                 # fixed exam scenario set
 docs/media/                # GIFs and images for this README
 src/headland_rl/
   config.py                # build_env(cfg): the same environment for training, evaluation and visualization
@@ -130,11 +153,15 @@ src/headland_rl/
     randomization.py       # randomization modes A-D and evaluation regimes
     geometry.py            # poses, footprint collisions, feasibility
     dubins.py              # Dubins paths
-  classical/pure_pursuit.py  # classical Dubins + Pure Pursuit method
+  classical/
+    hybrid_astar.py        # Hybrid A* with footprint and segment limit
+    pure_pursuit.py        # classical Dubins + Pure Pursuit method
 scripts/
   train.py                 # PPO (SB3) with adaptive curriculum and SubprocVecEnv
   evaluate.py              # main metrics -> CSV + JSON
-  plan_reference.py        # Hybrid A* with the vehicle footprint
+  plan_reference.py        # Hybrid A* reference for backplay
+  build_eval_set.py        # fixed exam scenarios with feasibility labels
+  evaluate_regimes.py      # exam of a policy on the 5 regimes
   visualize_policy.py      # animation (GIF/MP4/window)
   diag/                    # one-off probes and checks
 tests/
@@ -147,7 +174,8 @@ runs/                      # training outputs (not versioned)
 - [x] Parameterized environment with modes A–D and privileged observation E
 - [x] Simulator tuned to the Twizy: speed, footprint and gear changes
 - [x] Step A: PPO solves the nominal scenario
-- [ ] Evaluation by regime (ID, geometric, dynamics and joint OOD, feasibility boundary)
+- [x] Evaluation by regime (ID, geometric, dynamics and joint OOD, feasibility boundary) on a fixed, planner-labelled scenario set
+- [ ] Several training seeds per condition
 - [ ] Per-episode backplay reference (Hybrid A* or Reeds–Shepp), needed for B–F
 - [ ] Classical baseline with reverse (planner + tracker); the current one only drives forward
 - [ ] Steps B–E with several seeds and statistical tests

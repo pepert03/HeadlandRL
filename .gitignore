@@ -28,3 +28,6 @@ wandb/
 # PDFs e imagenes sueltos en la raiz (articulos, guias)
 /*.pdf
 /*.jpg
+
+# Pesos de modelos dentro de los resultados de experimentos (como runs/)
+experiments/**/*.pt

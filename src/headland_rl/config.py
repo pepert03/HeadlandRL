@@ -19,7 +19,8 @@ def build_env(cfg: dict, seed: int | None = None, **overrides) -> gym.Env:
     """Entorno identico al de entrenamiento; `overrides` pisa argumentos del env.
 
     Con `normalize_actions: true` en la config se envuelve en NormalizedActions
-    (la politica actua en [-1, 1]); el entorno base queda en `env.unwrapped`.
+    (la politica actua en [-1, 1]); con `history_len: H`, ademas, en HistoryObs.
+    El entorno base queda en `env.unwrapped`.
     """
     ec = cfg.get("env", {})
     ref = cfg.get("reference", None)
@@ -33,10 +34,19 @@ def build_env(cfg: dict, seed: int | None = None, **overrides) -> gym.Env:
         fixed_vehicle=VehicleParams(**ec["fixed_vehicle"]) if ec.get("fixed_vehicle") else None,
         fixed_crop=CropParams(**ec["fixed_crop"]) if ec.get("fixed_crop") else None,
         reference_poses=np.load(ref) if ref else None,
+        scenario_library=cfg.get("scenario_library"),
+        # dinamica no modelada muestreada en cada episodio (experimentos 01/05/06)
+        unmodeled_level=float(cfg.get("unmodeled_level", 0.0)),
+        privileged_unmodeled=bool(cfg.get("privileged_unmodeled", False)),
         **ec.get("reward", {}),
     )
     kwargs.update(overrides)
     env = HeadlandTurnEnv(**kwargs)
     if cfg.get("normalize_actions", False):
         env = NormalizedActions(env)
+    if cfg.get("history_len"):
+        # historial (obs base, accion) para el paso F y la variante de D con memoria
+        from .adaptation import HistoryObs
+
+        env = HistoryObs(env, int(cfg["history_len"]))
     return env

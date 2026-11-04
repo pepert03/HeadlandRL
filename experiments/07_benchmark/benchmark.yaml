@@ -1,0 +1,15 @@
+# Entradas del benchmark. type: sb3 | student | python
+# config: entorno con la observacion que espera el modelo.
+# seeds: rutas con {seed}; se evalua cada semilla y se agrega media ± desviacion.
+entries:
+  - {name: A2, type: sb3, model: "runs/A2/seed_{seed}/best_model.zip", config: configs/train_A2.yaml, seeds: [0, 1, 2, 3, 4]}
+  - {name: B, type: sb3, model: "runs/B/seed_{seed}/best_model.zip", config: configs/train_B.yaml, seeds: [0, 1, 2, 3, 4]}
+  - {name: C, type: sb3, model: "runs/C/seed_{seed}/best_model.zip", config: configs/train_C.yaml, seeds: [0, 1, 2, 3, 4]}
+  - {name: D, type: sb3, model: "runs/D/seed_{seed}/best_model.zip", config: configs/train_D.yaml, seeds: [0, 1, 2, 3, 4]}
+  - {name: D_hist, type: sb3, model: "runs/D_hist/seed_{seed}/best_model.zip", config: configs/train_D_hist.yaml, seeds: [0, 1, 2, 3, 4]}
+  - {name: E (oraculo), type: sb3, model: "runs/E/seed_{seed}/best_model.zip", config: configs/train_E.yaml, seeds: [0, 1, 2, 3, 4]}
+  - {name: F (mapa), type: student, model: "runs/F/seed_{seed}/student_best.pt", config: configs/train_F.yaml, geometry: map, seeds: [0, 1, 2, 3, 4]}
+  - {name: F (ciego), type: student, model: "runs/F/seed_{seed}/student_best.pt", config: configs/train_F.yaml, geometry: blind, seeds: [0, 1, 2, 3, 4]}
+  - {name: F-JEPA (mapa), type: student, model: "runs/F_jepa/seed_{seed}/student_best.pt", config: configs/train_F_jepa.yaml, geometry: map, seeds: [0, 1, 2, 3, 4]}
+  - {name: clasico_real, type: python, model: "clasico:make_policy", kwargs: {vehicle: real}, config: configs/train_D.yaml}
+  - {name: clasico_nominal, type: python, model: "clasico:make_policy", kwargs: {vehicle: nominal}, config: configs/train_D.yaml}

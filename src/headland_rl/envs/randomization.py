@@ -8,9 +8,14 @@ Condiciones del report (entrenamiento):
   E (privileged): como D, pero la politica recibe mu (se gestiona en el env
       con el flag `privileged=True`, no aqui).
 
-Evaluacion (regimenes ID / OOD): pendiente de la fase de evaluacion.
-Aqui solo se dejan definidos los nombres y un helper para desplazar rangos
-fuera de distribucion, sin fijar valores finales.
+Evaluacion (5 regimenes del protocolo), ver `sample_eval_params`:
+  id:               todo dentro de los rangos de entrenamiento (los de D).
+  ood_geometry:     vehiculo dentro; al menos un parametro del cultivo fuera.
+  ood_dynamics:     cultivo dentro; al menos un parametro del vehiculo fuera.
+  ood_joint:        al menos uno fuera en cada eje.
+  feasibility_edge: radio de giro grande + cabecera estrecha, cerca del
+                    limite fisico (la factibilidad la etiqueta el planificador).
+Los rangos fuera de distribucion son decisiones v0 (no estan en el report).
 """
 from __future__ import annotations
 
@@ -34,6 +39,10 @@ class EvalRegime(str, Enum):
     OOD_DYNAMICS = "ood_dynamics"
     OOD_JOINT = "ood_joint"
     FEASIBILITY_EDGE = "feasibility_edge"
+    # Diagnostico, no es del protocolo: el escenario fijo (el de A) solo con el
+    # ruido de la pose de salida. Separa "falla por el ruido" de "falla porque
+    # cambia el escenario". Va el ultimo para no alterar el muestreo de los demas.
+    NOMINAL = "nominal"
 
 
 def _uniform(rng: np.random.Generator, lo: float, hi: float) -> float:
@@ -90,32 +99,83 @@ def sample_episode_params(
     return EpisodeParams(vehicle=vehicle, crop=crop)
 
 
-def ood_ranges(
-    base: DomainRanges,
-    axis: str,
-    shift: float = 0.2,
-) -> DomainRanges:
-    """Helper provisional para evaluacion OOD (fase 7).
+# Rangos fuera de distribucion (decision v0): intervalos que rodean a los de
+# entrenamiento. Sin calles mas estrechas que 1.8 m: con la huella del Twizy
+# (1.23 m + filas de 0.5 m) el vehiculo no cabe, no seria un examen sino un
+# caso imposible.
+OOD_RANGES: dict[str, list[tuple[float, float]]] = {
+    "row_spacing": [(3.2, 3.8)],
+    "headland_width": [(10.0, 13.0)],
+    "n_lanes": [(5, 6)],
+    "L": [(1.2, 1.4), (2.0, 2.3)],
+    "delta_max_deg": [(15.0, 20.0), (35.0, 40.0)],
+    "tau_v": [(0.5, 0.8)],
+    "tau_delta": [(0.8, 1.2)],
+}
+GEOMETRY_KEYS = ("row_spacing", "headland_width", "n_lanes")
+DYNAMICS_KEYS = ("L", "delta_max_deg", "tau_v", "tau_delta")
 
-    Desplaza los rangos del eje indicado ("geometry" o "dynamics") una
-    fraccion `shift` del ancho del rango hacia arriba. Es un placeholder:
-    los valores finales de OOD se fijaran al definir las particiones de
-    evaluacion (fase 4 del plan).
-    """
-    import dataclasses
+# Frontera de factibilidad (decision v0): vehiculo de giro amplio
+# (Rmin entre ~3.7 y ~5.5 m) y cabecera de 3 a 6 m, calle adyacente.
+EDGE_RANGES: dict[str, tuple[float, float]] = {
+    "L": (1.8, 2.0),
+    "delta_max_deg": (20.0, 26.0),
+    "headland_width": (3.0, 6.0),
+}
 
-    out = dataclasses.replace(base)
-    if axis == "geometry":
-        w_s = base.row_spacing[1] - base.row_spacing[0]
-        w_h = base.headland_width[1] - base.headland_width[0]
-        out.row_spacing = (base.row_spacing[1], base.row_spacing[1] + w_s * shift)
-        out.headland_width = (
-            base.headland_width[1],
-            base.headland_width[1] + w_h * shift,
-        )
-    elif axis == "dynamics":
-        w_tau = base.tau_v[1] - base.tau_v[0]
-        out.tau_v = (base.tau_v[1], base.tau_v[1] + w_tau * shift)
+
+def _sample_value(rng: np.random.Generator, key: str, ranges: DomainRanges, ood: bool):
+    if ood:
+        intervals = OOD_RANGES[key]
+        lo, hi = intervals[int(rng.integers(len(intervals)))]
     else:
-        raise ValueError(f"axis desconocido: {axis}")
-    return out
+        lo, hi = getattr(ranges, key)
+    if key == "n_lanes":
+        return int(rng.integers(int(lo), int(hi) + 1))
+    return _uniform(rng, lo, hi)
+
+
+def _sample_axis(rng: np.random.Generator, keys, ranges: DomainRanges, ood: bool) -> dict:
+    """Valores de un eje; si `ood`, cada parametro sale fuera con p=0.5 y al menos uno."""
+    out_flags = [False] * len(keys)
+    if ood:
+        out_flags = [bool(rng.random() < 0.5) for _ in keys]
+        if not any(out_flags):
+            out_flags[int(rng.integers(len(keys)))] = True
+    return {k: _sample_value(rng, k, ranges, o) for k, o in zip(keys, out_flags)}
+
+
+def sample_eval_params(
+    regime: EvalRegime | str,
+    rng: np.random.Generator,
+    fixed_vehicle: VehicleParams,
+    fixed_crop: CropParams,
+    ranges: DomainRanges,
+) -> EpisodeParams:
+    """Parametros de un escenario de evaluacion para el regimen dado.
+
+    Comun a todas las condiciones (A-F y el baseline clasico): el examen es el
+    mismo para todas. Las dimensiones fisicas del vehiculo (anchura, voladizos,
+    velocidades, tiempo de cambio de marcha) quedan las del vehiculo fijo.
+    """
+    regime = EvalRegime(regime)
+    if regime == EvalRegime.NOMINAL:
+        return EpisodeParams(vehicle=replace(fixed_vehicle), crop=replace(fixed_crop))
+    if regime == EvalRegime.FEASIBILITY_EDGE:
+        geo = {
+            "row_spacing": _uniform(rng, *ranges.row_spacing),
+            "headland_width": _uniform(rng, *EDGE_RANGES["headland_width"]),
+            "n_lanes": 1,
+        }
+        dyn = {
+            "L": _uniform(rng, *EDGE_RANGES["L"]),
+            "delta_max_deg": _uniform(rng, *EDGE_RANGES["delta_max_deg"]),
+            "tau_v": _uniform(rng, *ranges.tau_v),
+            "tau_delta": _uniform(rng, *ranges.tau_delta),
+        }
+    else:
+        ood_geo = regime in (EvalRegime.OOD_GEOMETRY, EvalRegime.OOD_JOINT)
+        ood_dyn = regime in (EvalRegime.OOD_DYNAMICS, EvalRegime.OOD_JOINT)
+        geo = _sample_axis(rng, GEOMETRY_KEYS, ranges, ood_geo)
+        dyn = _sample_axis(rng, DYNAMICS_KEYS, ranges, ood_dyn)
+    return EpisodeParams(vehicle=replace(fixed_vehicle, **dyn), crop=replace(fixed_crop, **geo))

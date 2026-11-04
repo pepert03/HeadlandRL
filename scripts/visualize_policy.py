@@ -30,10 +30,10 @@ from headland_rl.envs.geometry import start_pose
 from headland_rl.viz import PALETTE, VehicleArtist, draw_scene, split_by_direction
 
 
-def rollout(env, policy, seed: int) -> dict:
+def rollout(env, policy, seed: int, options: dict | None = None) -> dict:
     """Ejecuta un episodio y guarda todo lo necesario para dibujarlo."""
     base = env.unwrapped  # estado y ordenes fisicas, con o sin NormalizedActions
-    obs, _ = env.reset(seed=seed)
+    obs, _ = env.reset(seed=seed, options=options)
     rec = {"state": [base._state.copy()], "cmd": [np.zeros(2)], "gear": [base._gear]}
     done = False
     while not done:
@@ -45,7 +45,8 @@ def rollout(env, policy, seed: int) -> dict:
         rec["gear"].append(base._gear)
     rec = {k: np.array(v) for k, v in rec.items()}
     rec["info"], rec["params"], rec["goal"] = info, base.get_params(), base.get_goal()
-    rec["ref"] = base._ref_override  # referencia del planificador (None si no hay)
+    # referencia del planificador del episodio (el entorno la anula si no es suya)
+    rec["ref"] = base._ref_override
     return rec
 
 
@@ -174,6 +175,9 @@ def main() -> None:
     ap.add_argument("--out", default=None, help=".gif o .mp4 (mp4 necesita ffmpeg)")
     ap.add_argument("--scene-only", action="store_true", help="solo la escena, sin graficas")
     ap.add_argument("--dpi", type=int, default=100)
+    ap.add_argument("--eval-set", default="data/eval/eval_set_v1.json")
+    ap.add_argument("--scenario", type=int, nargs="*", default=None,
+                    help="ids de escenarios del conjunto de examen (en vez de --seed/--episodes)")
     args = ap.parse_args()
 
     if not args.show:
@@ -196,8 +200,20 @@ def main() -> None:
         policy = lambda obs: model.predict(obs, deterministic=not args.stochastic)[0]  # noqa: E731
         stem = Path(args.model).with_suffix("")
 
+    scenarios = None
+    if args.scenario:
+        import json
+
+        from headland_rl.envs.params import CropParams, EpisodeParams, VehicleParams
+
+        by_id = {sc["id"]: sc for sc in json.load(open(args.eval_set, encoding="utf-8"))["scenarios"]}
+        scenarios = [{"params": EpisodeParams(vehicle=VehicleParams(**by_id[i]["params"]["vehicle"]),
+                                              crop=CropParams(**by_id[i]["params"]["crop"])),
+                      "start": by_id[i]["start"]} for i in args.scenario]
+        args.episodes = len(scenarios)
+
     for ep in range(args.episodes):
-        rec = rollout(env, policy, args.seed + ep)
+        rec = rollout(env, policy, args.seed + ep, scenarios[ep] if scenarios else None)
         info, p = rec["info"], rec["params"]
         title = (f"{Path(args.model).name}  [{base.dr_mode.value}]  seed={args.seed + ep}\n"
                  f"H={p.crop.headland_width:.1f}m  calles={p.crop.n_lanes}x{p.crop.row_spacing:.2f}m  "

@@ -20,6 +20,7 @@ Se documenta en la fase 4 (definicion de recompensa) del plan.
 from __future__ import annotations
 
 import math
+from collections import deque
 from typing import Any
 
 import gymnasium as gym
@@ -40,6 +41,7 @@ from .geometry import (
 from .dubins import dubins_path_length, dubins_reference_poses
 from .params import CropParams, DomainRanges, EpisodeParams, InitNoise, VehicleParams
 from .randomization import DRMode, sample_episode_params
+from .unmodeled import MAX_UNMODELED, UnmodeledDynamics, sample_unmodeled
 
 
 DEFAULT_DELTA_ABS_DEG = 35.0  # techo del espacio de accion (fijo p/ DR)
@@ -91,11 +93,28 @@ class HeadlandTurnEnv(gym.Env):
         w_gear_switch: float = 0.0,
         v_max_cap: float | None = None,
         reference_poses: np.ndarray | list | None = None,
+        # biblioteca de escenarios con su camino guia (pasos B-F): si se da, cada
+        # episodio de entrenamiento usa un escenario y una referencia de ella
+        scenario_library: str | None = None,
+        # dinamica NO modelada (experimentos 01/02/06): fija para todos los
+        # episodios (`unmodeled`) o muestreada en cada reset con `unmodeled_level`
+        # en (0, 1]; reset(options={"unmodeled": ...}) la fija para un episodio.
+        unmodeled: UnmodeledDynamics | None = None,
+        unmodeled_level: float = 0.0,
+        # con privileged=True, anade al vector privilegiado los 7 valores de la
+        # dinamica no modelada (normalizados con su maximo): oraculo E_lat
+        privileged_unmodeled: bool = False,
         render_mode: str | None = None,
     ):
         super().__init__()
         self.dr_mode = DRMode(dr_mode)
+        self._unmodeled_fixed = unmodeled
+        self.unmodeled_level = unmodeled_level
+        self.unmodeled = unmodeled or UnmodeledDynamics()
+        self._cmd_queue: deque = deque()
+        self._bl_delta = 0.0  # angulo efectivo de las ruedas con holgura
         self.privileged = privileged
+        self.privileged_unmodeled = privileged and privileged_unmodeled
         self.dt = dt
         self.max_steps = max_steps
         self.fixed_vehicle = fixed_vehicle or VehicleParams()
@@ -145,15 +164,14 @@ class HeadlandTurnEnv(gym.Env):
         self._speed_1 = curr_speed_1
         # Referencia experta opcional para backplay (p.ej. 3 puntos): si se da,
         # el spawn usa estas poses en lugar de la referencia Dubins.
-        self._ref_override = None if reference_poses is None else np.asarray(reference_poses, dtype=np.float64)
-        self._ref_dir = None  # sentido de marcha (+1/-1) de cada pose de la referencia
-        self._ref_ds = 0.1
-        if self._ref_override is not None and len(self._ref_override) > 1:
-            r = self._ref_override
-            step = np.diff(r[:, :2], axis=0)
-            d = np.sign(step[:, 0] * np.cos(r[:-1, 2]) + step[:, 1] * np.sin(r[:-1, 2]))
-            self._ref_dir = np.append(d, d[-1]).astype(int)
-            self._ref_ds = float(np.mean(np.hypot(step[:, 0], step[:, 1])))
+        self._fixed_ref = None if reference_poses is None else np.asarray(reference_poses, dtype=np.float64)
+        self._set_reference(self._fixed_ref)
+        self._library = None
+        if scenario_library is not None:
+            from .library import ScenarioLibrary
+
+            self._library = ScenarioLibrary(scenario_library)
+        self._scenario_idx = -1
         self._ref_idx = 0
         self._at_frontier = True
         self.render_mode = render_mode
@@ -183,8 +201,9 @@ class HeadlandTurnEnv(gym.Env):
             [20, 20, 1, 1, v_hi, d_abs, 20, 20, 1, 1, 1, 1], dtype=np.float32
         )
         if privileged:
-            low = np.concatenate([base_low, np.zeros(7, dtype=np.float32)])
-            high = np.concatenate([base_high, np.ones(7, dtype=np.float32)])
+            n_priv = 14 if self.privileged_unmodeled else 7
+            low = np.concatenate([base_low, np.zeros(n_priv, dtype=np.float32)])
+            high = np.concatenate([base_high, np.ones(n_priv, dtype=np.float32)])
         else:
             low, high = base_low, base_high
         self.observation_space = spaces.Box(low=low, high=high, dtype=np.float32)
@@ -213,17 +232,33 @@ class HeadlandTurnEnv(gym.Env):
         opts = options or {}
 
         # Permite forzar params concretos (util en evaluacion)
+        lib_start = None
         if "params" in opts and isinstance(opts["params"], EpisodeParams):
             self.params = opts["params"]
+            # la referencia solo vale para su propio escenario (en el examen, no)
+            own = self.params.vehicle == self.fixed_vehicle and self.params.crop == self.fixed_crop
+            self._set_reference(self._fixed_ref if own and self._library is None else None)
+        elif self._library is not None:
+            self._scenario_idx = int(self._rng.integers(len(self._library)))
+            self.params, lib_start, ref = self._library.get(self._scenario_idx)
+            self._set_reference(ref)
         else:
             self.params = sample_episode_params(
                 self.dr_mode, self._rng,
                 self.fixed_vehicle, self.fixed_crop, self.ranges,
             )
+            if self._ref_override is not self._fixed_ref:
+                self._set_reference(self._fixed_ref)
 
         s0 = start_pose(self.params)
+        if lib_start is not None and "start" not in opts:
+            # salida de la biblioteca: ya lleva su ruido y es donde empieza la referencia
+            opts = {**opts, "start": lib_start}
         rand_geom = self.dr_mode in (DRMode.GEOMETRY, DRMode.JOINT)
-        if rand_geom and not self._curr_on:
+        if "start" in opts:
+            # pose de salida fijada (evaluacion: todas las politicas arrancan igual)
+            s0 = np.asarray(opts["start"], dtype=np.float64)
+        elif rand_geom and not self._curr_on:
             s0 = s0 + np.array(
                 [
                     self._rng.normal(0, self.init_noise.x_std),
@@ -258,10 +293,22 @@ class HeadlandTurnEnv(gym.Env):
         self._trail = [(float(s0[0]), float(s0[1]))]
         self._min_row_dist = math.inf
 
+        # dinamica no modelada del episodio: opcion > muestreo por nivel > fija > ninguna
+        if "unmodeled" in opts:
+            self.unmodeled = opts["unmodeled"] or UnmodeledDynamics()
+        elif self.unmodeled_level > 0:
+            self.unmodeled = sample_unmodeled(self._rng, self.unmodeled_level)
+        else:
+            self.unmodeled = self._unmodeled_fixed or UnmodeledDynamics()
+        self._cmd_queue = deque([(0.0, 0.0)] * int(self.unmodeled.delay_steps))
+        self._bl_delta = 0.0
+
         obs = self._get_obs()
         # vars() y no asdict(): los campos son escalares y asdict copia en
         # profundidad en cada reset (caro con los episodios de 1 paso del backplay)
         info = {"params": vars(self.params.vehicle) | vars(self.params.crop)}
+        if self.unmodeled.active():
+            info["unmodeled"] = self.unmodeled.as_dict()
         return obs, info
 
     def step(self, action: np.ndarray):
@@ -275,6 +322,14 @@ class HeadlandTurnEnv(gym.Env):
         v_cmd = float(np.clip(action[0], -v_rev, v_lim))
         d_lim = self.params.vehicle.delta_max
         delta_cmd = float(np.clip(action[1], -d_lim, d_lim))
+
+        # Dinamica no modelada sobre la orden: retardo y zona muerta del acelerador
+        un = self.unmodeled
+        if un.delay_steps > 0:
+            self._cmd_queue.append((v_cmd, delta_cmd))
+            v_cmd, delta_cmd = self._cmd_queue.popleft()
+        if un.deadband_mps > 0 and abs(v_cmd) < un.deadband_mps:
+            v_cmd = 0.0
 
         # Cambio de marcha: si la orden pide el sentido contrario a la marcha
         # engranada, el vehiculo frena hasta parar y espera gear_switch_time
@@ -298,16 +353,33 @@ class HeadlandTurnEnv(gym.Env):
         # Dinamica de primer orden, discretizacion exacta con orden constante
         # durante dt (estable para cualquier dt/tau, a diferencia de Euler)
         a_v = 1.0 - math.exp(-self.dt / max(self.params.vehicle.tau_v, 1e-6))
-        a_d = 1.0 - math.exp(-self.dt / max(self.params.vehicle.tau_delta, 1e-6))
+        # direccion mas lenta a velocidad (no modelada); con lag_speed_gain=0 es tau_delta
+        tau_d = self.params.vehicle.tau_delta * (1.0 + un.lag_speed_gain * abs(v) / self.params.vehicle.v_max)
+        a_d = 1.0 - math.exp(-self.dt / max(tau_d, 1e-6))
+        # pendiente hacia +y: solo mientras hay consigna (parado, el lazo mantiene la posicion)
+        if un.slope_bias_mps > 0 and v_target != 0.0:
+            v_target = v_target - un.slope_bias_mps * math.sin(th)
         v = v + (v_target - v) * a_v
         delta = delta + (delta_cmd - delta) * a_d
         delta = float(np.clip(delta, -d_lim, d_lim))
         v = float(np.clip(v, -v_rev, self.params.vehicle.v_max))
 
+        # holgura de la direccion: las ruedas solo siguen al actuador fuera de la banda
+        delta_eff = delta
+        if un.backlash_deg > 0:
+            b = math.radians(un.backlash_deg)
+            if delta > self._bl_delta + b:
+                self._bl_delta = delta - b
+            elif delta < self._bl_delta - b:
+                self._bl_delta = delta + b
+            delta_eff = self._bl_delta
+        # deslizamiento y subviraje: lo que marcan las ruedas (observado) no es lo que avanza
+        v_disp = v * (1.0 - un.slip_long)
+
         L = self.params.vehicle.L
-        x = x + v * math.cos(th) * self.dt
-        y = y + v * math.sin(th) * self.dt
-        th = th + (v / L) * math.tan(delta) * self.dt
+        x = x + v_disp * math.cos(th) * self.dt
+        y = y + v_disp * math.sin(th) * self.dt
+        th = th + (v_disp / L) * math.tan(delta_eff) * (1.0 - un.understeer) * self.dt
         th = wrap_angle(th)
         self._state = np.array([x, y, th, v, delta])
         self._steps += 1
@@ -322,7 +394,8 @@ class HeadlandTurnEnv(gym.Env):
             self._min_row_dist, footprint_min_row_distance(x, y, th, self.params, pts)
         )
 
-        success = (dpos < self._cur_pos) and (dtheta < self._cur_ang)
+        # llegar a la tolerancia rozando una fila en el mismo paso no es un exito
+        success = (dpos < self._cur_pos) and (dtheta < self._cur_ang) and not collided
         timeout = self._steps >= self.max_steps
         terminated = bool(success or collided)
         truncated = bool((not terminated) and timeout)
@@ -394,6 +467,11 @@ class HeadlandTurnEnv(gym.Env):
             return base
         mu = np.array(self.params.as_privileged_vector(), dtype=np.float32)
         mu_norm = self._normalize_privileged(mu)
+        if self.privileged_unmodeled:
+            un = self.unmodeled.as_dict()
+            mx = MAX_UNMODELED.as_dict()
+            mu_norm = np.concatenate([mu_norm, np.array(
+                [np.clip(float(un[k]) / mx[k], 0.0, 1.0) for k in mx], dtype=np.float32)])
         return np.concatenate([base, mu_norm]).astype(np.float32)
 
     def _normalize_privileged(self, mu: np.ndarray) -> np.ndarray:
@@ -408,6 +486,18 @@ class HeadlandTurnEnv(gym.Env):
         for i, ((lo, hi), val) in enumerate(zip(bounds, mu)):
             out[i] = float(np.clip((val - lo) / (hi - lo + 1e-9), 0.0, 1.0))
         return out
+
+    def _set_reference(self, poses: np.ndarray | None) -> None:
+        """Referencia del planificador del episodio (backplay y progreso)."""
+        self._ref_override = None if poses is None else np.asarray(poses, dtype=np.float64)
+        self._ref_dir = None  # sentido de marcha (+1/-1) de cada pose de la referencia
+        self._ref_ds = 0.1
+        if self._ref_override is not None and len(self._ref_override) > 1:
+            r = self._ref_override
+            step = np.diff(r[:, :2], axis=0)
+            d = np.sign(step[:, 0] * np.cos(r[:-1, 2]) + step[:, 1] * np.sin(r[:-1, 2]))
+            self._ref_dir = np.append(d, d[-1]).astype(int)
+            self._ref_ds = float(np.mean(np.hypot(step[:, 0], step[:, 1])))
 
     def _ref_progress(self) -> float:
         """Avance [m] a lo largo de la referencia desde el paso anterior.

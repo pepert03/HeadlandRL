@@ -40,7 +40,7 @@ train = [
 # pone en cuarentena .py de paquetes dentro de .venv.
 link-mode = "copy"
 
-# torch CPU en Windows (evita la rueda CUDA de ~2GB que no se usara)
+# torch CPU en Windows y Linux (CESGA): evita la rueda CUDA de ~2GB que no se usa
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
@@ -48,7 +48,7 @@ explicit = true
 
 [tool.uv.sources]
 torch = [
-  { index = "pytorch-cpu", marker = "sys_platform == 'win32'" },
+  { index = "pytorch-cpu", marker = "sys_platform == 'win32' or sys_platform == 'linux'" },
 ]
 
 [tool.setuptools.packages.find]
