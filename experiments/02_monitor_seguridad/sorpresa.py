@@ -19,7 +19,7 @@ import numpy as np  # noqa: E402
 from comun import ROOT, auc, build_env, load_config, scenario_params, scenarios  # noqa: E402
 from headland_rl.adaptation import load_student  # noqa: E402
 from headland_rl.envs.unmodeled import sample_unmodeled  # noqa: E402
-from monitor import SurpriseMonitor  # noqa: E402
+from monitor import PhysicalMonitor, SurpriseMonitor  # noqa: E402
 
 
 def episode(env, policy, mon, scen, un, lead_steps: int):
@@ -49,12 +49,25 @@ def main() -> None:
     ap.add_argument("--levels", nargs="+", type=float, default=[0.0, 1.0])
     ap.add_argument("--regimes", nargs="+", default=["id", "ood_dynamics", "feasibility_edge"])
     ap.add_argument("--lead", type=float, default=1.0, help="segundos de antelacion exigidos al aviso de choque")
+    ap.add_argument("--monitor", choices=["jepa", "fisico", "mundo"], default="jepa",
+                    help="jepa: sorpresa del latente; fisico: error al predecir el movimiento real "
+                         "con el modelo nominal (predictor del experimento 08, --phys); mundo: riesgo de "
+                         "choque imaginado con el modelo del mundo del experimento 04 (--mundo, --h)")
+    ap.add_argument("--phys", default=None, help="predictor_fisico.pt (con --monitor fisico)")
+    ap.add_argument("--mundo", default=None, help="modelo.pt del experimento 04 (con --monitor mundo)")
+    ap.add_argument("--h", type=int, default=10, help="pasos imaginados (con --monitor mundo)")
     ap.add_argument("--out", default=str(HERE / "resultados"))
     args = ap.parse_args()
 
     env = build_env(load_config(str(ROOT / args.config)))
     policy = load_student(args.student)
-    mon = SurpriseMonitor(policy)
+    if args.monitor == "mundo":
+        sys.path.insert(0, str(HERE.parent / "04_modelo_mundo_latente"))
+        from parada import WorldModelMonitor
+
+        mon = WorldModelMonitor(str(ROOT / args.mundo), args.h)
+    else:
+        mon = SurpriseMonitor(policy) if args.monitor == "jepa" else PhysicalMonitor(policy, args.phys)
     lead = int(round(args.lead / env.unwrapped.dt))
     eps = []
     for level in args.levels:

@@ -1,11 +1,16 @@
-"""Datos para el modelo del mundo: el profesor E (con la mu real) conduce con
-ruido de exploracion en la biblioteca conjunta (entorno de F: obs + historial).
+"""Datos para el modelo del mundo: conducen E_pert (con la mu real) y F_pert (el alumno desplegable),
+con ruido de exploracion por episodio, en la biblioteca de ENTRENAMIENTO (entorno de F_pert: obs + historial)
+y con dinamica no modelada de nivel 0 a 1 (todo el rango del examen).
 
-Guarda por paso: obs completa, accion, choque en el paso siguiente, error al
-objetivo despues del paso, y el indice de episodio.
+No se guarda la observacion completa (467 numeros): el historial de 32 pasos se reconstruye a partir de cada
+paso (obs base + mu, accion) con datos.py. Se guarda por paso:
+  obs19   observacion base + mu (19) ANTES del paso
+  next19  la misma DESPUES del paso (la observacion terminal si el episodio acaba)
+  act     accion en [-1, 1]
+  collided, goal (dpos [m], dtheta [rad] tras el paso), term (fin por choque o exito), trunc (tiempo)
+  episode identificador; los pasos de cada episodio son contiguos y en orden
 
-  uv run python experiments/04_modelo_mundo_latente/recoger_datos.py \
-      --teacher runs/E/seed_0/best_model.zip --steps 1000000 --noise 0.3
+  uv run python experiments/04_modelo_mundo_latente/recoger_datos.py --steps 1000000 --seed 0
 """
 from __future__ import annotations
 
@@ -21,53 +26,99 @@ import numpy as np  # noqa: E402
 from comun import ROOT, build_env, load_config  # noqa: E402
 from headland_rl.adaptation import BASE_DIM, PRIV_DIM  # noqa: E402
 
+NOISES = (0.0, 0.1, 0.2, 0.4)  # desviacion del ruido gaussiano, elegida al empezar cada episodio
+D19 = BASE_DIM + PRIV_DIM
+
+
+def _drivers(seed: int):
+    """E_pert (obs[:19]) y F_pert (obs completa) de la misma semilla."""
+    from stable_baselines3 import PPO
+
+    from headland_rl.adaptation import load_student
+
+    e = PPO.load(str(ROOT / f"runs/E_pert/seed_{seed}/best_model.zip"), device="cpu")
+    f = load_student(str(ROOT / f"runs/F_pert/seed_{seed}/student_best.pt"), True)
+    return [lambda o: e.predict(o[:, :D19], deterministic=True)[0],
+            lambda o: np.stack([f(x) for x in o])]
+
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--teacher", required=True)
-    ap.add_argument("--config", default="configs/train_F.yaml")
+    ap.add_argument("--config", default="configs/train_F_pert.yaml")
     ap.add_argument("--steps", type=int, default=1_000_000)
-    ap.add_argument("--noise", type=float, default=0.3, help="desviacion del ruido gaussiano en [-1,1]")
-    ap.add_argument("--p-random", type=float, default=0.05, help="prob. de accion uniforme")
-    ap.add_argument("--n-envs", type=int, default=8)
-    ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--out", default=str(HERE / "datos.npz"))
+    ap.add_argument("--level", type=float, default=1.0, help="nivel maximo de dinamica no modelada")
+    ap.add_argument("--p-random", type=float, default=0.03, help="prob. de accion uniforme por paso")
+    ap.add_argument("--n-envs", type=int, default=16)
+    ap.add_argument("--seed", type=int, default=0, help="semilla de E_pert/F_pert y del muestreo")
+    ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
-    from stable_baselines3 import PPO
+    import torch
     from stable_baselines3.common.vec_env import SubprocVecEnv
 
+    torch.set_num_threads(1)
     cfg = load_config(str(ROOT / args.config))
-    venv = SubprocVecEnv([lambda r=r: build_env(cfg, args.seed + 4000 + r) for r in range(args.n_envs)])
-    teacher = PPO.load(args.teacher, device="cpu")
+    cfg["unmodeled_level"] = args.level
+    n = args.n_envs
+    venv = SubprocVecEnv([lambda r=r: build_env(cfg, 50_000 + 100 * args.seed + r) for r in range(n)])
+    drivers = _drivers(args.seed)
     rng = np.random.default_rng(args.seed)
     obs = venv.reset()
-    ep_id = np.arange(args.n_envs)
-    next_ep = args.n_envs
-    buf = {k: [] for k in ("obs", "act", "collided", "goal", "done", "episode")}
-    for _ in range(args.steps // args.n_envs):
-        a = teacher.predict(obs[:, :BASE_DIM + PRIV_DIM], deterministic=True)[0]
-        a = np.clip(a + rng.normal(0, args.noise, a.shape), -1, 1)
-        rnd = rng.random(args.n_envs) < args.p_random
+    ep = np.arange(n)
+    nxt = n
+    who = rng.integers(2, size=n)           # 0: E_pert, 1: F_pert
+    sig = rng.choice(NOISES, size=n)
+    T = args.steps // n
+    keys = ("obs19", "next19", "act", "collided", "goal", "term", "trunc", "episode", "driver", "noise")
+    buf = {k: [] for k in keys}
+    for t in range(T):
+        a = np.zeros((n, 2), np.float32)
+        for d in (0, 1):
+            m = who == d
+            if m.any():
+                a[m] = drivers[d](obs[m])
+        a = np.clip(a + rng.normal(0, 1, a.shape) * sig[:, None], -1, 1)
+        rnd = rng.random(n) < args.p_random
         a[rnd] = rng.uniform(-1, 1, (rnd.sum(), 2))
         nobs, _, dones, infos = venv.step(a)
-        buf["obs"].append(obs.astype(np.float32))
+        nx = nobs[:, :D19].copy()
+        term = np.zeros(n, bool)
+        trunc = np.zeros(n, bool)
+        for i, inf in enumerate(infos):
+            if dones[i]:
+                nx[i] = inf["terminal_observation"][:D19]
+                trunc[i] = bool(inf.get("TimeLimit.truncated", False)) or bool(inf.get("timeout", False))
+                term[i] = not trunc[i]
+        buf["obs19"].append(obs[:, :D19].astype(np.float32))
+        buf["next19"].append(nx.astype(np.float32))
         buf["act"].append(a.astype(np.float32))
-        buf["collided"].append(np.array([i["collided"] for i in infos]))
+        buf["collided"].append(np.array([bool(i["collided"]) for i in infos]))
         buf["goal"].append(np.array([[i["dpos"], np.radians(i["dtheta_deg"])] for i in infos], np.float32))
-        buf["done"].append(dones.copy())
-        buf["episode"].append(ep_id.copy())
-        for i, d in enumerate(dones):
-            if d:
-                ep_id[i] = next_ep
-                next_ep += 1
+        buf["term"].append(term)
+        buf["trunc"].append(trunc)
+        buf["episode"].append(ep.copy())
+        buf["driver"].append(who.copy())
+        buf["noise"].append(sig.astype(np.float32))
+        for i in np.flatnonzero(dones):
+            ep[i] = nxt
+            nxt += 1
+            who[i] = rng.integers(2)
+            sig[i] = rng.choice(NOISES)
         obs = nobs
+        if (t + 1) % max(T // 10, 1) == 0:
+            print(f"  {(t + 1) * n}/{T * n} pasos, {nxt} episodios", flush=True)
     venv.close()
-    # de (T, n_envs, ...) a secuencias contiguas por entorno
-    data = {k: np.stack(v, 1).reshape(-1, *np.stack(v, 1).shape[2:]) for k, v in buf.items()}
-    np.savez_compressed(args.out, **data)
-    print(f"-> {args.out}: {len(data['act'])} pasos, {next_ep} episodios, "
-          f"{data['collided'].mean():.3%} pasos con choque")
+    # (T, n, ...) -> (n, T, ...) -> contiguo por entorno, asi cada episodio queda seguido y en orden
+    data = {k: np.swapaxes(np.stack(v), 0, 1).reshape(T * n, *np.stack(v).shape[2:]) for k, v in buf.items()}
+    # el ultimo episodio de cada entorno queda cortado: se marca como truncado
+    last = np.r_[data["episode"][1:] != data["episode"][:-1], True]
+    data["trunc"] |= last & ~data["term"]
+    out = args.out or str(ROOT / f"data/mundo/datos_seed{args.seed}.npz")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(out, **data)
+    ends = data["term"] | data["trunc"]
+    print(f"-> {out}: {len(data['act'])} pasos, {ends.sum()} episodios, "
+          f"{data['collided'][ends].mean():.1%} acaban en choque, {data['collided'].mean():.3%} pasos con choque")
 
 
 if __name__ == "__main__":

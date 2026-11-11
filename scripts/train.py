@@ -37,6 +37,10 @@ def main() -> None:
     args = ap.parse_args()
 
     cfg = load_config(args.config)
+    # rutas con {seed} (init_model, student_obs): se resuelven para esta semilla
+    for k in ("init_model", "student_obs"):
+        if cfg.get(k):
+            cfg[k] = str(cfg[k]).format(seed=args.seed)
     total = args.timesteps or int(cfg.get("total_timesteps", 300_000))
     n_envs = args.n_envs or int(cfg.get("n_envs", 4))
     vec_env = args.vec_env or cfg.get("vec_env", "dummy")
@@ -44,6 +48,11 @@ def main() -> None:
     (outdir / "tb").mkdir(parents=True, exist_ok=True)
     ckpt_dir = outdir / "checkpoints"
     ckpt_freq = int(cfg.get("checkpoint_freq", 200_000))
+    # configuracion ya resuelta, para examinar con lo mismo (p. ej. el alumno de A-RMA)
+    import yaml
+
+    (outdir / "config.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False),
+                                        encoding="utf-8")
 
     import torch
     from stable_baselines3 import PPO
@@ -90,7 +99,8 @@ def main() -> None:
             self.patience = int(cc.get("patience", 5))
             self.low = 0
             self.phys_frac = cc.get("phys_frac", 1.0 if self.mode == "adaptive" else None)
-            self.frac, self.n, self.ok = 0.0, 0, 0
+            # frac0: punto de partida del curriculum (1.0 al afinar una politica ya entrenada)
+            self.frac, self.n, self.ok = float(cc.get("frac0", 0.0)), 0, 0
 
         def _on_rollout_start(self) -> None:
             if self.mode == "linear":
@@ -205,6 +215,12 @@ def main() -> None:
         remaining = max(total - int(state["num_timesteps"]), 0)
         print(f"[train] reanudando desde {state['num_timesteps']} pasos "
               f"(curriculum frac={curr_cb.frac}), faltan {remaining}")
+    elif cfg.get("init_model"):
+        # afinado: parte de una politica ya entrenada (p. ej. E_pert) con la recompensa nueva
+        init = str(cfg["init_model"])
+        model = PPO.load(init, env=train_env, tensorboard_log=str(outdir / "tb"), **pc)
+        remaining = total
+        print(f"[train] afinando desde {init}")
     else:
         if args.resume:
             print("[train] --resume sin punto de guardado: empezando de cero")
@@ -222,8 +238,10 @@ def main() -> None:
         # Sin esto, las colisiones tempranas empujan la media a v<0 (recortada a 0
         # por el espacio de accion) y la politica queda aparcada para siempre en
         # un optimo local del que PPO no escapa (gradiente nulo en el clip).
-        with torch.no_grad():
-            model.policy.action_net.bias[0] += 0.5
+        # (no con RL residual: ahi la accion es una correccion y debe empezar en 0)
+        if not cfg.get("residual"):
+            with torch.no_grad():
+                model.policy.action_net.bias[0] += 0.5
         remaining = total
     print(f"[train] condicion={cfg.get('condition')} dr_mode={cfg.get('dr_mode')} "
           f"seed={args.seed} timesteps={total} n_envs={n_envs} vec_env={vec_env} -> {outdir}")

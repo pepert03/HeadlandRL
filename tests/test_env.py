@@ -98,6 +98,46 @@ def test_gear_switch_requires_stop_and_delay():
     assert info["gear_switches"] == 1
 
 
+def test_min_gear_time_delays_switch():
+    def switch_times(min_gear_time):
+        env = HeadlandTurnEnv(dr_mode="fixed", min_gear_time=min_gear_time)
+        env.reset(seed=0)
+
+        def until(gear, v):
+            n = 0
+            while env._gear != gear:
+                env.step([v, 0.0])
+                n += 1
+                assert n < 400
+            return n * env.dt
+
+        # al empezar el episodio (parado) puede engranar marcha atras sin esperar el minimo
+        first = until(-1, -0.3)
+        # justo despues de engranarla, volver a adelante si debe esperar el minimo
+        return first, until(1, 0.3)
+
+    (f0, b0), (f5, b5) = switch_times(0.0), switch_times(5.0)
+    assert f5 < 5.0 and abs(f5 - f0) < 1e-9
+    assert b5 >= 5.0 - 0.1 > b0
+
+
+def test_steer_rate_mode_limits_steering_speed():
+    env = HeadlandTurnEnv(dr_mode="fixed", privileged=True, steer_rate_deg_s=30.0)
+    obs, _ = env.reset(seed=0)
+    assert obs.shape == (20,) and env.observation_space.shape == (20,)
+    assert obs[-1] == 0.0
+    hi = env.action_space.high[1]
+    for k in range(1, 4):  # volante a tope: solo avanza 30 grados/s
+        obs, *_ = env.step([0.2, hi])
+        assert math.isclose(obs[-1], math.radians(30.0) * env.dt * k, rel_tol=1e-5)
+    for _ in range(3):  # accion 0: mantiene la orden
+        obs2, *_ = env.step([0.2, 0.0])
+    assert math.isclose(obs2[-1], obs[-1], rel_tol=1e-6)
+    for _ in range(100):  # nunca pasa del giro maximo del vehiculo
+        obs3, *_ = env.step([0.0, hi])
+    assert obs3[-1] <= env.params.vehicle.delta_max + 1e-6
+
+
 def test_ref_progress_counts_reverse_segment():
     import numpy as np
 
@@ -127,3 +167,31 @@ def test_normalized_actions_mapping():
     obs, _ = env.reset(seed=0)
     obs, *_ = env.step(env.action_space.sample())
     assert obs.shape == (12,)
+
+
+def test_ref_planes_replace_library_guide():
+    """Con ref_planes, el camino guia de cada escenario es su plan con margen (si lo hay)."""
+    import pytest
+
+    root = Path(__file__).resolve().parents[1]
+    lib, planes = root / "data/libraries/joint_v1.npz", root / "data/libraries/joint_v1_planes.npz"
+    if not (lib.exists() and planes.exists()):
+        pytest.skip("faltan la biblioteca o sus planes con margen")
+    d = np.load(planes)
+    off = d["offsets"]
+    env = HeadlandTurnEnv(dr_mode="joint", privileged=True, scenario_library=str(lib), ref_planes=str(planes))
+    base = HeadlandTurnEnv(dr_mode="joint", privileged=True, scenario_library=str(lib))
+    seen_plan = False
+    for seed in range(20):
+        env.reset(seed=seed)
+        base.reset(seed=seed)
+        i = env._scenario_idx
+        assert i == base._scenario_idx
+        if off[i + 1] - off[i] > 1:
+            np.testing.assert_allclose(env._ref_override, d["poses"][off[i]:off[i + 1]])
+            # el plan empieza donde empieza el episodio
+            np.testing.assert_allclose(env._ref_override[0, :2], env._state[:2], atol=1e-4)
+            seen_plan = True
+        else:
+            np.testing.assert_allclose(env._ref_override, base._ref_override)
+    assert seen_plan

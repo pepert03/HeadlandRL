@@ -91,7 +91,25 @@ def run_episode(env, policy, scen: dict) -> dict:
         "n_lanes": p.crop.n_lanes, "L": p.vehicle.L, "delta_max_deg": p.vehicle.delta_max_deg,
         "tau_v": p.vehicle.tau_v, "tau_delta": p.vehicle.tau_delta,
         "ref_segments": scen.get("ref_segments", ""),
+        # solucion hibrida (experiments/09_hibrido): por que paso el control a la politica aprendida
+        **({"trigger": policy.trigger or ""} if hasattr(policy, "trigger") else {}),
+        # plan del seguidor clasico (solo o dentro del hibrido): margen usado y tramos
+        **(_plan_info(getattr(policy, "tracker", policy)) if hasattr(getattr(policy, "tracker", policy), "margin_used")
+           else {}),
+        # columnas propias de la politica (rollout, experiments/10_rollout)
+        **(getattr(policy, "extra", None) or {}),
     }
+
+
+def _plan_info(tr) -> dict:
+    segs = tr.segs or []
+    out = {"margin_used": "" if tr.margin_used is None else tr.margin_used, "plan_segments": len(segs),
+           "plan_length": float(sum(np.sum(np.hypot(*np.diff(s[0][:, :2], axis=0).T)) for s in segs))}
+    fp = getattr(tr, "first_plan", None)  # plan inicial, antes de replanificar (lo que ve el selector)
+    if fp is not None:
+        out.update(plan0_margin="" if fp["margin"] is None else fp["margin"], plan0_segments=fp["segments"],
+                   plan0_length=fp["length"])
+    return out
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -163,27 +181,50 @@ def to_markdown(summary: dict, model: str, eval_set: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True, help="ruta .zip de SB3, o 'random'")
-    ap.add_argument("--config", default="configs/train_A.yaml")
-    ap.add_argument("--eval-set", default="data/eval/eval_set_v1.json")
-    ap.add_argument("--stochastic", action="store_true")
-    ap.add_argument("--outdir", default=None)
-    ap.add_argument("--geometry", choices=["map", "blind"], default=None,
-                    help="alumno del paso F (.pt): geometria del mapa o estimada")
-    ap.add_argument("--mu-mode", choices=["true", "center_dyn", "center_all"], default="true",
-                    help="oraculo E: parametros reales, o sustituidos por el centro de los "
-                         "rangos de entrenamiento (solo los del vehiculo, o todos) para medir "
-                         "cuanto vale esa informacion")
-    ap.add_argument("--unmodeled-level", type=float, default=0.0,
-                    help="dinamica no modelada en el examen (0 = simulador normal, aunque la "
-                         "config de entrenamiento la tenga)")
-    args = ap.parse_args()
-    sys.stdout.reconfigure(encoding="utf-8")  # la consola de Windows no imprime "δ" en cp1252
+def make_policy(args, env):
+    """(politica obs -> accion, carpeta de salida) segun --model."""
+    if args.model.startswith("clasico:"):
+        # linea base clasica: Hybrid A* + seguidor (experiments/07_benchmark/clasico.py)
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments/07_benchmark"))
+        import clasico
 
-    data = json.load(open(args.eval_set, encoding="utf-8"))
-    env = build_env(load_config(args.config), unmodeled_level=args.unmodeled_level)
+        vehicle = args.model.split(":", 1)[1]
+        return clasico.make_policy(env, vehicle=vehicle), Path(args.outdir or f"runs/clasico_{vehicle}")
+    if args.model.startswith("hibrido:"):
+        # clasico + politica aprendida (experiments/09_hibrido/hibrido.py)
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments/09_hibrido"))
+        import hibrido
+
+        spec = args.model.split(":", 1)[1]
+        pol = hibrido.make_policy(env, spec)
+        parts = spec.split(":")
+        tag = "_".join([parts[0]] + [p.split("=")[0] for p in parts[2:]])
+        return pol, Path(args.outdir or Path(parts[1]).parent / f"hibrido_{tag}")
+    if args.model.startswith(("escudo:", "mppi:", "parada:")):
+        # modelo del mundo latente (experiments/04_modelo_mundo_latente): escudo o alarma de parada sobre
+        # F_pert, o MPPI
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments/04_modelo_mundo_latente"))
+        kind, spec = args.model.split(":", 1)
+        mod = __import__(kind)
+        parts = spec.split(":")
+        tag = "_".join([kind] + [p.replace("=", "") for p in parts if "=" in p])
+        return mod.make_policy(env, spec), Path(args.outdir or Path(parts[0]).parent / tag)
+    if args.model.startswith("rollout:"):
+        # F_pert (u oraculo E_pert) que imagina antes de actuar con el simulador nominal (experiments/10_rollout)
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments/10_rollout"))
+        import rollout
+
+        spec = args.model.split(":", 1)[1]
+        parts = spec.split(":")
+        tag = "_".join(["rollout"] + [p.replace("=", "") for p in parts[1:]])
+        return rollout.make_policy(env, spec), Path(args.outdir or Path(parts[0]).parent / tag)
+    if args.model.startswith("ls:"):
+        # oraculo E con el estimador clasico por minimos cuadrados en lugar del alumno
+        from headland_rl.classical.identificacion import ClassicalEstimatorPolicy
+
+        teacher = args.model.split(":", 1)[1]
+        return (ClassicalEstimatorPolicy(teacher, env),
+                Path(args.outdir or Path(teacher).parent / "estimador_clasico"))
     if args.model == "random":
         policy = lambda obs: env.action_space.sample()  # noqa: E731
         outdir = Path(args.outdir or "runs/random")
@@ -213,21 +254,76 @@ def main() -> None:
                 return predict(o)
 
             outdir = Path(args.outdir or Path(args.model).parent / f"mu_{args.mu_mode}")
+    return policy, outdir
+
+
+_W: dict = {}
+
+
+def _worker_init(args) -> None:
+    import torch
+
+    torch.set_num_threads(1)  # varios procesos en pocos nucleos: un hilo de torch cada uno
+    env = build_env(load_config(args.config), unmodeled_level=args.unmodeled_level)
+    _W["env"], _W["policy"] = env, make_policy(args, env)[0]
+
+
+def _worker_run(scen: dict) -> dict:
+    return run_episode(_W["env"], _W["policy"], scen)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True, help="ruta .zip de SB3, alumno .pt, 'random', 'clasico:real|nominal' (Hybrid A* + "
+                    "seguidor) o 'ls:<oraculo .zip>' (oraculo con estimador clasico)")
+    ap.add_argument("--config", default="configs/train_A.yaml")
+    ap.add_argument("--eval-set", default="data/eval/eval_set_v1.json")
+    ap.add_argument("--stochastic", action="store_true")
+    ap.add_argument("--outdir", default=None)
+    ap.add_argument("--geometry", choices=["map", "blind"], default=None,
+                    help="alumno del paso F (.pt): geometria del mapa o estimada")
+    ap.add_argument("--mu-mode", choices=["true", "center_dyn", "center_all"], default="true",
+                    help="oraculo E: parametros reales, o sustituidos por el centro de los "
+                         "rangos de entrenamiento (solo los del vehiculo, o todos) para medir "
+                         "cuanto vale esa informacion")
+    ap.add_argument("--unmodeled-level", type=float, default=0.0,
+                    help="dinamica no modelada en el examen (0 = simulador normal, aunque la "
+                         "config de entrenamiento la tenga)")
+    ap.add_argument("--workers", type=int, default=1,
+                    help="procesos en paralelo (util para la linea base clasica, que planifica)")
+    args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")  # la consola de Windows no imprime "δ" en cp1252
+
+    data = json.load(open(args.eval_set, encoding="utf-8"))
+    env = build_env(load_config(args.config), unmodeled_level=args.unmodeled_level)
+    policy, outdir = make_policy(args, env)
     outdir = outdir / f"exam_{Path(args.eval_set).stem}"
     outdir.mkdir(parents=True, exist_ok=True)
 
     rows = []
-    for k, scen in enumerate(data["scenarios"], start=1):
-        rows.append(run_episode(env, policy, scen))
-        if k % 50 == 0:
-            print(f"  {k}/{len(data['scenarios'])}")
+    if args.workers > 1:
+        import multiprocessing as mp
+
+        # spawn y no fork: el proceso principal ya cargo torch (con sus hilos) y un fork puede
+        # heredar un cerrojo tomado y bloquear a los trabajadores para siempre (paso en el CESGA)
+        with mp.get_context("spawn").Pool(args.workers, initializer=_worker_init, initargs=(args,)) as pool:
+            for k, r in enumerate(pool.imap(_worker_run, data["scenarios"]), start=1):
+                rows.append(r)
+                if k % 50 == 0:
+                    print(f"  {k}/{len(data['scenarios'])}", flush=True)
+    else:
+        for k, scen in enumerate(data["scenarios"], start=1):
+            rows.append(run_episode(env, policy, scen))
+            if k % 50 == 0:
+                print(f"  {k}/{len(data['scenarios'])}")
 
     with open(outdir / "episodes.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
     summary = summarize(rows)
-    meta = {"model": args.model, "eval_set": args.eval_set, "deterministic": not args.stochastic,
+    meta = {"model": args.model, "config": args.config, "eval_set": args.eval_set,
+            "deterministic": not args.stochastic,
             "geometry": args.geometry, "mu_mode": args.mu_mode,
             "unmodeled_level": args.unmodeled_level}
     with open(outdir / "summary.json", "w") as f:

@@ -25,7 +25,7 @@ import torch
 
 from headland_rl.adaptation import (
     BASE_DIM, GEOM, PRIV_DIM, PRIV_NAMES, ROW_DIM, StudentPolicy,
-    ema_update, jepa_loss, make_student, save_student, target_encoder,
+    ema_update, jepa_loss, jepa_loss_bottleneck, make_student, save_student, target_encoder,
 )
 from headland_rl.config import build_env, load_config
 
@@ -69,12 +69,26 @@ class Dataset:
         out[~valid] = 0.0
         return out
 
-    def batch(self, rng, n: int, jepa: bool):
+    def future_only(self, idx: np.ndarray) -> np.ndarray:
+        """Solo las K filas siguientes (t+1..t+K), al final de una ventana de ceros: lo nuevo,
+        sin solaparse con el historial (parece el principio de un episodio, que el
+        codificador ya conoce)."""
         K = self.horizon
-        pool = np.flatnonzero(self.left >= K) if jepa else np.arange(len(self.rows))
+        out = np.zeros((len(idx), self.length, ROW_DIM), np.float32)
+        out[:, -K:] = self.rows[idx[:, None] + np.arange(1, K + 1)[None]]
+        return out
+
+    def batch(self, rng, n: int, jepa: bool, jepa_mode: str = "latent"):
+        K = self.horizon
+        need = K + 1 if jepa_mode == "bottleneck" else K
+        pool = np.flatnonzero(self.left >= need) if jepa else np.arange(len(self.rows))
         idx = rng.choice(pool, size=n)
         b = {"hist": self.windows(idx), "mu": self.mu[idx]}
-        if jepa:
+        if jepa and jepa_mode == "bottleneck":
+            b["obs_t"] = self.rows[idx, :BASE_DIM]
+            b["actions"] = self.rows[idx[:, None] + np.arange(K + 1)[None], BASE_DIM:]
+            b["future"] = self.future_only(idx)
+        elif jepa:
             b["actions"] = self.rows[idx[:, None] + np.arange(K)[None], BASE_DIM:]
             b["future"] = self.windows(idx + K)
         return {k: torch.as_tensor(v) for k, v in b.items()}
@@ -110,7 +124,8 @@ def collect(venv, policy: StudentPolicy, n_steps: int, use_teacher: bool, data: 
                 rows[i], mus[i] = [], []
     data.flush()
     err = np.concatenate(errs).mean(0)
-    names = PRIV_NAMES if policy.mode == "mu" else [f"z{i}" for i in range(len(err))]
+    names = (PRIV_NAMES + [f"no_modelada_{i}" for i in range(len(err) - len(PRIV_NAMES))]
+             if policy.mode == "mu" else [f"z{i}" for i in range(len(err))])
     return {"success": float(np.mean(outcomes)) if outcomes else 0.0, "episodes": len(outcomes),
             "err_mean": float(err.mean()), **{f"err_{k}": float(e) for k, e in zip(names, err)}}
 
@@ -148,7 +163,8 @@ def main() -> None:
     rng = np.random.default_rng(args.seed)
     teacher = PPO.load(teacher_path, device="cpu")
     mode = str(ad.get("mode", "mu"))
-    student, priv_dim = make_student(H, int(ad.get("latent", 32)), K, mode, teacher)
+    jmode = str(ad.get("jepa_mode", "latent"))
+    student, priv_dim = make_student(H, int(ad.get("latent", 32)), K, mode, teacher, jmode)
     if args.init_encoder:
         ck = torch.load(args.init_encoder, map_location="cpu", weights_only=False)
         student.encoder.load_state_dict(ck["encoder"])
@@ -163,10 +179,11 @@ def main() -> None:
     data = Dataset(H, K, int(ad.get("max_dataset", 2_000_000)), priv_dim)
     meta = {"history_len": H, "latent": int(ad.get("latent", 32)), "jepa_horizon": K,
             "jepa_weight": jw, "geometry_from_map": gfm, "teacher": teacher_path, "mode": mode,
+            "jepa_mode": jmode,
             "config": args.config, "seed": args.seed}
     # en la estimacion de la geometria no hay nada que aprender si viene del mapa
     # (en el modo latente la geometria entra como condicionante y se regresa z entero)
-    w = torch.ones(PRIV_DIM if mode == "mu" else teacher.policy.features_extractor.z_dim)
+    w = torch.ones(priv_dim if mode == "mu" else teacher.policy.features_extractor.z_dim)
     if gfm and mode == "mu":
         w[GEOM] = 0.0
 
@@ -186,12 +203,18 @@ def main() -> None:
         student.train()
         losses = []
         for _ in range(int(ad.get("grad_steps", 2000))):
-            b = data.batch(rng, int(ad.get("batch_size", 512)), jepa=jw > 0)
+            b = data.batch(rng, int(ad.get("batch_size", 512)), jepa=jw > 0, jepa_mode=jmode)
             c = policy.cond(b["mu"].numpy())
             z, est = student(b["hist"], None if c is None else torch.as_tensor(c))
             reg = (((est - policy.target(b["mu"])) ** 2) * w).sum(1).mean() / w.sum()
             loss, parts = reg, {"reg": reg.item()}
-            if jw > 0:
+            if jw > 0 and jmode == "bottleneck":
+                # la geometria viene del mapa: la estimacion que ve el predictor la lleva real
+                est_in = torch.where(w.bool(), est, b["mu"]) if gfm else est
+                jl, jp = jepa_loss_bottleneck(student, tgt, z, est_in, b, mu_true=b["mu"])
+                loss = loss + jw * jl
+                parts.update(jp)
+            elif jw > 0:
                 jl, jp = jepa_loss(student, tgt, z, b["actions"], b["future"])
                 loss = loss + jw * jl
                 parts.update(jp)

@@ -1,0 +1,67 @@
+{
+ "student": "runs/F_full_jepa2/seed_3/student_best.pt",
+ "perturbation": {
+  "slope_bias_mps": 0.2,
+  "slip_long": 0.0,
+  "understeer": 0.0,
+  "backlash_deg": 0.0,
+  "lag_speed_gain": 0.0,
+  "deadband_mps": 0.1,
+  "delay_steps": 0
+ },
+ "before": {
+  "success": 0.5739130434782609,
+  "n": 115,
+  "err_vehicle": 0.16612540185451508,
+  "err_unmodeled": 0.30153873562812805
+ },
+ "rounds": [
+  {
+   "round": 0,
+   "drive_success": 0.6,
+   "jepa_pred": 0.009597740072446565,
+   "success": 0.6260869565217392,
+   "n": 115,
+   "err_vehicle": 0.16470134258270264,
+   "err_unmodeled": 0.29511070251464844
+  },
+  {
+   "round": 1,
+   "drive_success": 0.7,
+   "jepa_pred": 0.009330091462470592,
+   "success": 0.591304347826087,
+   "n": 115,
+   "err_vehicle": 0.17212694883346558,
+   "err_unmodeled": 0.29683250188827515
+  },
+  {
+   "round": 2,
+   "drive_success": 0.75,
+   "jepa_pred": 0.009564141128212213,
+   "success": 0.6,
+   "n": 115,
+   "err_vehicle": 0.1688297837972641,
+   "err_unmodeled": 0.2978875935077667
+  }
+ ],
+ "args": {
+  "student": "runs/F_full_jepa2/seed_3/student_best.pt",
+  "config": "configs/train_F_full_jepa2.yaml",
+  "perturbation": [
+   "slope_bias_mps=0.2",
+   "deadband_mps=0.1"
+  ],
+  "episodes": 40,
+  "rounds": 3,
+  "grad_steps": 300,
+  "lr": 0.0003,
+  "anchor": 1.0,
+  "regimes": [
+   "id",
+   "ood_dynamics"
+  ],
+  "seed": 3,
+  "limit": null,
+  "out": "experiments/08_jepa_cuello_botella/resultados/seed_3/F_full_jepa2"
+ }
+}

@@ -11,7 +11,7 @@ from .envs.wrappers import NormalizedActions
 
 
 def load_config(path: str) -> dict:
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f)
 
 
@@ -35,18 +35,36 @@ def build_env(cfg: dict, seed: int | None = None, **overrides) -> gym.Env:
         fixed_crop=CropParams(**ec["fixed_crop"]) if ec.get("fixed_crop") else None,
         reference_poses=np.load(ref) if ref else None,
         scenario_library=cfg.get("scenario_library"),
+        # camino guia con margen en lugar del de la biblioteca (planes de experiments/09_hibrido)
+        ref_planes=cfg.get("ref_planes"),
         # dinamica no modelada muestreada en cada episodio (experimentos 01/05/06)
         unmodeled_level=float(cfg.get("unmodeled_level", 0.0)),
         privileged_unmodeled=bool(cfg.get("privileged_unmodeled", False)),
+        min_gear_time=float(ec.get("min_gear_time", 0.0)),
+        steer_rate_deg_s=float(ec.get("steer_rate_deg_s", 0.0)),
         **ec.get("reward", {}),
     )
     kwargs.update(overrides)
     env = HeadlandTurnEnv(**kwargs)
     if cfg.get("normalize_actions", False):
         env = NormalizedActions(env)
+    if cfg.get("residual"):
+        # RL residual sobre el seguidor clasico (experiments/09_hibrido/residual.py)
+        import sys
+        from pathlib import Path
+
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "experiments/09_hibrido"))
+        from residual import ResidualTracker
+
+        env = ResidualTracker(env, **cfg["residual"])
     if cfg.get("history_len"):
         # historial (obs base, accion) para el paso F y la variante de D con memoria
         from .adaptation import HistoryObs
 
         env = HistoryObs(env, int(cfg["history_len"]))
+    if cfg.get("student_obs"):
+        # A-RMA: el oraculo ve la estimacion de un alumno congelado en vez de la verdad
+        from .adaptation import StudentEstimateObs
+
+        env = StudentEstimateObs(env, str(cfg["student_obs"]))
     return env

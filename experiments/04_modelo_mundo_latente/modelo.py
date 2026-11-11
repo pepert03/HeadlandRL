@@ -26,7 +26,8 @@ class StateEncoder(nn.Module):
         self.history_len = history_len
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
-        """obs del entorno de F: [base (12), mu (7), historial (H*14)]."""
+        """obs del entorno de F_pert: [base (12), mu (7), historial (H*14)]. Del mu solo usa la geometria
+        (la del mapa), no el vehiculo: el modelo es desplegable, el vehiculo lo deduce del historial."""
         base = obs[:, :BASE_DIM]
         geom = obs[:, BASE_DIM + GEOM.start:BASE_DIM + GEOM.stop]
         hist = obs[:, BASE_DIM + PRIV_DIM:].reshape(len(obs), self.history_len, ROW_DIM)

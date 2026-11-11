@@ -22,7 +22,7 @@ import numpy as np  # noqa: E402
 from comun import ROOT, build_env, load_config, scenario_params, scenarios  # noqa: E402
 from headland_rl.adaptation import load_student  # noqa: E402
 from headland_rl.envs.unmodeled import sample_unmodeled  # noqa: E402
-from monitor import SurpriseMonitor  # noqa: E402
+from monitor import PhysicalMonitor, SurpriseMonitor  # noqa: E402
 
 STOP = np.array([0.0, 0.0], dtype=np.float32)
 
@@ -58,12 +58,16 @@ def main() -> None:
     ap.add_argument("--patience", type=int, default=5)
     ap.add_argument("--level", type=float, default=0.5, help="dinamica no modelada del examen")
     ap.add_argument("--regimes", nargs="+", default=["id", "ood_dynamics", "feasibility_edge"])
+    ap.add_argument("--monitor", choices=["jepa", "fisico"], default="jepa",
+                    help="jepa: sorpresa del latente; fisico: error al predecir el movimiento real "
+                         "con el modelo nominal (predictor del experimento 08, --phys)")
+    ap.add_argument("--phys", default=None, help="predictor_fisico.pt (con --monitor fisico)")
     ap.add_argument("--out", default=str(HERE / "resultados"))
     args = ap.parse_args()
 
     env = build_env(load_config(str(ROOT / args.config)))
     policy = load_student(args.student)
-    mon = SurpriseMonitor(policy)
+    mon = SurpriseMonitor(policy) if args.monitor == "jepa" else PhysicalMonitor(policy, args.phys)
     hold = int(round(2.0 / env.unwrapped.dt))
     scen = scenarios(args.regimes, feasible_only=False)
     perts = {s["id"]: sample_unmodeled(np.random.default_rng(s["id"]), args.level) for s in scen}

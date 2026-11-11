@@ -1,0 +1,36 @@
+{
+ "args": {
+  "accion": "examinar",
+  "seed": 1,
+  "oracle": "runs/E_full/seed_{seed}/best_model.zip",
+  "config": "configs/train_F_full.yaml",
+  "student": "runs/F_full_jepa2/seed_{seed}/student_best.pt",
+  "phys": "runs/F_full/seed_{seed}/predictor_fisico.pt",
+  "train_eps": 800,
+  "predictor": "jepa2",
+  "perturbation": null,
+  "level": 0.0,
+  "prior": 0.1,
+  "every": 10,
+  "steps": 20,
+  "window": 100,
+  "regimes": [
+   "id",
+   "ood_dynamics"
+  ],
+  "limit": null,
+  "out": null
+ },
+ "student": {
+  "success": 0.5652173913043478,
+  "n": 115,
+  "err_vehicle": 0.13587963581085205,
+  "err_unmodeled": 0.11656758934259415
+ },
+ "online": {
+  "success": 0.5565217391304348,
+  "n": 115,
+  "err_vehicle": 0.11431508511304855,
+  "err_unmodeled": 0.10610131919384003
+ }
+}

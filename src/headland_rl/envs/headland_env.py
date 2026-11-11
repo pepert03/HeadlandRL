@@ -91,11 +91,21 @@ class HeadlandTurnEnv(gym.Env):
         ref_ang_tol_deg: float = 60.0,
         # coste por cambio de marcha (metrica 11: segmentos); evita oscilar
         w_gear_switch: float = 0.0,
+        # tiempo minimo en cada marcha [s]: antes de cumplirlo, pedir el sentido
+        # contrario solo frena (no cambia). 0 = sin limite (comportamiento original)
+        min_gear_time: float = 0.0,
+        # volante por velocidad de giro [grados/s]: si > 0, la segunda accion no es la
+        # posicion del volante sino cuanto se mueve (fraccion de este maximo); la orden
+        # actual se anade al final de la observacion. 0 = orden de posicion (original)
+        steer_rate_deg_s: float = 0.0,
         v_max_cap: float | None = None,
         reference_poses: np.ndarray | list | None = None,
         # biblioteca de escenarios con su camino guia (pasos B-F): si se da, cada
         # episodio de entrenamiento usa un escenario y una referencia de ella
         scenario_library: str | None = None,
+        # planes con margen de seguridad de la biblioteca (experiments/09_hibrido/planes_margen.py):
+        # si se dan, sustituyen al camino guia sin margen en la recompensa y en el backplay
+        ref_planes: str | None = None,
         # dinamica NO modelada (experimentos 01/02/06): fija para todos los
         # episodios (`unmodeled`) o muestreada en cada reset con `unmodeled_level`
         # en (0, 1]; reset(options={"unmodeled": ...}) la fija para un episodio.
@@ -153,6 +163,10 @@ class HeadlandTurnEnv(gym.Env):
         self.ref_tol = ref_tol
         self.ref_ang_tol = math.radians(ref_ang_tol_deg)
         self.w_gear_switch = w_gear_switch
+        self.min_gear_time = float(min_gear_time)
+        self.steer_rate = math.radians(float(steer_rate_deg_s))
+        self._delta_cmd = 0.0
+        self._time_in_gear = 0.0
         # Tope de velocidad de entrenamiento (curriculum): limita v_cmd por
         # debajo de vehicle.v_max al inicio para que la exploracion aleatoria
         # sobreviva lo suficiente como para descubrir la maniobra.
@@ -171,6 +185,13 @@ class HeadlandTurnEnv(gym.Env):
             from .library import ScenarioLibrary
 
             self._library = ScenarioLibrary(scenario_library)
+        self._ref_planes = None
+        if ref_planes is not None:
+            planes = np.load(ref_planes)
+            self._ref_planes = (planes["poses"].astype(np.float64), planes["offsets"])
+            if self._library is not None and len(self._ref_planes[1]) != len(self._library) + 1:
+                raise ValueError(f"{ref_planes}: {len(self._ref_planes[1]) - 1} planes para "
+                                 f"{len(self._library)} escenarios de la biblioteca")
         self._scenario_idx = -1
         self._ref_idx = 0
         self._at_frontier = True
@@ -206,6 +227,9 @@ class HeadlandTurnEnv(gym.Env):
             high = np.concatenate([base_high, np.ones(n_priv, dtype=np.float32)])
         else:
             low, high = base_low, base_high
+        if self.steer_rate > 0:  # orden de volante actual, al final
+            low = np.concatenate([low, np.array([-d_abs], dtype=np.float32)])
+            high = np.concatenate([high, np.array([d_abs], dtype=np.float32)])
         self.observation_space = spaces.Box(low=low, high=high, dtype=np.float32)
 
         self._rng: np.random.Generator = np.random.default_rng()
@@ -241,7 +265,7 @@ class HeadlandTurnEnv(gym.Env):
         elif self._library is not None:
             self._scenario_idx = int(self._rng.integers(len(self._library)))
             self.params, lib_start, ref = self._library.get(self._scenario_idx)
-            self._set_reference(ref)
+            self._set_reference(self._library_ref(self._scenario_idx, ref))
         else:
             self.params = sample_episode_params(
                 self.dr_mode, self._rng,
@@ -287,9 +311,12 @@ class HeadlandTurnEnv(gym.Env):
         self._zone_given = False
         self._rev_steps = 0  # pasos en marcha atras (metrica 11: segmentos)
         self._gear_timer = 0.0
+        # el episodio empieza parado: puede engranar cualquier marcha sin esperar
+        self._time_in_gear = self.min_gear_time
         self._n_switches = 0  # cambios de marcha (metrica 11: segmentos)
         self._steps = 0
         self._prev_action = np.zeros(2)
+        self._delta_cmd = 0.0  # las ruedas arrancan rectas
         self._trail = [(float(s0[0]), float(s0[1]))]
         self._min_row_dist = math.inf
 
@@ -321,7 +348,12 @@ class HeadlandTurnEnv(gym.Env):
         v_rev = self.params.vehicle.v_rev_max
         v_cmd = float(np.clip(action[0], -v_rev, v_lim))
         d_lim = self.params.vehicle.delta_max
-        delta_cmd = float(np.clip(action[1], -d_lim, d_lim))
+        if self.steer_rate > 0:
+            frac = float(np.clip(action[1] / math.radians(DEFAULT_DELTA_ABS_DEG), -1.0, 1.0))
+            self._delta_cmd = float(np.clip(self._delta_cmd + frac * self.steer_rate * self.dt, -d_lim, d_lim))
+            delta_cmd = self._delta_cmd
+        else:
+            delta_cmd = float(np.clip(action[1], -d_lim, d_lim))
 
         # Dinamica no modelada sobre la orden: retardo y zona muerta del acelerador
         un = self.unmodeled
@@ -341,14 +373,16 @@ class HeadlandTurnEnv(gym.Env):
         v_target = v_cmd
         if want != 0 and want != self._gear:
             v_target = 0.0
-            if abs(v) < V_STOP:
+            if abs(v) < V_STOP and self._time_in_gear >= self.min_gear_time - 1e-9:
                 self._gear_timer += self.dt
                 if self._gear_timer >= self._gear_time() - 1e-9:
                     self._gear = want
                     self._gear_timer = 0.0
+                    self._time_in_gear = 0.0
                     self._n_switches += 1
         else:
             self._gear_timer = 0.0
+        self._time_in_gear += self.dt
 
         # Dinamica de primer orden, discretizacion exacta con orden constante
         # durante dt (estable para cualquier dt/tau, a diferencia de Euler)
@@ -463,6 +497,11 @@ class HeadlandTurnEnv(gym.Env):
              dx, dy, math.cos(dth), math.sin(dth), float(self._gear), switch],
             dtype=np.float32,
         )
+        if self.steer_rate > 0:
+            return np.concatenate([self._get_obs_core(base), [self._delta_cmd]]).astype(np.float32)
+        return self._get_obs_core(base)
+
+    def _get_obs_core(self, base: np.ndarray) -> np.ndarray:
         if not self.privileged:
             return base
         mu = np.array(self.params.as_privileged_vector(), dtype=np.float32)
@@ -486,6 +525,15 @@ class HeadlandTurnEnv(gym.Env):
         for i, ((lo, hi), val) in enumerate(zip(bounds, mu)):
             out[i] = float(np.clip((val - lo) / (hi - lo + 1e-9), 0.0, 1.0))
         return out
+
+    def _library_ref(self, i: int, ref: np.ndarray | None) -> np.ndarray | None:
+        """Camino guia del escenario i: su plan con margen (ref_planes) si existe; si no, el de la biblioteca."""
+        if self._ref_planes is None:
+            return ref
+        poses, off = self._ref_planes
+        if off[i + 1] - off[i] > 1:
+            return poses[off[i]:off[i + 1]]
+        return ref
 
     def _set_reference(self, poses: np.ndarray | None) -> None:
         """Referencia del planificador del episodio (backplay y progreso)."""

@@ -1,0 +1,36 @@
+{
+ "args": {
+  "accion": "examinar",
+  "seed": 1,
+  "oracle": "runs/E_full/seed_{seed}/best_model.zip",
+  "config": "configs/train_F_full.yaml",
+  "student": "runs/F_full/seed_{seed}/student_best.pt",
+  "phys": "runs/F_full/seed_{seed}/predictor_fisico.pt",
+  "train_eps": 800,
+  "predictor": "fisico",
+  "perturbation": null,
+  "level": 1.0,
+  "prior": 0.1,
+  "every": 10,
+  "steps": 20,
+  "window": 100,
+  "regimes": [
+   "id",
+   "ood_dynamics"
+  ],
+  "limit": null,
+  "out": null
+ },
+ "student": {
+  "success": 0.48695652173913045,
+  "n": 115,
+  "err_vehicle": 0.16894495487213135,
+  "err_unmodeled": 0.21672554314136505
+ },
+ "online": {
+  "success": 0.4782608695652174,
+  "n": 115,
+  "err_vehicle": 0.1336471289396286,
+  "err_unmodeled": 0.18598255515098572
+ }
+}

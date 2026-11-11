@@ -19,6 +19,7 @@ import numpy as np
 
 from ..envs.geometry import (
     check_footprint_collision,
+    footprint_min_row_distance,
     footprint_points,
     goal_pose,
     start_pose,
@@ -41,6 +42,8 @@ def plan(
     start: np.ndarray | None = None,
     max_exp: int = 200_000,
     max_segments: int | None = None,
+    margin: float = 0.0,
+    steer_pen: float = 0.0,
 ):
     """Retorna (poses (N,3) cada SUB metros, n_expansiones) o (None, n).
 
@@ -48,6 +51,13 @@ def plan(
     `max_segments` limita los tramos (cambios de sentido + 1). Sin limite,
     con marcha atras casi cualquier cabecera admite una maniobra de muchos
     tramos (p.ej. 10 con H=1.5 m), que no es aceptable en la practica.
+    `margin` > 0 exige esa holgura lateral minima a las filas (margen de
+    seguridad para seguir el camino con un controlador real); 0 = sin margen,
+    como en la etiqueta de factibilidad.
+    `steer_pen` > 0 penaliza cambiar de angulo de direccion entre primitivas
+    [m equivalentes por recorrido completo de -delta_max a +delta_max], como en
+    el Hybrid A* habitual: da caminos con menos saltos de curvatura, que un
+    vehiculo con direccion lenta puede seguir.
     """
     max_switches = None if max_segments is None else max_segments - 1
     s0 = start_pose(p) if start is None else np.asarray(start, dtype=float)
@@ -64,19 +74,27 @@ def plan(
     def h(x, y, th):
         return math.hypot(g[0] - x, g[1] - y) + abs(wrap_angle(g[2] - th))
 
+    if margin > 0:
+        # en calles estrechas la salida o la llegada ya tienen menos holgura: el
+        # margen no puede exigir mas de lo que permiten
+        clr = [footprint_min_row_distance(*q, p, footprint_points(*q, p, ds=FOOTPRINT_DS)) for q in (s0, g)]
+        margin = min(margin, *(0.9 * c for c in clr))
+
     def collides(x, y, th):
         pts = footprint_points(x, y, th, p, ds=FOOTPRINT_DS)
-        return check_footprint_collision(x, y, th, p, pts)[0]
+        if check_footprint_collision(x, y, th, p, pts)[0]:
+            return True
+        return margin > 0 and footprint_min_row_distance(x, y, th, p, pts) < margin
 
     start = (float(s0[0]), float(s0[1]), float(s0[2]))
     if collides(*start):
         return None, 0
     # el vehiculo arranca con la marcha adelante engranada (gear=1, 0 cambios)
-    openq = [(h(*start), 0.0, start, 1, 0, None, [start])]
+    openq = [(h(*start), 0.0, start, 1, 0, None, [start], 0.0)]
     closed: dict = {}
     n = 0
     while openq and n < max_exp:
-        _, cost, st, gear, sw, par, trace = heapq.heappop(openq)
+        _, cost, st, gear, sw, par, trace, de_prev = heapq.heappop(openq)
         k = key(*st, sw)
         if k in closed:
             continue
@@ -109,7 +127,8 @@ def plan(
                         continue
                     c = cost + STEP * (REV_PEN if d < 0 else 1.0)
                     c += SWITCH_PEN if d != gear else 0.0
-                    heapq.heappush(openq, (c + h(xx, yy, tt), c, (xx, yy, tt), d, nsw, k, trace))
+                    c += steer_pen * abs(de - de_prev) / (2 * dmax)
+                    heapq.heappush(openq, (c + h(xx, yy, tt), c, (xx, yy, tt), d, nsw, k, trace, de))
     return None, n
 
 

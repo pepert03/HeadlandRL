@@ -134,14 +134,24 @@ class Student(nn.Module):
     del mapa en el modo latente)."""
 
     def __init__(self, length: int, latent: int = 32, jepa_horizon: int = 8,
-                 out_dim: int = PRIV_DIM, out_act: str = "sigmoid", cond_dim: int = 0):
+                 out_dim: int = PRIV_DIM, out_act: str = "sigmoid", cond_dim: int = 0,
+                 jepa_mode: str = "latent"):
         super().__init__()
         self.encoder = HistoryEncoder(length, latent)
         self.head = nn.Sequential(nn.Linear(latent + cond_dim, 64), nn.ELU(), nn.Linear(64, out_dim))
-        self.out_act, self.cond_dim = out_act, cond_dim
-        # predictor JEPA: (latente en t, acciones t..t+K-1) -> latente en t+K
-        self.predictor = nn.Sequential(
-            nn.Linear(latent + jepa_horizon * ACT_DIM, 128), nn.ELU(), nn.Linear(128, latent))
+        self.out_act, self.cond_dim, self.jepa_mode = out_act, cond_dim, jepa_mode
+        if jepa_mode == "bottleneck":
+            # predictor JEPA con cuello de botella fisico: (estimacion del vehiculo, obs en t,
+            # acciones t..t+K) -> latente de las K filas SIGUIENTES (sin solape con el historial).
+            # No ve el latente del historial: para predecir bien necesita una buena estimacion,
+            # asi que reducir su error sin etiquetas corrige la estimacion que usa el oraculo.
+            self.predictor = nn.Sequential(
+                nn.Linear(out_dim + BASE_DIM + (jepa_horizon + 1) * ACT_DIM, 128), nn.ELU(),
+                nn.Linear(128, 128), nn.ELU(), nn.Linear(128, latent))
+        else:
+            # predictor JEPA: (latente en t, acciones t..t+K-1) -> latente en t+K
+            self.predictor = nn.Sequential(
+                nn.Linear(latent + jepa_horizon * ACT_DIM, 128), nn.ELU(), nn.Linear(128, latent))
         self.jepa_horizon = jepa_horizon
 
     def forward(self, hist: torch.Tensor, cond: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor]:
@@ -160,6 +170,33 @@ def jepa_loss(student: Student, target_enc: HistoryEncoder, z: torch.Tensor,
     std = torch.sqrt(z.var(dim=0) + 1e-4)
     var_loss = F.relu(1.0 - std).mean()
     return pred_loss + var_loss, {"jepa_pred": pred_loss.item(), "jepa_var": var_loss.item()}
+
+
+def jepa_loss_bottleneck(student: Student, target_enc: HistoryEncoder, z: torch.Tensor,
+                         est: torch.Tensor, b: dict, mu_true: torch.Tensor | None = None,
+                         var_weight: float = 1.0) -> tuple[torch.Tensor, dict]:
+    """JEPA a traves de la estimacion: predice el latente (codificador objetivo EMA) de las K
+    filas futuras desde (estimacion, obs actual, acciones). Con `mu_true` (solo al entrenar,
+    en simulacion) tambien desde los parametros reales, para que el predictor aprenda un
+    modelo del vehiculo condicionado a ellos; sin etiquetas (reajuste) solo con la estimacion."""
+    acts = b["actions"].flatten(1)
+    with torch.no_grad():
+        tgt = target_enc(b["future"])
+
+    def err(m):
+        pred = student.predictor(torch.cat([m, b["obs_t"], acts], dim=1))
+        return (1 - F.cosine_similarity(pred, tgt, dim=1)).mean()
+
+    pred_est = err(est)
+    loss, parts = pred_est, {"jepa_pred": pred_est.item()}
+    if mu_true is not None:
+        pred_true = err(mu_true)
+        loss = loss + pred_true
+        parts["jepa_pred_real"] = pred_true.item()
+    std = torch.sqrt(z.var(dim=0) + 1e-4)
+    var_loss = F.relu(1.0 - std).mean()
+    parts["jepa_var"] = var_loss.item()
+    return loss + var_weight * var_loss, parts
 
 
 @torch.no_grad()
@@ -200,7 +237,7 @@ class StudentPolicy:
     def target(self, priv) -> torch.Tensor:
         """Lo que el alumno debe estimar: mu (7) o el z del oraculo."""
         priv = torch.as_tensor(np.asarray(priv), dtype=torch.float32)
-        return self.extractor.enc(priv) if self.mode == "latent" else priv[:, :PRIV_DIM]
+        return self.extractor.enc(priv) if self.mode == "latent" else priv[:, :self.priv_dim]
 
     @torch.no_grad()
     def estimate(self, obs: np.ndarray) -> np.ndarray:
@@ -243,18 +280,24 @@ def load_student(path: str, geometry_from_map: bool | None = None) -> StudentPol
     m = ck["meta"]
     mode = m.get("mode", "mu")
     teacher = PPO.load(m["teacher"], device="cpu")
-    student, priv_dim = make_student(m["history_len"], m["latent"], m["jepa_horizon"], mode, teacher)
+    student, priv_dim = make_student(m["history_len"], m["latent"], m["jepa_horizon"], mode, teacher,
+                                     m.get("jepa_mode", "latent"))
     student.load_state_dict(ck["state_dict"])
     gfm = m["geometry_from_map"] if geometry_from_map is None else geometry_from_map
     return StudentPolicy(student, teacher, m["history_len"], gfm, mode, priv_dim)
 
 
-def make_student(length: int, latent: int, jepa_horizon: int, mode: str, teacher) -> tuple[Student, int]:
-    """Alumno del modo pedido y ancho del vector privilegiado del profesor."""
+def make_student(length: int, latent: int, jepa_horizon: int, mode: str, teacher,
+                 jepa_mode: str = "latent") -> tuple[Student, int]:
+    """Alumno del modo pedido y ancho del vector privilegiado del profesor.
+
+    En modo mu el alumno estima todo lo que recibe el profesor: 7 parametros (E, E_pert)
+    o 14 si el profesor conoce tambien la dinamica no modelada (E_full)."""
     if mode == "latent":
         ex = teacher.policy.features_extractor
         return Student(length, latent, jepa_horizon, ex.z_dim, "tanh", GEOM.stop), ex.priv_dim
-    return Student(length, latent, jepa_horizon), PRIV_DIM
+    priv_dim = int(teacher.observation_space.shape[0]) - BASE_DIM
+    return Student(length, latent, jepa_horizon, priv_dim, jepa_mode=jepa_mode), priv_dim
 
 
 def target_encoder(student: Student) -> HistoryEncoder:
@@ -262,3 +305,34 @@ def target_encoder(student: Student) -> HistoryEncoder:
     for p in t.parameters():
         p.requires_grad_(False)
     return t
+
+
+class StudentEstimateObs(gym.Wrapper):
+    """A-RMA: la observacion del oraculo con la estimacion del alumno en lugar de la verdad.
+
+    Envuelve el entorno de un alumno (obs base + vector privilegiado real + historial) y
+    devuelve [obs base, estimacion del alumno congelado], con la forma que espera el oraculo.
+    Asi PPO puede seguir entrenando la politica del oraculo con las estimaciones (con sus
+    errores) que vera al desplegarse, en lugar de con los parametros reales (Kumar et al.
+    2021, fase de afinado; "A-RMA" en Zhou et al.).
+    """
+
+    def __init__(self, env: gym.Env, student_path: str):
+        super().__init__(env)
+        torch.set_num_threads(1)
+        self.policy = load_student(student_path)
+        n = BASE_DIM + self.policy.priv_dim
+        inner = env.observation_space
+        self.observation_space = spaces.Box(low=inner.low[:n], high=inner.high[:n], dtype=np.float32)
+
+    def _obs(self, obs: np.ndarray) -> np.ndarray:
+        est = self.policy.estimate(obs[None])[0]
+        return np.concatenate([obs[:BASE_DIM], est]).astype(np.float32)
+
+    def reset(self, **kwargs):
+        obs, info = self.env.reset(**kwargs)
+        return self._obs(obs), info
+
+    def step(self, action):
+        obs, r, term, trunc, info = self.env.step(action)
+        return self._obs(obs), r, term, trunc, info
