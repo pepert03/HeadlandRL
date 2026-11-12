@@ -2,7 +2,7 @@
 
 Este documento explica el proyecto a alguien que no lo conoce y recoge, en orden, lo que se va haciendo, por qué y con qué resultado. Se actualiza a medida que avanza el trabajo.
 
-**Última actualización:** 11 de noviembre de 2026
+**Última actualización:** 12 de noviembre de 2026
 
 ---
 
@@ -20,7 +20,9 @@ Este documento explica el proyecto a alguien que no lo conoce y recoge, en orden
 | **Novedades (10 nov., tarde)** | **Modelo del mundo aprendido:** prevé los choques del segundo siguiente con un AUC de 0,94 (las alarmas anteriores, 0,5), pero usarlo como escudo de F_pert completa menos maniobras (se repite: los umbrales probados eran demasiado bajos), y planificar solo con él (MPPI) no completa ninguna. |
 | **Novedades (11 nov.)** | **El modelo del mundo, como alarma de parada, reduce los choques de F_pert a menos de la mitad** (del 40 % al 17 %) sin perder maniobras, y se detiene sin chocar en el 84–91 % de los escenarios imposibles. Como escudo no cambia nada, ni con umbrales bien escalados. Reentrenar con un camino guía con margen tampoco mejora: el techo de la política no está en la guía. |
 | **Novedades (11 nov., tarde)** | **Imaginar antes de actuar, la mayor mejora del trabajo.** Cada medio segundo el vehículo simula, con el mapa y su vehículo estimado, cómo acabaría la maniobra con cada una de las 10 políticas entrenadas, y sigue la que mejor acaba. **Completa el 80 % de las maniobras posibles, frente al 58 % de F_pert**, y los choques bajan del 40 % al 5 %. Con las perturbaciones máximas, 72 % frente a 54 %. Supera también a la solución clásica que conoce el vehículo exacto (66 %). **Con 70 políticas en la reserva, 85 % (80 % y 75 % con perturbaciones).** |
-| **Lo siguiente** | Nada en marcha. Opciones: medir el tiempo de decisión en un ordenador como el del Twizy, o combinar la reserva grande con imaginar varios vehículos. La prueba en el Twizy real se deja para más adelante. |
+| **Novedades (12 nov.)** | **El mejor resultado del trabajo: identificar el vehículo mientras conduce e imaginar con él.** Un filtro de partículas compara lo que hace el vehículo con lo que predice el simulador interno y estima el vehículo 5 veces mejor que el alumno. **Completa el 89 % de las maniobras posibles sin perturbaciones, el 85 % con las medias y el 80,5 % con las máximas** (F_pert: 58 / 58 / 53 %), y **casi nunca choca** (0,3–0,7 %, frente al 40 % de F_pert). Gana sobre todo con vehículos nuevos. Antes, imaginar también otros vehículos posibles ya había mejorado con perturbaciones (81 % y 77 %). |
+| **Novedades (12 nov., tarde)** | **Retroceder y volver a intentarlo en vez de quedarse parado:** cuando prevé que ninguna política acabaría bien, imagina retroceder 2–3 s antes de cada una. **Completa el 95 % de las maniobras posibles sin perturbaciones, el 92 % con las medias y el 87,5 % con las máximas** (F_pert: 58 / 58 / 53 %), con 1–2 choques de cada 300 escenarios. |
+| **Lo siguiente** | Nada en marcha. Pendiente: medir el tiempo de decisión en un ordenador como el del Twizy (hoy unos 460 ms por decisión en un núcleo del CESGA, con 500 ms disponibles). La prueba en el Twizy real se deja para más adelante. |
 
 <p align="center">
   <img src="media/paso_A_escena.gif" alt="El vehículo sale de una calle, maniobra en la cabecera en tres tramos y entra en la calle siguiente" width="260">
@@ -1009,6 +1011,142 @@ Detalles:
 
 - **El coste:** cada decisión tarda unos 270 ms, todavía dentro de los 500 ms disponibles.
 
+### 12 de noviembre: imaginar varios vehículos e identificar el vehículo mientras conduce
+
+> **En breve:** el vehículo identifica cómo es él mismo mientras conduce, comparando lo que hace con lo que predice su simulador interno, y usa ese vehículo para imaginar la maniobra. **Completa el 89 % de las maniobras posibles sin perturbaciones, el 85 % con las medias y el 80,5 % con las máximas**, y casi nunca choca (0,3–0,7 %). F_pert completaba el 58 / 58 / 53 % y chocaba en el 40 %.
+
+**1. Tercera ronda: 70 políticas, imaginando varios vehículos.**
+- **Qué es.** Cada candidata se imagina con dos tipos de vehículo y se puntúa con la media de los 5:
+  - el vehículo estimado;
+  - 4 vehículos con perturbaciones sorteadas (deslizamiento, holgura, retardos…).
+
+  Así se buscan maniobras que salgan bien aunque el vehículo no sea exactamente el estimado.
+- **Para que quepa en el tiempo:** primero se imaginan las 70 políticas con el vehículo estimado. Después, solo las 8 mejores (más la actual y parar) con los otros 4 vehículos.
+- **Resultado** (examen, 10 repeticiones):
+
+| Perturbaciones | 70 políticas | + varios vehículos | Choques |
+|---|---|---|---|
+| Ninguna | 85 % | 84 % (p = 0,38) | 6 % → 5 % |
+| Medias | 80 % | **81 %** (p = 0,047) | 8 % → **5 %** |
+| Máximas | 75 % | **77 %** (p = 0,0006) | 8 % → **6 %** |
+
+- **Cumple el criterio fijado de antemano:** mejora con perturbaciones y no empeora de forma significativa sin ellas.
+- **Reconoce más escenarios imposibles:** se detiene sin chocar en el 91–93 % de ellos, frente al 85–88 % de antes.
+- **Tiempo:** cada decisión tarda unos 420 ms, dentro de los 500 ms disponibles.
+- **Dónde gana:** en los escenarios de entrenamiento había salido medio punto por debajo. La ventaja aparece sobre todo con las perturbaciones máximas, más fuertes que las del entrenamiento.
+
+**2. ¿Cuánto vale imaginar con el vehículo correcto?** Prueba en escenarios de entrenamiento, con 10 políticas y 3 repeticiones:
+
+| El simulador interno usa… | Sin perturbaciones | Choques | Perturbaciones medias | Choques |
+|---|---|---|---|---|
+| el vehículo que estima el alumno | 81 % | 3,9 % | 76 % | 5,2 % |
+| el vehículo real | 82 % | **0,1 %** | 80 % | 1,5 % |
+| el vehículo real y sus perturbaciones | – | – | 80 % | **0,1 %** |
+
+- **Con el vehículo correcto casi desaparecen los choques** y se completan entre 1,5 y 3 puntos más.
+- **Esto matiza lo del 8 de noviembre.** Para conducir, la estimación del alumno basta. Para imaginar la maniobra entera (hasta 30 s), sus errores se acumulan y sí importan.
+- Que las políticas reciban también el vehículo real solo añade algo sin perturbaciones (1,6 puntos).
+
+**3. Identificar el vehículo mientras conduce, con el propio simulador interno.**
+- **Cómo funciona.** Es un **filtro de partículas** con 512 "vehículos posibles". Cada uno tiene su batalla, su giro máximo, sus retardos y sus perturbaciones.
+  - En cada paso, cada vehículo posible predice lo que haría con la orden enviada. Los que aciertan ganan peso y los que fallan lo pierden.
+  - Antes de cada decisión se generan vehículos nuevos parecidos a los que mejor explican lo visto.
+- **Puede llegar al vehículo exacto:** con el vehículo real, la predicción del simulador es exacta (comprobado).
+- **Una limitación.** El subviraje (girar menos de lo que marcan las ruedas) no se distingue de una batalla más larga. Por eso se estima la batalla "efectiva", que es la que dice cómo girará el vehículo.
+- **Comparado con el alumno**, con F_pert conduciendo 30 escenarios de entrenamiento:
+
+| Perturbaciones | Error a los 3 s: alumno → filtro | Error a los 10 s: alumno → filtro |
+|---|---|---|
+| Ninguna | 0,05 → 0,04 | 0,11 → **0,02** |
+| Medias | 0,06 → 0,07 | 0,10 → **0,04** |
+| Máximas | 0,08 → 0,07 | 0,11 → **0,04** |
+
+<sub>Error en los retardos y el giro máximo: 0 = exacto, 1 = todo el rango de entrenamiento. En la batalla efectiva la ventaja es mayor: a los 10 s, de 0,13–0,28 a 0,03–0,09.</sub>
+
+- **El alumno solo mira los últimos 3 s**, así que su error no baja con el tiempo.
+- **El filtro acumula todo lo visto:** a los 10 s es entre 2,5 y 5 veces más preciso.
+- **Al principio, el alumno gana** estimando el giro máximo.
+
+**En marcha (cuarta ronda).** Se prueba imaginar con el vehículo que identifica el filtro, en tres variantes:
+- solo con el vehículo más probable;
+- con el más probable y 4 muestras del filtro;
+- igual, pero dando también a las políticas la estimación del filtro en lugar de la del alumno.
+
+La elección se hace en escenarios de entrenamiento (sin perturbaciones y con las medias). La elegida pasa al examen frente a la tercera ronda. Antes de lanzarla se aceleró el simulador interno, sin cambiar sus resultados.
+
+**Elección en escenarios de entrenamiento** (3 repeticiones; media sin perturbaciones y con las medias):
+
+| Variante | Completadas | Choques | Tiempo por decisión |
+|---|---|---|---|
+| Tercera ronda (referencia) | 83,5 % | 2,1–2,9 % | 418 ms |
+| Filtro: solo el vehículo más probable | 84,3 % | 0,6–0,8 % | 285 ms |
+| Filtro: el más probable y 4 muestras | **85,4 %** | 0,5–0,9 % | 478 ms |
+| Igual, y las políticas reciben la estimación del filtro | 85,0 % | 0,3–1,0 % | 413 ms |
+
+- **Imaginar con el vehículo identificado completa unos 2 puntos más y divide los choques entre 3 y 6.**
+- **La regla fijada elige la última:** queda a menos de 1 punto de la mejor y tarda menos. Hacen el mismo cálculo, así que la diferencia de tiempo seguramente viene de los ordenadores del CESGA. Se aplica la regla tal como se escribió.
+- **Al final de cada maniobra, el filtro estima el vehículo con un error de 0,03, frente a 0,19 del alumno.**
+
+**Resultado en el examen** (10 repeticiones). **Cumple el criterio en los tres niveles, y es el mejor resultado del trabajo:**
+
+| Perturbaciones | F_pert | 70 políticas + varios vehículos | **+ vehículo identificado** | Choques |
+|---|---|---|---|---|
+| Ninguna | 58 % | 84 % | **89 %** (p = 1·10⁻⁷) | 5,2 % → **0,7 %** |
+| Medias | 58 % | 81 % | **85 %** (p = 4·10⁻⁷) | 5,1 % → **0,3 %** |
+| Máximas | 53 % | 77 % | **80,5 %** (p = 6·10⁻⁷) | 6,2 % → **0,3 %** |
+
+- **Casi no choca:** de cada 300 escenarios, solo 1 o 2 acaban en choque. F_pert chocaba en 120.
+- **Reconoce casi todos los escenarios imposibles:** sin perturbaciones se detiene sin chocar en el 100 %.
+- **Lo que más gana son los vehículos nuevos**, fuera del rango de entrenamiento:
+  - de 69 % a 79 % sin perturbaciones, y de 61 % a 74 % con las máximas;
+  - ahí el alumno se equivoca mucho al estimar el vehículo (error 0,4) y el filtro poco (0,06–0,08).
+- **El coste:**
+  - con perturbaciones máximas se queda sin tiempo algo más a menudo (19,5 % frente a 17,2 %), porque prefiere parar a arriesgarse;
+  - cada decisión tarda unos 460 ms, todavía dentro de los 500 ms.
+- **Cautela:** como en las rondas anteriores, las 10 repeticiones comparten las 70 políticas. Su dispersión subestima la variabilidad real.
+
+### 12 de noviembre (tarde): retroceder y volver a intentarlo, en vez de quedarse parado
+
+> **En breve:** cuando el vehículo prevé que ninguna política acabaría bien, en lugar de quedarse parado imagina también retroceder 2 o 3 s y después cada una de las 8 políticas mejor puntuadas. **Completa el 95 % de las maniobras posibles sin perturbaciones, el 92 % con las medias y el 87,5 % con las máximas**, frente al 89 / 85 / 80,5 % de la cuarta ronda, y sigue sin chocar casi nunca.
+
+**Por qué.** Tras la cuarta ronda, casi todos los fallos eran quedarse sin tiempo, no choques. En casi todos ellos el vehículo se paraba al empezar, porque preveía que las 70 políticas fallarían desde la posición de salida.
+
+**Cuánto se podía ganar** (escenarios de entrenamiento, con el vehículo real en el simulador). De los escenarios en que se quedaba parado:
+- en solo el 7 % alguna política acertaba desde la salida: las paradas eran reales, no un error de estimación;
+- con una maniobra corta delante (sobre todo **retroceder 2–3 s**), en dos tercios sí acertaba alguna.
+
+**Cómo funciona.** Solo cuando lo mejor sería parar:
+1. El vehículo imagina 6 maniobras de marcha atrás (volante recto o a cada lado, durante 2 o 3 s), cada una seguida de las 8 políticas mejor puntuadas.
+2. Las evalúa como siempre: con el vehículo más probable y después con 4 muestras del filtro.
+3. Si alguna supera a parar, la ejecuta y sigue replanificando cada medio segundo.
+
+Está comprobado que lo que imagina para una maniobra es lo que ocurre al ejecutarla.
+
+**Elección en escenarios de entrenamiento** (3 repeticiones):
+
+| Variante | Sin perturbaciones | Medias | Choques |
+|---|---|---|---|
+| Cuarta ronda | 86 % | 84 % | 0,3–1 % |
+| Recuperación con 18 maniobras (adelante y atrás) | 96 % | 94 % | 0 % |
+| **Recuperación solo marcha atrás (6)** | 95 % | 93 % | 0 % |
+
+La regla fijada elige la de marcha atrás: queda a menos de 1 punto y es algo más barata.
+
+**Resultado en el examen** (300 escenarios por nivel):
+
+| Perturbaciones | F_pert | Cuarta ronda | **Quinta ronda** | Escenarios: gana / pierde | Choques |
+|---|---|---|---|---|---|
+| Ninguna | 58 % | 89 % | **95 %** | 18 / 1 (p = 8·10⁻⁵) | 1 de 300 |
+| Medias | 58 % | 85 % | **92 %** | 20 / 1 (p = 2·10⁻⁵) | 2 de 300 |
+| Máximas | 53 % | 80,5 % | **87,5 %** | 19 / 0 (p = 4·10⁻⁶) | 1 de 300 |
+
+- **Cumple el criterio fijado en los tres niveles.**
+- El tiempo agotado se reduce casi a la mitad (del 10–20 % al 4–13 %).
+- **Coste:**
+  - reconoce un poco menos los escenarios imposibles con perturbaciones medias (97 % → 94 %): en 2 de ellos la maniobra acabó en choque;
+  - cada decisión sigue tardando unos 465 ms.
+- **Cautela estadística:** desde la cuarta ronda, las 10 repeticiones apenas se diferencian entre sí, porque las políticas reciben la estimación del filtro, no la del alumno. Por eso la comparación se hace escenario a escenario (prueba de McNemar, repetición 0) y no entre repeticiones.
+
 ## 5. Limitaciones actuales
 
 - **El paso A solo funciona en su escenario exacto.** Es lo esperado para la referencia inferior, pero también significa que la técnica de entrenamiento actual produce políticas que memorizan; B–F mostrarán si la variedad lo corrige.
@@ -1016,9 +1154,9 @@ Detalles:
 - **Conduce a golpes.** Lleva el volante casi siempre al tope y la velocidad a tirones (se ve en las gráficas). En simulación funciona, pero para el vehículo real habrá que premiar una conducción más suave.
 - **Depende de un camino precalculado para este escenario.** Para B–F, donde el escenario cambia en cada intento, hará falta calcular el camino guía en cada intento.
 - **En un vehículo ideal, la solución clásica con el vehículo exacto gana** (66 % frente a 58 %), aunque es más lenta. Con dinámica no modelada gana el aprendizaje (53 % frente a 43 % con las perturbaciones máximas).
-- **Estimar mejor el vehículo no se traduce en más maniobras completadas** (E_full, A-RMA, identificación mientras conduce). El motivo: el alumno F_pert ya rinde como el oráculo con el vehículo exacto, así que el límite está en la política.
+- **Estimar mejor el vehículo no se traduce en más maniobras completadas** (E_full, A-RMA, identificación mientras conduce). El motivo: el alumno F_pert ya rinde como el oráculo con el vehículo exacto, así que el límite está en la política. La excepción es imaginar la maniobra (experimento 10): ahí el vehículo correcto vale entre 1,5 y 3 puntos y casi todos los choques.
 - **Tampoco está en el camino guía:** reentrenar con uno que deja más margen a las filas no cambia nada, porque la política no lo sigue de cerca.
-- **Simular antes de actuar necesita un modelo del vehículo y cálculo a bordo.** El experimento 10 usa el mismo modelo que la solución clásica, más 10 políticas entrenadas, y unos 90 ms por decisión en un núcleo del CESGA. Con el vehículo real habrá que comprobar que el modelo nominal se parece lo bastante, y que el ordenador del Twizy llega a tiempo.
+- **Simular antes de actuar necesita un modelo del vehículo y cálculo a bordo.** El experimento 10 usa el mismo modelo que la solución clásica, más 10 a 70 políticas entrenadas. Cada decisión tarda de 90 a 465 ms en un núcleo del CESGA. Con el vehículo real habrá que comprobar que el modelo nominal se parece lo bastante, y que el ordenador del Twizy llega a tiempo.
 
 ## 6. Decisiones pendientes
 
@@ -1028,7 +1166,7 @@ Detalles:
 
 ## 7. Próximos pasos
 
-0. **Imaginar antes de actuar (experimento 10):** hecho. Del 58 % al 80 % de maniobras completadas con 10 políticas en la reserva, y al 85 % con 70. Falta medir cuánto tarda cada decisión en un ordenador como el del Twizy.
+0. **Imaginar antes de actuar (experimento 10):** hecho. Del 58 % al 80 % de maniobras completadas con 10 políticas, al 85 % con 70, al 89 / 85 / 80,5 % identificando el vehículo con un filtro de partículas, y al **95 / 92 / 87,5 %** retrocediendo y volviendo a intentarlo en vez de quedarse parado, con choques por debajo del 1 %. Falta medir cuánto tarda cada decisión en un ordenador como el del Twizy.
 1. **Modelo del mundo aprendido (experimento 04):** hecho. Prevé los choques (AUC 0,94). Como alarma de parada reduce los choques de F_pert a menos de la mitad sin perder maniobras; como escudo o planificador (MPPI) no mejora. Queda probar la alarma junto al relevo híbrido y, si se sigue con MPPI, darle un coste a largo plazo (el crítico de PPO o la distancia al camino guía).
 2. **Solución híbrida clásica + aprendida:** hecha. El relevo es la mejor variante: el oráculo supera a sus dos piezas, y el desplegable solo a la clásica. El selector no aporta. El residual necesitaría una replanificación más barata para poder entrenarse (por ejemplo, reconectar con el plan con una curva de Reeds-Shepp en lugar de Hybrid A*).
 3. Volante por velocidad de giro: hecho; reduce la brusquedad a la mitad, pero pierde en los casos límite. Falta fijar el límite con el dato real del Twizy.
