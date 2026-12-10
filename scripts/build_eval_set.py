@@ -73,10 +73,14 @@ def main() -> None:
     ap.add_argument("--max-segments", type=int, default=5,
                     help="tramos maximos de una maniobra aceptable (decision v0)")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--mirror-frac", type=float, default=0.0,
+                    help="fraccion de escenarios con giro a izquierdas (campo `mirror`; 0 = como eval_set_v1)")
     ap.add_argument("--out", default="data/eval/eval_set_v1.json")
     args = ap.parse_args()
 
     rng = np.random.default_rng(args.seed)
+    # azar aparte para el lado del giro: no altera el muestreo de los escenarios
+    rng_m = np.random.default_rng(args.seed + 10_000)
     fixed_v, fixed_c, ranges, noise = VehicleParams(), CropParams(), DomainRanges(), InitNoise()
     scenarios, rejected = [], {}
     for regime in EvalRegime:
@@ -100,6 +104,8 @@ def main() -> None:
                 "start": [float(v) for v in s0],
                 "r_min": round(p.vehicle.r_min, 3),
                 "feasibility_margin": round(p.crop.headland_width / (2 * p.vehicle.r_min), 3),
+                # giro a izquierdas: el mundo real es el reflejo (x -> -x) de este escenario
+                "mirror": bool(rng_m.random() < args.mirror_frac),
             })
 
     print(f"{len(scenarios)} escenarios; descartados por empezar en colision: {rejected}")
@@ -124,7 +130,7 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     meta = {
         "version": out.stem, "seed": args.seed, "max_exp": args.max_exp,
-        "max_segments": args.max_segments,
+        "max_segments": args.max_segments, "mirror_frac": args.mirror_frac,
         "init_noise": asdict(noise), "summary": summary,
     }
     with open(out, "w", encoding="utf-8") as f:

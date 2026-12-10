@@ -1,0 +1,1 @@
+$UVRUN python experiments/21_latente/entrenar.py --seed 9 --horas 0.12 --nucleos $W --raiz runs/latente21_prueba --semilla-pasos 5000

@@ -1,0 +1,10 @@
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W base octava
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W ambas octava
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W base "obl=nov_lote@E_pert_obl+E_pert_gan_lote"
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W ambas "obl=nov_lote@E_pert_obl+E_pert_gan_lote"
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W base "obl=nov_gan@E_pert_obl+E_pert_gan"
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W ambas "obl=nov_gan@E_pert_obl+E_pert_gan"
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W base "obl=nov_ambas@E_pert_obl+E_pert_gan_lote+E_pert_gan"
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W ambas "obl=nov_ambas@E_pert_obl+E_pert_gan_lote+E_pert_gan"
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W base "solo=nov_peq@E_pert_gan_lote+E_pert_obl"
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W ambas "solo=nov_peq@E_pert_gan_lote+E_pert_obl"

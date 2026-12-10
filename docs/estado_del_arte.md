@@ -95,6 +95,86 @@ Síntesis de una revisión bibliográfica dirigida (noviembre de 2026) sobre ada
 
 **Descartado con este presupuesto:** transformers en contexto, VariBAD/PEARL, DreamerV3/TD-MPC2 y V-JEPA 2-AC.
 
+## 6. Segunda revisión (25 de noviembre de 2026): modelos del mundo, robustez y maniobras
+
+Revisión para decidir la fase siguiente: un modelo más robusto y más general, basado en un modelo del mundo aprendido o, al menos, autosupervisado. La hicieron tres búsquedas dirigidas en paralelo. Las fuentes marcadas con † solo se comprobaron en un fragmento de búsqueda; el resto, en el resumen o el texto de la fuente primaria. No se ha releído cada fuente una a una. Las cifras son las que da cada artículo en sus propias condiciones, no comparables entre sí.
+
+### 6.1 Modelos del mundo para control
+
+- **Todos planifican muy corto y dejan el largo plazo a un valor aprendido.**
+  - TD-MPC2 [TDMPC2]: 104 tareas con un solo ajuste, casi todas desde estado. MPPI de **3 pasos**, 512 muestras (24 las propone la política) y un valor aprendido al final. 5 M de parámetros.
+  - BMPC [BMPC]: la política imita al planificador y el planificador parte de la política. Resuelve 7 tareas difíciles en 90 000 pasos en vez de 360 000.
+  - DreamerV3 [DreamerV3]: la política se entrena imaginando 16 pasos, con un crítico. 150 tareas con un solo ajuste; 12–400 M de parámetros y una GPU A100 por entrenamiento.
+  - EfficientZero V2 [EZV2]: búsqueda en árbol con 32 simulaciones por decisión.
+  - Dreamer 4 [Dreamer4]: 2 000 M de parámetros y solo imagen. Fuera de alcance.
+- **Consecuencia para el experimento 04:** nuestro MPPI miraba 2 s sin valor aprendido ni política que propusiera. Que no completara ninguna maniobra era lo esperable y no dice nada de estos métodos.
+- **Gradientes a través del modelo.** PWM [PWM] entrena una política en menos de 10 minutos por tarea derivando a través de un modelo aprendido, y un modelo aprendido da gradientes más suaves que el simulador real. Nuestro simulador (bicicleta con retardos) se puede escribir derivable; la dificultad abierta es el cambio de marcha, que es discreto.
+
+### 6.2 JEPA para planificar
+
+- **Solo un trabajo planifica con JEPA desde pocas variables:** PLDM [PLDM], en un laberinto con 29 números de entrada. Evita el colapso con VICReg, suavidad temporal y dinámica inversa. Generaliza mejor que el resto a laberintos nuevos, pero es unas 4 veces más lento que un método sin modelo.
+- **Los demás trabajan con imagen y a corto plazo.**
+  - V-JEPA 2-AC [V-JEPA2]: 65–80 % en coger y dejar objetos, solo con subobjetivos dados a mano; 16 s por acción.
+  - DINO-WM [DINO-WM]: 53 s por plan.
+  - LeWorldModel [LeWM]: planifica 5 pasos; sus autores dicen que "la planificación sigue limitada a horizontes cortos" y que su regularizador (SIGReg, de LeJEPA† [LeJEPA]) sufre cuando los datos tienen pocas dimensiones reales, que es nuestro caso.
+  - JEPA-WMs [JEPA-WMs]: lo mejor es CEM con distancia L2; añadir propiocepción siempre ayuda.
+- **La jerarquía es lo que alarga el horizonte.** HWM [HWM]: 70 % frente a 0 % del modelo plano en un robot real. H-JEPA [H-JEPA]: de 18 % a 73 % en un laberinto visual con tres niveles.
+- **Consecuencia:** con 12 números limpios de entrada, predecir en un espacio latente no da ventaja sobre predecir el movimiento (ya lo decía [Ni24]). JEPA tiene sentido cuando la entrada sea grande (una rejilla de obstáculos, un LiDAR) y con dos escalas de tiempo.
+
+### 6.3 Dinámica aprendida de vehículos y adaptación
+
+- **AnyCar** [AnyCar]: un transformer que deduce la dinámica del historial, con unos 100 M de muestras de 4 simuladores y MPPI a 50 Hz. Solo seguimiento hacia delante, sin marcha atrás.
+- **OptCar** [OptCar]: adapta el modelo con 5 minutos de datos reales por terreno.
+- **Verti-WM** [Verti-WM]: física más red aprendida; las políticas entrenadas dentro de él llegan al 80 % en real, frente al 40 %.
+- **SimDist** [SimDist]: en el vehículo real adapta solo la dinámica latente. **ASAP**† [ASAP]: aprende una corrección de la orden.
+- **Contexto en el modelo:** cRSSM† [cRSSM] (contexto dado) y DALI [DALI] (contexto deducido).
+- **Incertidumbre para parar a tiempo:** UNISafe [UNISafe] calibra el desacuerdo de varios modelos con predicción conforme.
+- **Lo más parecido a nuestro mejor modelo:** PRMPPI [PRMPPI], filtro de partículas + MPPI + comprobación conforme + trayectoria de reserva. No usa políticas aprendidas.
+- **Sim-a-real en maquinaria:** Wiberg et al. [Wiberg] (máquina forestal: identificación, aleatorización, retardos y penalización de la orden; el real rinde como el simulador).
+
+### 6.4 Poblaciones de políticas, búsqueda y destilado
+
+- **El principio no es nuevo:** rollout con varias políticas base [Bertsekas], MPDM [MPDM] (políticas hechas a mano en un simulador analítico), Biased-MPPI [BiasedMPPI] (controladores auxiliares como propuestas) y la mejora generalizada de políticas [GPI].
+- **Por qué funciona:** generalizar a escenarios no vistos convierte el problema en uno con información parcial, donde lo óptimo es adaptarse o combinar varias políticas [Ghosh21]. Explica que la unión de 10 repeticiones llegue al 85 %.
+- **Diseñar la población en vez de sortear semillas:** calidad-diversidad [DCG-ME] (un archivo de políticas distintas, destilado después en una sola red que recibe "qué estilo quiero"); entrenar políticas nuevas justo en los casos donde fallan todas [PMCP]; líderes y seguidores en PPO masivo [SAPG].
+- **Destilar un planificador con varias soluciones posibles:**
+  - que la red dé un trozo de varias órdenes seguidas [ACT] o use difusión [DiffPolicy, AMPC-dif] (mejor que la regresión con expertos multimodales);
+  - iterar: la red vuelve al planificador como política base [BMPC, GPC];
+  - hacer al experto imitable y entrenar profesor y alumno juntos [GPO, SITT];
+  - RAPTOR [RAPTOR]: 1 000 profesores destilados en una red recurrente de 2 084 parámetros que vuela 10 drones distintos.
+
+### 6.5 Entrenar bien con PPO
+
+- Al ensanchar la red 2–16 veces sin tocar nada más, PPO "se degrada gravemente"; bajar el paso de aprendizaje con la anchura lo arregla en parte [CHAIN]. Es lo que pasó con E_pert_grande.
+- Las repeticiones que salen mal vienen de inestabilidad y se corrigen normalizando [Bjorck22, Moalla24]; la normalización por capas reduce la variación entre repeticiones† [Tanaka26].
+- PPO deja de mejorar al pasar de 128 a 24 576 simuladores a la vez si no se cambia nada más [SAPG]: más datos por sí solos no bastan.
+- Informar resultados con la media intercuartílica e intervalos por remuestreo [rliable].
+
+### 6.6 Cabeceras y maniobras tipo coche
+
+- **Planificación clásica en cabeceras, con vehículo real:**
+  - Wei et al. [Wei25]: Hybrid A* + optimización; 15/16 y 16/16 huertos en simulación con tractor y aperos (OBCA: 14/16 y 11/16); 1,3–2,1 s de cálculo; robot real en 2 escenarios.
+  - Peng et al. [Peng24]: optimización con aperos y marcha atrás; robot real en viñedo.
+  - Soitinaho et al. [Soitinaho26]: Hybrid A* a 118 ms de media, en tractores reales durante una operación completa.
+  - Mier et al. [Mier]: giros con marcha atrás de curvatura continua (coautor del CSIC-CAR).
+- **RL en cabeceras:** Pindl [Pindl24] sigue siendo el único con tractor real: 6 giros, error de 0,53 m y 12,6°. No se ha encontrado continuación.
+- **No se ha encontrado ningún artículo con tasa de éxito sobre muchos giros reales de varios tramos.**
+- **Sistemas comerciales**†: John Deere, Fendt (giros en U, Y y K, los dos últimos con marcha atrás), Case IH / New Holland y Trimble automatizan el giro; el giro en U hacia delante es lo habitual.
+- **Aparcamiento con RL** (el problema más parecido con benchmark público):
+  - HOPE [HOPE]: 97,5–98 % en los conjuntos más difíciles de Tactics2D y DLP; Hybrid A*, 16,8 % y 85,6 %.
+  - ParkBench [ParkBench]: 51 escenarios públicos; PPO con currículo y trozos de órdenes, 92,2 %; Hybrid A*, 47,1 %.
+  - En coche real: 49 de 60 [RL-OGM]; 55–85 % [REAP], que señala el error de la dinámica como la mayor pérdida al pasar al real.
+- **Cambio de calle con percepción:** todo lo encontrado usa robots que giran sobre sí mismos [Bertoglio23, deSilva23]; 55,5 % de éxito real en el mejor caso.
+- **Líneas base que un revisor esperaría:** Smac Hybrid-A* + MPPI de Nav2 (el destino del grupo; admite marcha atrás, no compensa retardos), y Hybrid A* + optimización [OBCA, Wei25] + seguimiento MPC con el retardo como estado.
+
+### 6.7 Qué parece nuevo y qué no
+
+| | |
+|---|---|
+| **No es nuevo** | PPO para cabeceras; RL que duplica a Hybrid A*; políticas como propuestas de un MPC por muestreo; identificar en marcha y condicionar la política; el rollout como principio |
+| **No se ha encontrado** | Cambio de calle aprendido con marcha atrás y retardo de cambio de marcha; elegir entre decenas de políticas aprendidas simulándolas en un modelo identificado en marcha; modelo del mundo aprendido para maniobras de 20–50 s con cambio de marcha; búsqueda sobre una reserva de políticas dentro de un modelo aprendido; destilar un planificador que cambia de política en una sola red recurrente |
+| **Puntos débiles frente a lo publicado** | Solo simulación (todos los trabajos clásicos comparables muestran un vehículo real); dinámica "desconocida" escrita por nosotros; línea base clásica (43–66 %) floja al lado de 15–16 de 16; sin giro en bombilla, que los sistemas comerciales hacen por defecto |
+
 ## Referencias
 
 † = preprint de 2026 comprobado solo a nivel de resumen.
@@ -120,3 +200,24 @@ Síntesis de una revisión bibliográfica dirigida (noviembre de 2026) sobre ada
 - [REAP]† Li et al., arXiv:2605.08713 · [TC-Driver] Ghignone et al., Field Robotics 2023, arXiv:2205.09370
 - [TSRL] Sandha et al., CoRL 2020 (PMLR 155) · [Kendall19] Kendall et al., ICRA 2019, arXiv:1807.00412
 - [CAPS] Mysore et al., ICRA 2021, arXiv:2012.06644 · [Christmann24] IROS 2024, arXiv:2410.16632 · [gSDE] Raffin et al., CoRL 2021, arXiv:2005.05719
+
+### Segunda revisión (25 de noviembre de 2026)
+
+† = comprobado solo en un fragmento de búsqueda.
+
+- [TDMPC2] Hansen et al., ICLR 2024, arXiv:2310.16828 · [BMPC] Wang et al., ICLR 2025, arXiv:2503.18871 · [GPC] Kurtz et al., arXiv:2502.13406
+- [DreamerV3] Hafner et al., Nature 640 (2025), arXiv:2301.04104 · [Dreamer4] Hafner et al., arXiv:2509.24527 · [EZV2] Wang et al., ICML 2024, arXiv:2403.00564
+- [PWM] Georgiev et al., ICLR 2025, arXiv:2407.02466
+- [DINO-WM] Zhou et al., ICML 2025, arXiv:2411.04983 · [JEPA-WMs] Terver et al., arXiv:2512.24497 · [LeWM] Maes et al., NeurIPS 2026, arXiv:2603.19312 · [LeJEPA]† Balestriero y LeCun, arXiv:2511.08544
+- [HWM] Zhang et al., CoRL 2026, arXiv:2604.03208 · [H-JEPA] Zhang et al., arXiv:2610.06805
+- [OptCar] Rana et al., CoRL 2026, arXiv:2607.13319 · [Verti-WM] arXiv:2609.23118 · [SimDist] RSS 2026, arXiv:2603.15759 · [ASAP]† He et al., RSS 2025, arXiv:2502.01143
+- [cRSSM]† RLC 2024, arXiv:2403.10967 · [DALI] NeurIPS 2025, arXiv:2508.20294 · [UNISafe] Seo et al., CoRL 2025, arXiv:2505.00779 · [PRMPPI] Vahs et al., arXiv:2601.02948
+- [Wiberg] Wiberg et al., arXiv:2306.11171
+- [Bertsekas] *Lessons from AlphaZero*, arXiv:2108.10315 · [MPDM] Cunningham et al., ICRA 2015 · [BiasedMPPI] Trevisan y Alonso-Mora, RA-L 2024, arXiv:2401.09241 · [GPI] Barreto et al., NeurIPS 2017, arXiv:1606.05312
+- [Ghosh21] Ghosh et al., NeurIPS 2021, arXiv:2107.06277 · [DCG-ME] Faldor et al., arXiv:2303.03832 · [PMCP] Luo et al., ICCV 2023, arXiv:2305.06456 · [SAPG] Singla et al., ICML 2024, arXiv:2407.20230
+- [ACT] Zhao et al., arXiv:2304.13705 · [DiffPolicy] Chi et al., arXiv:2303.04137 · [AMPC-dif] Marquez Julbe et al., arXiv:2504.04603
+- [GPO] Li et al., ICLR 2026, arXiv:2505.15418 · [SITT] Messikommer et al., ICLR 2025, arXiv:2412.09149 · [RAPTOR] Eschmann et al., arXiv:2509.11481
+- [CHAIN] Tang et al., NeurIPS 2024, arXiv:2409.04792 · [Bjorck22] ICLR 2022, arXiv:2110.11222 · [Moalla24] NeurIPS 2024, arXiv:2405.00662 · [Tanaka26]† arXiv:2606.06746 · [rliable] Agarwal et al., NeurIPS 2021, arXiv:2108.13264
+- [Wei25] Wei et al., RA-L 10(3), 2025, arXiv:2501.10636 · [Peng24] Peng et al., J. Field Robotics 41(6), 2024, arXiv:2308.01117 · [Soitinaho26] Smart Agric. Technol. 14:102324, 2026 · [Mier] Mier et al., J. Field Robotics, doi:10.1002/rob.22489
+- [ParkBench] arXiv:2601.22545 · [RL-OGM] arXiv:2502.18846 · [OBCA]† Zhang, Liniger y Borrelli, IEEE TCST 2021, arXiv:1711.03449
+- [Bertoglio23] arXiv:2307.03080 · [deSilva23] arXiv:2309.11989

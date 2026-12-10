@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import math
 from collections import deque
+from dataclasses import replace
 from typing import Any
 
 import gymnasium as gym
@@ -41,6 +42,7 @@ from .geometry import (
 from .dubins import dubins_path_length, dubins_reference_poses
 from .params import CropParams, DomainRanges, EpisodeParams, InitNoise, VehicleParams
 from .randomization import DRMode, sample_episode_params
+from .reservada import NOMINAL_GPS, NOMINAL_SENSOR, GpsError, ReservedDynamics, SensorNoise, sample_reserved
 from .unmodeled import MAX_UNMODELED, UnmodeledDynamics, sample_unmodeled
 
 
@@ -114,6 +116,33 @@ class HeadlandTurnEnv(gym.Env):
         # con privileged=True, anade al vector privilegiado los 7 valores de la
         # dinamica no modelada (normalizados con su maximo): oraculo E_lat
         privileged_unmodeled: bool = False,
+        # examen de robustez (envs/reservada.py): dinamica que ni el entrenamiento ni el filtro conocen y
+        # ruido de sensores. Fijos (`reservada`, `sensor`), por nivel en cada reset (`*_level`) o con
+        # reset(options={"reservada": ..., "sensor": ...}). Con todo a cero, el simulador de siempre.
+        reservada: ReservedDynamics | None = None,
+        reservada_level: float = 0.0,
+        sensor: SensorNoise | None = None,
+        sensor_level: float = 0.0,
+        # (lo, hi): el nivel del ruido de sensores se sortea en cada reset en ese rango (entrenar con ruido,
+        # experimento 31). Sin el, nada cambia
+        sensor_rango: tuple[float, float] | None = None,
+        # errores de localizacion que no son ruido blanco (GpsError): fijos o por nivel (1 = NOMINAL_GPS)
+        gps: GpsError | None = None,
+        gps_level: float = 0.0,
+        # otra fisica para mover el vehiculo (experimento 20): 'bicicleta' (el modelo de siempre) o 'mujoco'
+        # (solido con cuatro ruedas en un motor de fisica ajeno, envs/fisica_mujoco.py). `terreno_level`: agarre,
+        # pendiente y resistencia a rodar sorteados en cada reset (0 = firme y llano), o reset(options={"terreno"})
+        fisica: str = "bicicleta",
+        terreno_level: float = 0.0,
+        # (lo, hi): el nivel del terreno se sortea en cada reset en ese rango (entrenar en MuJoCo, experimento 21)
+        terreno_rango: tuple[float, float] | None = None,
+        # experimento 34: familia de terrenos ('campo' = la de siempre; 'barro' y 'ladera' no se han usado para
+        # entrenar nada, envs/fisica_mujoco.py)
+        terreno_familia: str = "campo",
+        # False: el vector privilegiado no se recorta a [0, 1] fuera de los rangos de entrenamiento
+        clip_privileged: bool = True,
+        # escenarios de la biblioteca que no se usan al entrenar (reservados para validar)
+        library_exclude: list[int] | None = None,
         render_mode: str | None = None,
     ):
         super().__init__()
@@ -121,6 +150,29 @@ class HeadlandTurnEnv(gym.Env):
         self._unmodeled_fixed = unmodeled
         self.unmodeled_level = unmodeled_level
         self.unmodeled = unmodeled or UnmodeledDynamics()
+        self._reservada_fixed = reservada
+        self.reservada_level = reservada_level
+        self.reservada = reservada or ReservedDynamics()
+        self._res_on = self.reservada.active()
+        self._sensor_fixed = sensor
+        self.sensor_level = sensor_level
+        self.sensor_rango = None if sensor_rango is None else (float(sensor_rango[0]), float(sensor_rango[1]))
+        self.sensor = sensor or SensorNoise()
+        self._gps_fixed = gps
+        self.gps_level = gps_level
+        self.gps = gps or GpsError()
+        self._gps_on = self.gps.active()
+        self._rng_gps: np.random.Generator = np.random.default_rng()
+        self._rng_res: np.random.Generator = np.random.default_rng()
+        self._rng_sensor: np.random.Generator = np.random.default_rng()
+        assert fisica in ("bicicleta", "mujoco")
+        self.fisica_nombre, self.terreno_level = fisica, float(terreno_level)
+        self._fisica, self.terreno = None, None
+        self.terreno_rango = None if terreno_rango is None else (float(terreno_rango[0]), float(terreno_rango[1]))
+        self.terreno_familia = str(terreno_familia)
+        self._rng_ter: np.random.Generator = np.random.default_rng()
+        self.mirror = False  # giro a izquierdas: el mundo real es el reflejo de lo que se simula
+        self.clip_privileged = bool(clip_privileged)
         self._cmd_queue: deque = deque()
         self._bl_delta = 0.0  # angulo efectivo de las ruedas con holgura
         self.privileged = privileged
@@ -185,6 +237,9 @@ class HeadlandTurnEnv(gym.Env):
             from .library import ScenarioLibrary
 
             self._library = ScenarioLibrary(scenario_library)
+            # sin exclusiones, _lib_pool[i] == i: el sorteo de escenarios es el de siempre
+            fuera = set(int(i) for i in (library_exclude or []))
+            self._lib_pool = np.array([i for i in range(len(self._library)) if i not in fuera], dtype=int)
         self._ref_planes = None
         if ref_planes is not None:
             planes = np.load(ref_planes)
@@ -237,6 +292,7 @@ class HeadlandTurnEnv(gym.Env):
             vehicle=self.fixed_vehicle, crop=self.fixed_crop
         )
         self._state = np.zeros(5, dtype=np.float64)  # x, y, th, v, delta
+        self._meas = self._state  # lo que miden los sensores (el propio estado si no hay ruido)
         self._goal = goal_pose(self.params)
         self._steps = 0
         self._prev_action = np.zeros(2, dtype=np.float64)
@@ -253,19 +309,32 @@ class HeadlandTurnEnv(gym.Env):
         super().reset(seed=seed)
         if seed is not None:
             self._rng = np.random.default_rng(seed)
+            # azar aparte para la dinamica reservada y los sensores: activarlos no cambia el escenario ni la
+            # dinamica no modelada que salen de la semilla (comparaciones escenario a escenario)
+            self._rng_res = np.random.default_rng([int(seed), 101])
+            self._rng_sensor = np.random.default_rng([int(seed), 202])
+            self._rng_gps = np.random.default_rng([int(seed), 303])
+            self._rng_ter = np.random.default_rng([int(seed), 404])
         opts = options or {}
 
         # Permite forzar params concretos (util en evaluacion)
-        lib_start = None
+        lib_start, sin_camino = None, False
         if "params" in opts and isinstance(opts["params"], EpisodeParams):
             self.params = opts["params"]
             # la referencia solo vale para su propio escenario (en el examen, no)
             own = self.params.vehicle == self.fixed_vehicle and self.params.crop == self.fixed_crop
             self._set_reference(self._fixed_ref if own and self._library is None else None)
         elif self._library is not None:
-            self._scenario_idx = int(self._rng.integers(len(self._library)))
+            if "scenario" in opts:  # escenario concreto de la biblioteca (validacion durante el entrenamiento)
+                self._scenario_idx = int(opts["scenario"])
+            else:
+                self._scenario_idx = int(self._lib_pool[self._rng.integers(len(self._lib_pool))])
             self.params, lib_start, ref = self._library.get(self._scenario_idx)
-            self._set_reference(self._library_ref(self._scenario_idx, ref))
+            ref = self._library_ref(self._scenario_idx, ref)
+            # escenario sin maniobra conocida (experimento 28): sin camino guia, y por tanto sin recompensa de
+            # progreso ni arranque a mitad de maniobra
+            sin_camino = ref is None or len(ref) < 2
+            self._set_reference(None if sin_camino else ref)
         else:
             self.params = sample_episode_params(
                 self.dr_mode, self._rng,
@@ -298,7 +367,9 @@ class HeadlandTurnEnv(gym.Env):
         # el episodio arranca en la frontera del backplay (u == u_min)? Lo usa
         # el curriculum adaptativo para medir el exito solo donde esta aprendiendo
         self._at_frontier = not self._curr_on
-        if self._curr_on:
+        if self._curr_on and sin_camino:
+            self._at_frontier = True  # siempre desde la salida
+        elif self._curr_on:
             if self._rng.random() < self._frontier_p:
                 u = self._u_min
                 self._at_frontier = True
@@ -330,18 +401,80 @@ class HeadlandTurnEnv(gym.Env):
         self._cmd_queue = deque([(0.0, 0.0)] * int(self.unmodeled.delay_steps))
         self._bl_delta = 0.0
 
+        # examen de robustez: giro a izquierdas, dinamica reservada y ruido de sensores del episodio
+        self.mirror = bool(opts.get("mirror", False))
+        if "reservada" in opts:
+            self.reservada = opts["reservada"] or ReservedDynamics()
+        elif self.reservada_level > 0:
+            self.reservada = sample_reserved(self._rng_res, self.reservada_level)
+        else:
+            self.reservada = self._reservada_fixed or ReservedDynamics()
+        if self.mirror:
+            # se simula el reflejo del mundo: los efectos con signo cambian de lado
+            self.reservada = self.reservada.mirrored()
+        self._res_on = self.reservada.active()
+        if "sensor" in opts:
+            self.sensor = opts["sensor"] or SensorNoise()
+        elif self.sensor_rango is not None:
+            self.sensor = NOMINAL_SENSOR.scaled(float(self._rng_sensor.uniform(*self.sensor_rango)))
+        elif self.sensor_level > 0:
+            self.sensor = NOMINAL_SENSOR.scaled(self.sensor_level)
+        else:
+            self.sensor = self._sensor_fixed or SensorNoise()
+        if "gps" in opts:
+            self.gps = opts["gps"] or GpsError()
+        elif self.gps_level > 0:
+            self.gps = NOMINAL_GPS.scaled(self.gps_level)
+        else:
+            self.gps = self._gps_fixed or GpsError()
+        self._gps_on = self.gps.active()
+        if self._gps_on:
+            # el sesgo arranca en su distribucion estacionaria; sin salto en curso ni poses guardadas
+            self._gps_bias = self.gps.bias_std * self._rng_gps.normal(size=2)
+            self._gps_jump, self._gps_jump_left = np.zeros(2), 0
+            self._gps_poses: deque = deque()
+        if self.fisica_nombre == "mujoco":
+            from .fisica_mujoco import FisicaMuJoCo, sample_terreno
+
+            nivel = self.terreno_level if self.terreno_rango is None else float(self._rng_ter.uniform(*self.terreno_rango))
+            self.terreno = opts.get("terreno") or sample_terreno(self._rng_ter, nivel, self.terreno_familia)
+            self._fisica = FisicaMuJoCo(self.params.vehicle, self.terreno, self.dt, opts.get("escena_mujoco", ""),
+                                        self.reservada if self._res_on else None)
+            self._fisica.reset(self._state)
+        self._medir()
+
         obs = self._get_obs()
         # vars() y no asdict(): los campos son escalares y asdict copia en
         # profundidad en cada reset (caro con los episodios de 1 paso del backplay)
         info = {"params": vars(self.params.vehicle) | vars(self.params.crop)}
         if self.unmodeled.active():
             info["unmodeled"] = self.unmodeled.as_dict()
+        if self._res_on:
+            info["reservada"] = self.reservada.as_dict()
+        if self.mirror:
+            info["mirror"] = True
+        if self._fisica is not None:
+            info["terreno"] = self.terreno.as_dict()
         return obs, info
 
     def step(self, action: np.ndarray):
         action = np.asarray(action, dtype=np.float64).reshape(-1)
         assert action.shape == (2,), f"accion esperada (2,), recibida {action.shape}"
 
+        v_cmd, delta_cmd = self._orden(action)
+        n_switches_before = self._n_switches
+        # lo que devuelve es la orden que llega de verdad a los actuadores (tras el retardo y la zona muerta)
+        v_cmd, delta_cmd = self._mover(v_cmd, delta_cmd)
+        x, y, th, v, delta = self._state
+        self._steps += 1
+        if v < -0.05:
+            self._rev_steps += 1
+        self._trail.append((x, y))
+        self._medir()
+        return self._cerrar_paso(v_cmd, delta_cmd, n_switches_before)
+
+    def _orden(self, action: np.ndarray) -> tuple[float, float]:
+        """Orden fisica (v_cmd, delta_cmd) de una accion, recortada a los limites del episodio."""
         v_lim = self.params.vehicle.v_max
         if self._v_cap is not None:
             v_lim = min(v_lim, self._v_cap)
@@ -354,6 +487,14 @@ class HeadlandTurnEnv(gym.Env):
             delta_cmd = self._delta_cmd
         else:
             delta_cmd = float(np.clip(action[1], -d_lim, d_lim))
+        return v_cmd, delta_cmd
+
+    def _mover(self, v_cmd: float, delta_cmd: float) -> tuple[float, float]:
+        """Avanza un paso la dinamica del vehiculo con la orden fisica dada (sin recompensa ni final de
+        episodio). Devuelve la orden que llega a los actuadores, tras el retardo y la zona muerta."""
+        v_rev = self.params.vehicle.v_rev_max
+        d_lim = self.params.vehicle.delta_max
+        rs = self.reservada
 
         # Dinamica no modelada sobre la orden: retardo y zona muerta del acelerador
         un = self.unmodeled
@@ -368,7 +509,6 @@ class HeadlandTurnEnv(gym.Env):
         # antes de engranar la nueva (en el Twizy la marcha se cambia por CAN
         # emulando los botones). Mientras tanto la consigna de velocidad es 0.
         x, y, th, v, delta = self._state
-        n_switches_before = self._n_switches
         want = 1 if v_cmd > V_DEADBAND else (-1 if v_cmd < -V_DEADBAND else 0)
         v_target = v_cmd
         if want != 0 and want != self._gear:
@@ -384,6 +524,20 @@ class HeadlandTurnEnv(gym.Env):
             self._gear_timer = 0.0
         self._time_in_gear += self.dt
 
+        if self._fisica is not None:
+            # otra fisica (experimento 20): los lazos de bajo nivel siguen la orden con sus constantes de tiempo y
+            # el resto (ruedas, agarre, masa, pendiente) lo pone MuJoCo. La dinamica no modelada del modelo de
+            # bicicleta (deslizamiento, subviraje, holgura) no se aplica: aqui sale de la fisica. De la reservada
+            # (experimento 34) se aplican los efectos de los actuadores: aqui, el tope de giro recortado a un lado
+            vp = self.params.vehicle
+            lo, hi = -d_lim, d_lim
+            if self._res_on:
+                lo, hi = -d_lim * (1.0 + min(rs.steer_asym, 0.0)), d_lim * (1.0 - max(rs.steer_asym, 0.0))
+            self._state = self._fisica.mover(float(np.clip(v_target, -v_rev, vp.v_max)),
+                                             float(np.clip(delta_cmd, lo, hi)), vp.tau_v, vp.tau_delta)
+            self._state[2] = wrap_angle(self._state[2])
+            return v_cmd, delta_cmd
+
         # Dinamica de primer orden, discretizacion exacta con orden constante
         # durante dt (estable para cualquier dt/tau, a diferencia de Euler)
         a_v = 1.0 - math.exp(-self.dt / max(self.params.vehicle.tau_v, 1e-6))
@@ -394,8 +548,18 @@ class HeadlandTurnEnv(gym.Env):
         if un.slope_bias_mps > 0 and v_target != 0.0:
             v_target = v_target - un.slope_bias_mps * math.sin(th)
         v = v + (v_target - v) * a_v
+        delta_prev = delta
         delta = delta + (delta_cmd - delta) * a_d
-        delta = float(np.clip(delta, -d_lim, d_lim))
+        if self._res_on:
+            # reservada: el actuador no gira mas rapido que su limite, y un tope puede quedar mas corto
+            if rs.steer_rate_deg_s > 0:
+                top = math.radians(rs.steer_rate_deg_s) * self.dt
+                delta = min(max(delta, delta_prev - top), delta_prev + top)
+            lo = -d_lim * (1.0 + min(rs.steer_asym, 0.0))
+            hi = d_lim * (1.0 - max(rs.steer_asym, 0.0))
+            delta = float(np.clip(delta, lo, hi))
+        else:
+            delta = float(np.clip(delta, -d_lim, d_lim))
         v = float(np.clip(v, -v_rev, self.params.vehicle.v_max))
 
         # holgura de la direccion: las ruedas solo siguen al actuador fuera de la banda
@@ -409,17 +573,31 @@ class HeadlandTurnEnv(gym.Env):
             delta_eff = self._bl_delta
         # deslizamiento y subviraje: lo que marcan las ruedas (observado) no es lo que avanza
         v_disp = v * (1.0 - un.slip_long)
+        if self._res_on:
+            # reservada: ruedas descentradas y avance distinto del que marcan las ruedas
+            delta_eff = delta_eff + math.radians(rs.steer_offset_deg)
+            v_disp = v_disp * (1.0 + rs.speed_gain)
 
         L = self.params.vehicle.L
         x = x + v_disp * math.cos(th) * self.dt
         y = y + v_disp * math.sin(th) * self.dt
         th = th + (v_disp / L) * math.tan(delta_eff) * (1.0 - un.understeer) * self.dt
+        if self._res_on:
+            # reservada: deriva cuesta abajo y sacudidas del rumbo, proporcionales a la velocidad
+            k = abs(v) / self.params.vehicle.v_max
+            if rs.drift_mps > 0:
+                a = math.radians(rs.drift_dir_deg)
+                x = x + rs.drift_mps * k * math.cos(a) * self.dt
+                y = y + rs.drift_mps * k * math.sin(a) * self.dt
+            if rs.yaw_noise_dps > 0:
+                th = th + math.radians(rs.yaw_noise_dps) * k * self.dt * float(self._rng_res.normal())
         th = wrap_angle(th)
         self._state = np.array([x, y, th, v, delta])
-        self._steps += 1
-        if v < -0.05:
-            self._rev_steps += 1
-        self._trail.append((x, y))
+        return v_cmd, delta_cmd
+
+    def _cerrar_paso(self, v_cmd: float, delta_cmd: float, n_switches_before: int):
+        """Colision, exito, recompensa e info del paso recien dado."""
+        x, y, th = self._state[:3]
 
         dpos, dtheta = pose_errors(self._state[:3], self._goal)
         pts = footprint_points(x, y, th, self.params)
@@ -487,8 +665,97 @@ class HeadlandTurnEnv(gym.Env):
         return self._get_obs(), float(reward), terminated, truncated, info
 
     # ------------------------------------------------------------- helpers
+    def sembrar(self, seed: int) -> None:
+        """Fija el azar del entorno (escenarios, ruido de salida, dinamica no modelada) sin reiniciarlo."""
+        self._rng = np.random.default_rng(seed)
+        self._rng_res = np.random.default_rng([int(seed), 101])
+        self._rng_sensor = np.random.default_rng([int(seed), 202])
+        self._rng_gps = np.random.default_rng([int(seed), 303])
+        self._rng_ter = np.random.default_rng([int(seed), 404])
+
+    def _medir(self) -> None:
+        """Actualiza lo que miden los sensores (posicion, rumbo, velocidad y volante) tras cambiar el estado."""
+        s = self.sensor
+        if not s.active() and not self._gps_on:
+            self._meas = self._state
+            return
+        x, y, th, v, d = self._state
+        if self._gps_on:
+            x, y, th = self._pose_gps(x, y, th)
+        if not s.active():
+            self._meas = np.array([x, y, th, v, d])
+            return
+        sp, sth, sv, sd = s.as_tuple_si()
+        n = self._rng_sensor.normal(size=5)
+        self._meas = np.array([x + sp * n[0], y + sp * n[1], wrap_angle(th + sth * n[2]),
+                               v + sv * n[3], d + sd * n[4]])
+
+    def _pose_gps(self, x: float, y: float, th: float) -> tuple[float, float, float]:
+        """Pose tal como la da un GNSS con errores que duran (GpsError): retrasada, con sesgo y con saltos."""
+        g = self.gps
+        if g.bias_std > 0:
+            a = math.exp(-self.dt / max(g.bias_tau, 1e-6))  # Gauss-Markov exacto: misma varianza en todo momento
+            self._gps_bias = a * self._gps_bias + g.bias_std * math.sqrt(1.0 - a * a) * self._rng_gps.normal(size=2)
+        if g.jump_rate > 0 and g.jump_std > 0:
+            if self._gps_jump_left > 0:
+                self._gps_jump_left -= 1
+                if self._gps_jump_left == 0:
+                    self._gps_jump = np.zeros(2)
+            elif self._rng_gps.random() < g.jump_rate * self.dt:
+                self._gps_jump = g.jump_std * self._rng_gps.normal(size=2)
+                self._gps_jump_left = max(int(round(g.jump_dur / self.dt)), 1)
+        self._gps_poses.append((x, y, th))
+        while len(self._gps_poses) > g.delay_steps + 1:
+            self._gps_poses.popleft()
+        x, y, th = self._gps_poses[0]  # la pose de hace `delay_steps` pasos (al empezar, la mas antigua que hay)
+        return x + self._gps_bias[0] + self._gps_jump[0], y + self._gps_bias[1] + self._gps_jump[1], th
+
+    def estado_medido(self) -> np.ndarray:
+        """(x, y, th, v, delta) tal como lo ven los sensores: lo unico que debe leer un controlador."""
+        return np.array(self._meas, dtype=np.float64)
+
+    def estado_mundo(self) -> np.ndarray:
+        """Estado real en el marco del mundo: en un giro a izquierdas (`mirror`), el reflejo de lo simulado."""
+        x, y, th, v, d = self._state
+        if not self.mirror:
+            return np.array([x, y, th, v, d])
+        return np.array([-x, y, wrap_angle(math.pi - th), v, -d])
+
+    def continuar_en_calle(self, dist: float = 3.0, v_ref: float = 0.5, lookahead: float = 2.0) -> dict:
+        """Tras llegar al objetivo: ¿puede el vehiculo seguir `dist` metros calle adentro sin tocar?
+
+        Un seguidor sencillo (pure pursuit sobre el eje de la calle, a `v_ref`) toma el control con la misma
+        dinamica y los mismos sensores del episodio. No esta ajustado a nada: representa al controlador de
+        seguimiento de hilera que recibe el vehiculo al terminar la maniobra. El cultivo se alarga lo
+        necesario para que el fondo no cuente como choque.
+        """
+        veh, crop = self.params.vehicle, self.params.crop
+        largo = EpisodeParams(vehicle=veh, crop=replace(
+            crop, crop_depth=max(crop.crop_depth, dist + veh.L + veh.front_overhang + 1.0)))
+        xg, yg = float(self._goal[0]), float(self._goal[1])  # yg: entrada de la calle (0 salvo fin oblicuo)
+        n_max = int((3.0 * dist / v_ref + 2.0 * veh.gear_switch_time + 10.0) / self.dt)
+        holgura = math.inf
+        for k in range(n_max):
+            x, y, th, _, _ = self._meas
+            # punto de mira sobre el eje de la calle, `lookahead` metros mas adentro
+            dx, dy = xg - x, (y - lookahead) - y
+            lat = -math.sin(th) * dx + math.cos(th) * dy  # a la izquierda del vehiculo, positivo
+            delta_cmd = math.atan(veh.L * 2.0 * lat / (dx * dx + dy * dy))
+            self._mover(v_ref, float(np.clip(delta_cmd, -veh.delta_max, veh.delta_max)))
+            self._medir()
+            x, y, th = self._state[:3]
+            pts = footprint_points(x, y, th, largo)
+            choca, motivo = check_footprint_collision(x, y, th, largo, pts)
+            holgura = min(holgura, footprint_min_row_distance(x, y, th, largo, pts))
+            if choca:
+                return {"ok": False, "motivo": motivo, "pasos": k + 1, "holgura": holgura, "avance": float(yg - y)}
+            if y <= yg - dist:
+                return {"ok": True, "motivo": "", "pasos": k + 1, "holgura": holgura, "avance": float(yg - y)}
+        return {"ok": False, "motivo": "tiempo", "pasos": n_max, "holgura": holgura,
+                "avance": float(yg - self._state[1])}
+
     def _get_obs(self) -> np.ndarray:
-        x, y, th, v, delta = self._state
+        x, y, th, v, delta = self._meas
         dx, dy = float(self._goal[0] - x), float(self._goal[1] - y)
         dth = wrap_angle(float(self._goal[2]) - th)
         switch = self._gear_timer / max(self._gear_time(), 1e-6)
@@ -514,7 +781,8 @@ class HeadlandTurnEnv(gym.Env):
         return np.concatenate([base, mu_norm]).astype(np.float32)
 
     def _normalize_privileged(self, mu: np.ndarray) -> np.ndarray:
-        """Normaliza mu a [0,1] usando los rangos de entrenamiento."""
+        """Normaliza mu a [0,1] usando los rangos de entrenamiento. Fuera de ellos se recorta al extremo
+        (decision del 4 de noviembre) salvo con clip_privileged=False."""
         r = self.ranges
         bounds = [
             r.row_spacing, r.headland_width,
@@ -523,7 +791,8 @@ class HeadlandTurnEnv(gym.Env):
         ]
         out = np.zeros_like(mu, dtype=np.float32)
         for i, ((lo, hi), val) in enumerate(zip(bounds, mu)):
-            out[i] = float(np.clip((val - lo) / (hi - lo + 1e-9), 0.0, 1.0))
+            u = (val - lo) / (hi - lo + 1e-9)
+            out[i] = float(np.clip(u, 0.0, 1.0)) if self.clip_privileged else float(u)
         return out
 
     def _library_ref(self, i: int, ref: np.ndarray | None) -> np.ndarray | None:

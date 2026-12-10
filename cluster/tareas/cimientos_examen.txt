@@ -1,0 +1,9 @@
+for K in 0 1 2 3 4 5 6 7 8 9; do SEMILLA=$K bash experiments/11_robustez/examen.sh $W "base nivel0 nivel1" "oraculo=E_pert_norm"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEMILLA=$K bash experiments/11_robustez/examen.sh $W "base nivel0 nivel1" "oraculo=E_pert_norm_ln"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEMILLA=$K bash experiments/11_robustez/examen.sh $W "base nivel0 nivel1" "oraculo=E_pert_lote"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEMILLA=$K bash experiments/11_robustez/examen.sh $W "base nivel0 nivel1" "oraculo=E_pert_lote_ancha"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEMILLA=$K bash experiments/11_robustez/examen.sh $W "base nivel0 nivel1" "oraculo=E_pert_norm_kl"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEMILLA=$K bash experiments/11_robustez/examen.sh $W "base nivel0 nivel1" "oraculo=E_pert_norm_ln_kl"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEMILLA=$K bash experiments/11_robustez/examen.sh $W "base nivel0 nivel1" "oraculo=E_pert_lote_ancha_kl"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEMILLA=$K bash experiments/11_robustez/examen.sh $W "base nivel0 nivel1" "oraculo=E_pert_gan"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEMILLA=$K bash experiments/11_robustez/examen.sh $W "base nivel0 nivel1" "oraculo=E_pert_gan_lote"; done

@@ -1,0 +1,63 @@
+% Seccion 2: fundamentos de aprendizaje por refuerzo, con lo que se usa en este trabajo.
+\section{Aprendizaje por refuerzo}
+\label{sec:rl}
+
+Esta sección resume los conceptos de RL que se usan después, con la notación de Sutton y Barto \citep{sutton2018}.
+
+\subsection{Formulación y entorno}
+
+El RL formaliza la decisión secuencial como un proceso de decisión de Markov (MDP), con estados $\mathcal{S}$, acciones $\mathcal{A}$, transición $P(s' \mid s, a)$, recompensa $r$, factor de descuento $\gamma \in [0, 1)$ y estado inicial $\rho_0$. El agente no conoce $P$ ni $r$ y solo aprende de la experiencia, y el retorno desde el instante $t$ es la suma descontada de las recompensas futuras,
+\begin{equation}
+  G_t = \sum_{k=0}^{T-t-1} \gamma^k \, r_{t+k+1}.
+\end{equation}
+
+Aquí el entorno es un simulador del viñedo y del vehículo (sección~\ref{sec:simulador}) con la interfaz de Gymnasium \citep{towers2024gymnasium}, y el agente es el controlador, que decide cada 0,1~s. La observación tiene 12 valores: posición, rumbo, velocidad y ángulo de dirección medidos, distancia y error de orientación al objetivo, marcha engranada y progreso del cambio de marcha. Algunas políticas reciben además 7 parámetros del dominio (sección~\ref{sec:privilegiada}). La acción son la consigna de velocidad (de $-0{,}5$ a $0{,}83$~m/s, con marcha atrás si es negativa) y la de ángulo de dirección. La recompensa es
+\begin{equation}
+\label{eq:recompensa}
+r_t = w_{\mathrm{ref}}\,\Delta s^{\mathrm{ref}}_t - w_{\mathrm{m}}\,\mathbb{1}_{\mathrm{cambio}} - w_{\mathrm{t}} - w_{\mathrm{u}}\,\lVert u_t - u_{t-1}\rVert^2 + b_{\mathrm{z}}\,\mathbb{1}_{\mathrm{zona}} + b_{\mathrm{e}}\,\mathbb{1}_{\mathrm{éxito}} + \big(c_{\mathrm{ch}} - w_{\mathrm{t}}\,(T - t)\big)\,\mathbb{1}_{\mathrm{choque}},
+\end{equation}
+donde $\Delta s^{\mathrm{ref}}_t$ es el avance a lo largo de un camino de referencia de Hybrid A* y los demás términos penalizan cada cambio de marcha, cada paso y los cambios bruscos de la orden, premian acercarse al objetivo y acabar con éxito, y castigan el choque con el tiempo que quedaba, para que chocar pronto no salga más barato que seguir intentándolo. Los pesos son $w_{\mathrm{ref}}=3$, $w_{\mathrm{m}}=2$, $w_{\mathrm{t}}=0{,}1$, $w_{\mathrm{u}}=0{,}005$, $b_{\mathrm{z}}=10$, $b_{\mathrm{e}}=100$ y $c_{\mathrm{ch}}=-10$.
+
+\subsection{Políticas y PPO}
+
+Una política es la regla con la que el agente elige la acción. Aquí es una red neuronal gaussiana $\pi_\theta(a \mid s) = \mathcal{N}\big(a;\, \mu_\theta(s),\, \Sigma_\theta(s)\big)$: al entrenar se muestrea la acción para explorar y al desplegar se usa la media $\mu_\theta(s)$. Es un perceptrón multicapa de dos capas ocultas de 64 neuronas con $\tanh$ (19 entradas si recibe los parámetros del dominio), tan pequeño que se evalúa en microsegundos, lo que permitirá simular decenas de políticas a la vez (sección~\ref{sec:rollout}). El objetivo es maximizar el retorno esperado $J(\theta)$ sobre las trayectorias que genera la política. Para ello se estima la ventaja de cada acción, cuánto mejor es que la media de la política, con la ventaja generalizada \citep{schulman2016gae} apoyada en una función de valor que aprende un crítico (arquitectura de actor y crítico \citep{konda2000ac}), y se sigue el gradiente de política \citep{williams1992reinforce,sutton2000pg}, que hace más probables las acciones que salieron mejor de lo esperado.
+
+Un paso de gradiente demasiado grande puede hundir el rendimiento. PPO \citep{schulman2017ppo} lo evita recortando cuánto puede cambiar la probabilidad de cada acción en una actualización: con $\rho_t(\theta) = \pi_\theta(a_t\mid s_t) / \pi_{\theta_{\mathrm{ant}}}(a_t\mid s_t)$, el objetivo del actor es
+\begin{equation}
+  L^{\mathrm{CLIP}}(\theta) = \mathbb{E}_t\Big[\min\big(\rho_t(\theta)\,\hat{A}_t,\; \mathrm{clip}(\rho_t(\theta),\, 1-\epsilon,\, 1+\epsilon)\,\hat{A}_t\big)\Big],
+\end{equation}
+al que se suman un error cuadrático para el crítico y un término de entropía. Se usa la implementación de Stable-Baselines3 \citep{raffin2021sb3} con los ajustes de la tabla~\ref{tab:ppo}, y exploración gSDE \citep{raffin2022gsde}: un ruido independiente en cada paso produciría órdenes que vibran a 10~Hz y que los actuadores filtran, así que el ruido depende del estado y se renueva solo cada 8 pasos.
+
+\begin{table}[htbp]\centering\footnotesize
+\begin{tabular}{lll}
+\toprule
+Ajuste & Receta original & Receta nueva (experimento 4) \\ \midrule
+Simuladores en paralelo & 8 & 32 \\
+Minilote & 256 & 1\,024 \\
+Pasos de entrenamiento & $10^7$ & $4\cdot10^7$ \\
+Paso de aprendizaje & $3\cdot10^{-4}$ & adaptado a una KL de 0,03 \\
+Recompensa & tal cual & normalizada \\
+Exploración & gSDE cada 8 pasos & gSDE, desviación mínima 0,2 \\ \bottomrule
+\end{tabular}
+\caption{Ajustes de PPO que cambian entre recetas. Comunes: 1\,024 pasos por simulador y actualización, 10 pasadas, $\gamma=0{,}995$, $\lambda=0{,}95$, $\epsilon=0{,}2$, entropía 0,02, red $[64, 64]$ con $\tanh$. La receta nueva se eligió con un conjunto de validación (sección~\ref{sec:cimientos}).}
+\label{tab:ppo}
+\end{table}
+
+\subsection{Información privilegiada y generalización}
+\label{sec:privilegiada}
+
+Si el agente no observa todo lo que determina la dinámica, el problema es parcialmente observable. Aquí la misma orden produce movimientos distintos según la batalla $L$, el giro máximo $\delta_{\max}$ y las constantes de tiempo $\tau_v$ y $\tau_\delta$, y la maniobra óptima depende de la geometría del viñedo. Se comparan tres tratamientos. La política a ciegas solo recibe la observación. El oráculo recibe además los 7 parámetros reales del episodio (separación entre calles, anchura de cabecera, calles hasta el destino y los 4 del vehículo) \citep{yu2017uposi}; no se puede desplegar, pero mide cuánto vale conocerlos. El alumno toma la geometría del mapa y estima los del vehículo con los últimos 3,2~s de observaciones y acciones, con una red entrenada por regresión para reproducir los del oráculo, como en RMA \citep{kumar2021rma} y con los datos recogidos por el propio alumno conduciendo \citep{ross2011dagger}.
+
+La aleatorización de dominio sortea en cada episodio los parámetros del simulador; aquí incluye la geometría, el vehículo y, en las condiciones con sufijo \textsc{pert}, una dinámica no modelada (sección~\ref{sec:simulador}). Como la maniobra completa es demasiado larga para descubrirla al azar, se usa un currículo de tipo \emph{backplay} \citep{resnick2018backplay}: cada episodio empieza en un punto del camino de referencia que se aleja del objetivo a medida que la política aprende, un \pct{2,5} más cuando el éxito en la frontera supera el \pct{60}.
+
+\subsection{Planificación con un modelo}
+\label{sec:rollout}
+
+Hasta aquí la política decide directamente a partir de la observación, sin modelo. Con un modelo del entorno se puede simular qué pasaría con cada decisión antes de tomarla. En el \emph{rollout} \citep{bertsekas2022alphazero} se parte de un conjunto $\mathcal{C}$ de políticas base, se simula cada una hasta el final y se sigue la que mejor acaba; con un modelo exacto, el resultado es al menos tan bueno como la mejor de ellas en cada estado.
+
+Aquí las políticas base son decenas de políticas PPO entrenadas por separado, más la opción de parar, y el modelo es un simulador interno del vehículo y del viñedo. Como el vehículo real no se conoce, se mantiene una distribución sobre sus parámetros con un filtro de partículas \citep{doucet2001smc}: cada partícula $\xi^{(i)}$ es un vehículo posible y su peso se actualiza con lo bien que predice cada transición observada, $w^{(i)}_t \propto w^{(i)}_{t-1}\; p\big(s_t \mid s_{t-1}, a_{t-1}, \xi^{(i)}\big)$. Cada medio segundo el planificador elige
+\begin{equation}
+  j^\star = \arg\max_{j \in \mathcal{C}}\; \frac{1}{M} \sum_{m=1}^{M} R\big(\hat{\tau}_{j}(\xi_m)\big), \qquad \xi_m \sim p(\xi \mid s_{0:t}, a_{0:t-1}),
+\end{equation}
+donde $\hat{\tau}_j(\xi_m)$ es la maniobra simulada con la política $j$ y el vehículo $\xi_m$, y $R$ ordena acabar con éxito por delante de quedarse sin tiempo, y esto por delante de chocar. Los detalles están en la sección~\ref{sec:exp-rollout}.
+

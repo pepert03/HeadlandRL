@@ -1,0 +1,9 @@
+$UVRUN python experiments/21_latente/entrenar.py --tanda 2 --config configs/train_lat_mj_c6e.yaml --mu real --demo 0 --raiz runs/latente32/premio --seed 0 --horas 2.799 --nucleos $W
+$UVRUN python experiments/21_latente/entrenar.py --tanda 2 --config configs/train_lat_mj_c6e.yaml --mu real --demo 0 --raiz runs/latente32/premio --seed 1 --horas 2.799 --nucleos $W
+$UVRUN python experiments/21_latente/entrenar.py --tanda 2 --config configs/train_lat_mj_c6e.yaml --mu real --demo 0 --raiz runs/latente32/premio --seed 2 --horas 2.799 --nucleos $W
+$UVRUN python experiments/21_latente/entrenar.py --tanda 2 --config configs/train_lat_mj_c6e.yaml --mu real --salidas meta --demo 0 --raiz runs/latente32/salidas --seed 0 --horas 2.799 --nucleos $W
+$UVRUN python experiments/21_latente/entrenar.py --tanda 2 --config configs/train_lat_mj_c6e.yaml --mu real --salidas meta --demo 0 --raiz runs/latente32/salidas --seed 1 --horas 2.799 --nucleos $W
+$UVRUN python experiments/21_latente/entrenar.py --tanda 2 --config configs/train_lat_mj_c6e.yaml --mu real --salidas meta --demo 0 --raiz runs/latente32/salidas --seed 2 --horas 2.799 --nucleos $W
+$UVRUN python experiments/21_latente/entrenar.py --tanda 2 --config configs/train_lat_mj_c6e.yaml --mu real --salidas meta --demo 0 --raiz runs/latente32/nada --seed 0 --horas 2.799 --nucleos $W
+$UVRUN python experiments/21_latente/entrenar.py --tanda 2 --config configs/train_lat_mj_c6e.yaml --mu real --salidas meta --demo 0 --raiz runs/latente32/nada --seed 1 --horas 2.799 --nucleos $W
+$UVRUN python experiments/21_latente/entrenar.py --tanda 2 --config configs/train_lat_mj_c6e.yaml --mu real --salidas meta --demo 0 --raiz runs/latente32/nada --seed 2 --horas 2.799 --nucleos $W

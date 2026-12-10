@@ -1,0 +1,1 @@
+mkdir -p runs/posible19 && $UVRUN python scripts/build_eval_set.py --n 400 --n-edge 5000 --n-nominal 0 --seed 2040 --mirror-frac 0.5 --workers $W --out data/eval/posible_train_v1.json > runs/posible19/generar.log 2>&1 && $UVRUN python experiments/19_posible/posible.py --datos data/eval/posible_train_v1.json --out runs/posible19/posible.npz > runs/posible19/entrenar.log 2>&1

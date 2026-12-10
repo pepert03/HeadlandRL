@@ -1,0 +1,3 @@
+$UVRUN python scripts/derivar_examen.py --base data/eval/dev_set_v2.json --relabel --workers $W --angulo-max 35 --seed 1 --out data/eval/dev_oblicuo_v1.json
+$UVRUN python scripts/derivar_examen.py --base data/eval/dev_set_v2.json --relabel --workers $W --x-margin 1.0 --out data/eval/dev_paredes1_v1.json
+$UVRUN python scripts/derivar_examen.py --base data/eval/dev_set_v2.json --relabel --workers $W --borde-max 15 --seed 2 --out data/eval/dev_cuna_v1.json

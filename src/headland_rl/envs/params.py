@@ -62,6 +62,17 @@ class CropParams:
     crop_depth: float = 5.0  # profundidad de cultivo simulada en -y [m] (v0)
     x_margin: float = 2.0  # margen lateral valido fuera de calles [m] (v0)
     y_margin_top: float = 1.0  # margen trasero valido mas alla de cabecera [m] (v0)
+    # Fin de calle OBLICUO (17 nov 2026): angulo [grados] de la linea en la que acaban las filas respecto a la
+    # perpendicular a ellas. 0 = todas las filas acaban a la misma altura (lo de siempre). Con angulo > 0 las
+    # filas acaban cada vez mas adelante hacia el lado del destino (su calle empieza mas lejos que la de
+    # salida); con angulo < 0, mas atras. La cabecera es la franja paralela a esa linea, y `headland_width`
+    # se mide perpendicular a ella. Ver geometry.py.
+    end_angle_deg: float = 0.0
+    # Cabecera EN CUNA (experimento 30): angulo [grados] del borde exterior de la cabecera respecto a la
+    # perpendicular a las filas. None = paralelo al fin de calle (lo de siempre). Con otro valor, el borde gira
+    # alrededor de su punto a media maniobra (x = n_lanes * row_spacing / 2), donde la cabecera sigue midiendo
+    # `headland_width`: a un lado es mas ancha y al otro mas estrecha. Solo en examenes derivados. Ver geometry.py.
+    borde_angle_deg: float | None = None
 
 
 @dataclass
@@ -84,6 +95,10 @@ class DomainRanges:
     delta_max_deg: tuple[float, float] = (20.0, 35.0)
     tau_v: tuple[float, float] = (0.1, 0.5)
     tau_delta: tuple[float, float] = (0.2, 0.8)
+    # Fin de calle oblicuo [grados] (CropParams.end_angle_deg). (0, 0) = siempre perpendicular, lo de siempre.
+    # No entra en el vector privilegiado: el angulo se deduce de la posicion del destino, que ya esta en la
+    # observacion (x + dx_goal, y + dy_goal).
+    end_angle_deg: tuple[float, float] = (0.0, 0.0)
 
 
 @dataclass

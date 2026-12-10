@@ -1,0 +1,1 @@
+$UVRUN python scripts/build_eval_set.py --n 0 --n-edge 800 --n-nominal 0 --seed 2031 --mirror-frac 0.5 --workers $W --out data/eval/dev_borde_v1.json

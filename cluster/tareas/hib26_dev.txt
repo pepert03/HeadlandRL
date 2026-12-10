@@ -1,0 +1,5 @@
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/latente21 bash experiments/11_robustez/examen.sh $W "mj1 mj2 mj0 mj1s" "lat=lat5fm_pi_s0@runs/latente25/seed_0/modelo.pt:plan=0:mu=filtro:sens=1"
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/latente21 bash experiments/11_robustez/examen.sh $W "mj1 mj2 mj0 mj1s" "lat=lat5fm_pi_s1@runs/latente25/seed_1/modelo.pt:plan=0:mu=filtro:sens=1"
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/latente21 bash experiments/11_robustez/examen.sh $W "mj1 mj2 mj0 mj1s" "lat=lat5fm_pi_s2@runs/latente25/seed_2/modelo.pt:plan=0:mu=filtro:sens=1"
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/hibrido26 bash experiments/11_robustez/examen.sh $W "mj1 mj2 mj0 mj1s" "res=oct_lat@E_pert_obl@lat=runs/latente25/seed_0/modelo.pt+runs/latente25/seed_1/modelo.pt+runs/latente25/seed_2/modelo.pt"
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/hibrido26 bash experiments/11_robustez/examen.sh $W "mj1 mj2 mj0 mj1s" "oct0=oct0_lat@cada=5:lat=runs/latente25/seed_0/modelo.pt+runs/latente25/seed_1/modelo.pt+runs/latente25/seed_2/modelo.pt"

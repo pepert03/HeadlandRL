@@ -1,0 +1,6 @@
+EVAL=data/eval/eval_set_v7.json RAIZ=runs/hibrido26 bash experiments/11_robustez/examen.sh $W mj1 "oct0=oct0_lat@cada=5:lat=runs/latente25/seed_0/modelo.pt+runs/latente25/seed_1/modelo.pt+runs/latente25/seed_2/modelo.pt"
+EVAL=data/eval/eval_set_v7.json RAIZ=runs/fisica20 bash experiments/11_robustez/examen.sh $W mj1 "octava"
+EVAL=data/eval/eval_set_v7.json RAIZ=runs/fisica20 bash experiments/11_robustez/examen.sh $W mj1 "oct0=oct_sin@cada=5"
+EVAL=data/eval/eval_set_v7.json RAIZ=runs/hibrido26 bash experiments/11_robustez/examen.sh $W mj2 "oct0=oct0_lat@cada=5:lat=runs/latente25/seed_0/modelo.pt+runs/latente25/seed_1/modelo.pt+runs/latente25/seed_2/modelo.pt"
+EVAL=data/eval/eval_set_v7.json RAIZ=runs/fisica20 bash experiments/11_robustez/examen.sh $W mj2 "octava"
+EVAL=data/eval/eval_set_v7.json RAIZ=runs/fisica20 bash experiments/11_robustez/examen.sh $W mj2 "oct0=oct_sin@cada=5"

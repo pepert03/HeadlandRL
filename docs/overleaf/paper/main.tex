@@ -1,0 +1,41 @@
+% Borrador del paper: introduccion, fundamentos de RL y experimentos.
+% Compilar con: latexmk -pdf main.tex (o subir la carpeta paper/ y ../figuras/ a Overleaf).
+% Las cifras salen de docs/reporting.md y de los README de experiments/; las figuras, de docs/overleaf/figuras.
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\graphicspath{{../figuras/}}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parskip}{0.3em}
+\newcommand{\pendiente}[1]{\textcolor{red}{[Pendiente: #1]}}
+\newcommand{\pct}[1]{#1~\%}
+
+\title{\textbf{Aprendizaje por refuerzo y planificación por simulación\\para el cambio de calle de vehículos agrícolas}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{introduccion}
+\input{fundamentos_rl}
+\input{experimentos}
+
+\bibliographystyle{unsrtnat}
+\bibliography{referencias}
+
+\end{document}
+

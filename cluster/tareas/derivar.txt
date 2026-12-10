@@ -1,0 +1,5 @@
+$UVRUN python scripts/derivar_examen.py --x-margin 6 --relabel --workers $W --out data/eval/eval_set_v2_paredes6.json
+$UVRUN python scripts/derivar_examen.py --width 1.0 --relabel --workers $W --out data/eval/eval_set_v2_ancho10.json
+$UVRUN python scripts/derivar_examen.py --width 1.4 --relabel --workers $W --out data/eval/eval_set_v2_ancho14.json
+$UVRUN python scripts/derivar_examen.py --overhang 0.515 --relabel --workers $W --out data/eval/eval_set_v2_largo.json
+$UVRUN python scripts/derivar_examen.py --v-scale 0.5 --out data/eval/eval_set_v2_lento.json && $UVRUN python scripts/derivar_examen.py --v-scale 1.5 --out data/eval/eval_set_v2_rapido.json

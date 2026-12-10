@@ -1,0 +1,1 @@
+bash experiments/11_robustez/examen.sh $W "base" "plan=reserva05@sub=s1n5 plan=reserva10@sub=s1n10 plan=reserva20@sub=s1n20"

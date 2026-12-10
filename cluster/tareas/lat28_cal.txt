@@ -1,0 +1,1 @@
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/conjunto28 bash experiments/11_robustez/examen.sh $W "mj1 mj2 mj0 mj1s" "lat=dq10_cal@runs/latente28/seed_0/modelo.pt+runs/latente28/seed_1/modelo.pt+runs/latente28/seed_2/modelo.pt:plan=0:mu=filtro:im=10:elige=min:veto=-3.47:aborta=-16.45"

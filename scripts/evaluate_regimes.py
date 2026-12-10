@@ -12,6 +12,16 @@ El intervalo de confianza de las tasas es de Wilson al 95 %.
 maniobra cuenta como reconocerlo). La politica no tiene una accion explicita
 de abortar.
 
+Examen de robustez (17 nov 2026), todo apagado por defecto:
+  --sensor-level x     ruido en lo que miden los sensores (1 = NOMINAL_SENSOR)
+  --gps-level x        errores de localizacion que duran: sesgo, saltos y retardo (1 = NOMINAL_GPS)
+  --reservada-level x  dinamica que ni el entrenamiento ni el filtro conocen (envs/reservada.py)
+  --calle N            tras llegar, un seguidor sencillo debe avanzar N metros calle adentro sin tocar
+                       (columna success_calle; el exito de siempre no cambia)
+  giro a izquierdas    campo `mirror` del escenario (eval_set_v2): se simula el reflejo del mundo
+Ademas se informa del exito contando solo las maniobras de como mucho 5 tramos, que es el limite con el
+que se etiqueta un escenario como posible.
+
 Uso:
   uv run python scripts/evaluate_regimes.py --model runs/A/seed_0/best_model.zip
   -> runs/A/seed_0/exam_eval_set_v1/{episodes.csv, summary.json, summary.md}
@@ -36,6 +46,8 @@ from headland_rl.config import build_env, load_config
 from headland_rl.envs.params import CropParams, EpisodeParams, VehicleParams
 from headland_rl.envs.randomization import EvalRegime
 
+MAX_SEGMENTS = 5  # tramos maximos de una maniobra aceptable (el limite de build_eval_set.py)
+
 REGIME_NAMES = {
     "id": "Dentro de distribucion",
     "ood_geometry": "OOD geometria",
@@ -56,11 +68,12 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return (max(0.0, c - h), min(1.0, c + h))
 
 
-def run_episode(env, policy, scen: dict) -> dict:
+def run_episode(env, policy, scen: dict, calle: float = 0.0) -> dict:
     base = env.unwrapped
     p = EpisodeParams(vehicle=VehicleParams(**scen["params"]["vehicle"]),
                       crop=CropParams(**scen["params"]["crop"]))
-    obs, _ = env.reset(seed=scen["id"], options={"params": p, "start": scen["start"]})
+    obs, _ = env.reset(seed=scen["id"], options={"params": p, "start": scen["start"],
+                                                  "mirror": bool(scen.get("mirror", False))})
     states, cmds = [base._state.copy()], []
     done = False
     while not done:
@@ -71,6 +84,13 @@ def run_episode(env, policy, scen: dict) -> dict:
     st, cm = np.array(states), np.array(cmds)
     dcmd = np.abs(np.diff(cm, axis=0)) if len(cm) > 1 else np.zeros((1, 2))
     moved = bool(np.any(np.abs(st[:, 3]) > 0.05))
+    ok = bool(info["success"] and not info["collided"])
+    extra_calle = {}
+    if calle > 0:
+        # exito exigente: ademas de llegar, seguir `calle` metros calle adentro sin tocar las filas
+        c = base.continuar_en_calle(calle) if ok else {"ok": False, "motivo": "", "holgura": float("nan")}
+        extra_calle = {"success_calle": int(ok and c["ok"]), "calle_motivo": c["motivo"],
+                       "calle_holgura": c["holgura"]}
     return {
         "id": scen["id"], "regime": scen["regime"], "feasible": int(scen["feasible"]),
         # llegar a la tolerancia rozando una fila en el mismo paso no es un exito
@@ -91,6 +111,8 @@ def run_episode(env, policy, scen: dict) -> dict:
         "n_lanes": p.crop.n_lanes, "L": p.vehicle.L, "delta_max_deg": p.vehicle.delta_max_deg,
         "tau_v": p.vehicle.tau_v, "tau_delta": p.vehicle.tau_delta,
         "ref_segments": scen.get("ref_segments", ""),
+        "mirror": int(bool(scen.get("mirror", False))),
+        **extra_calle,
         # solucion hibrida (experiments/09_hibrido): por que paso el control a la politica aprendida
         **({"trigger": policy.trigger or ""} if hasattr(policy, "trigger") else {}),
         # plan del seguidor clasico (solo o dentro del hibrido): margen usado y tramos
@@ -127,11 +149,15 @@ def summarize(rows: list[dict]) -> dict:
         succ = [r for r in sub if r["success"]]
         k = len(succ)
         kf = sum(r["success"] for r in feas)
+        # con el mismo limite de tramos con el que se etiqueto el escenario como posible
+        kf5 = sum(r["success"] and r["segments"] <= MAX_SEGMENTS for r in feas)
         s = {
             "n": len(sub), "n_feasible": len(feas),
             "success_rate": k / len(sub), "success_ci95": wilson(k, len(sub)),
             "success_rate_feasible": kf / len(feas) if feas else None,
             "success_ci95_feasible": wilson(kf, len(feas)) if feas else None,
+            "success_rate_feasible_seg5": kf5 / len(feas) if feas else None,
+            "success_in_infeasible": sum(r["success"] for r in infeas),
             "collision_rate": sum(r["collided"] for r in sub) / len(sub),
             "timeout_rate": sum(r["timeout"] for r in sub) / len(sub),
             "dpos_success": mean("dpos", succ), "dtheta_success": mean("dtheta_deg", succ),
@@ -141,6 +167,10 @@ def summarize(rows: list[dict]) -> dict:
             "smooth_v": mean("smooth_v", sub), "smooth_delta_deg": mean("smooth_delta_deg", sub),
             "steer_usage": mean("steer_usage", sub),
         }
+        if "success_calle" in sub[0]:
+            kc = sum(r["success_calle"] for r in feas)
+            s["success_calle_rate_feasible"] = kc / len(feas) if feas else None
+            s["success_calle_ci95_feasible"] = wilson(kc, len(feas)) if feas else None
         if infeas:
             rec = sum(not r["collided"] for r in infeas)
             s["n_infeasible"] = len(infeas)
@@ -178,6 +208,14 @@ def to_markdown(summary: dict, model: str, eval_set: str) -> str:
             f"| {fmt(s['path_len_success'], 1)} | {fmt(s['segments_success'], 1)} | {fmt(s['min_row_dist'])} "
             f"| {fmt(s['smooth_v'], 3)} | {fmt(s['smooth_delta_deg'], 1)} | {fmt(s['steer_usage'])} |")
     lines += ["", "Error, tiempo, distancia y tramos: solo en los episodios con exito. Brusquedad: cambio medio de la orden entre pasos."]
+    calle = any("success_calle_rate_feasible" in s for s in summary.values())
+    lines += ["", "| Regimen | Exito en factibles | ...con 5 tramos o menos | Aciertos en inviables |"
+              + (" Exito siguiendo por la calle |" if calle else ""), "|---|---|---|---|" + ("---|" if calle else "")]
+    for reg, s in summary.items():
+        lines.append(
+            f"| {REGIME_NAMES[reg]} | {fmt_pct(s['success_rate_feasible'])} | {fmt_pct(s['success_rate_feasible_seg5'])} "
+            f"| {s['success_in_infeasible']} |"
+            + (f" {fmt_pct(s.get('success_calle_rate_feasible'), s.get('success_calle_ci95_feasible'))} |" if calle else ""))
     return "\n".join(lines) + "\n"
 
 
@@ -218,6 +256,30 @@ def make_policy(args, env):
         parts = spec.split(":")
         tag = "_".join(["rollout"] + [p.replace("=", "") for p in parts[1:]])
         return rollout.make_policy(env, spec), Path(args.outdir or Path(parts[0]).parent / tag)
+    if args.model.startswith("latente:"):
+        # modelo del mundo latente con valor entrenado en MuJoCo (experiments/21_latente)
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments/21_latente"))
+        import latente
+
+        spec = args.model.split(":", 1)[1]
+        return latente.make_policy(env, spec), Path(args.outdir or Path(spec.split(":")[0]).parent / "examen")
+    if args.model.startswith("sinpol"):
+        # el planificador del experimento 10 con candidatas clasicas en lugar de politicas aprendidas
+        # (experiments/14_cimientos/sin_politicas.py)
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments/14_cimientos"))
+        import sin_politicas
+
+        spec = args.model.split(":", 1)[1] if ":" in args.model else ""
+        return sin_politicas.make_policy(env, spec), Path(args.outdir or "runs/sinpol")
+    if args.model.startswith("destilado:"):
+        # el planificador del experimento 10 destilado en una sola red (experiments/12_destilado)
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments/12_destilado"))
+        import destilado
+
+        spec = args.model.split(":", 1)[1]
+        parts = spec.split(":")
+        tag = "_".join(["destilado"] + [p.replace("=", "") for p in parts[1:]])
+        return destilado.make_policy(env, spec), Path(args.outdir or Path(parts[0]).parent / tag)
     if args.model.startswith("ls:"):
         # oraculo E con el estimador clasico por minimos cuadrados en lugar del alumno
         from headland_rl.classical.identificacion import ClassicalEstimatorPolicy
@@ -264,12 +326,23 @@ def _worker_init(args) -> None:
     import torch
 
     torch.set_num_threads(1)  # varios procesos en pocos nucleos: un hilo de torch cada uno
-    env = build_env(load_config(args.config), unmodeled_level=args.unmodeled_level)
-    _W["env"], _W["policy"] = env, make_policy(args, env)[0]
+    env = _build(args)
+    _W["env"], _W["policy"], _W["calle"] = env, make_policy(args, env)[0], args.calle
 
 
 def _worker_run(scen: dict) -> dict:
-    return run_episode(_W["env"], _W["policy"], scen)
+    return run_episode(_W["env"], _W["policy"], scen, _W["calle"])
+
+
+def _build(args):
+    cfg = load_config(args.config)
+    if args.no_clip_privileged:
+        cfg["clip_privileged"] = False
+    extra = {"max_steps": args.max_steps} if args.max_steps else {}
+    return build_env(cfg, unmodeled_level=args.unmodeled_level, sensor_level=args.sensor_level,
+                     reservada_level=args.reservada_level, gps_level=args.gps_level, fisica=args.fisica,
+                     terreno_level=args.terreno_level, terreno_rango=None, sensor_rango=None,
+                     terreno_familia=args.terreno_familia, **extra)
 
 
 def main() -> None:
@@ -289,13 +362,34 @@ def main() -> None:
     ap.add_argument("--unmodeled-level", type=float, default=0.0,
                     help="dinamica no modelada en el examen (0 = simulador normal, aunque la "
                          "config de entrenamiento la tenga)")
+    ap.add_argument("--gps-level", type=float, default=0.0,
+                    help="errores de localizacion que duran: sesgo, saltos y retardo (1 = NOMINAL_GPS de "
+                         "envs/reservada.py; experimento 14)")
+    ap.add_argument("--sensor-level", type=float, default=0.0,
+                    help="ruido de los sensores (1 = NOMINAL_SENSOR de envs/reservada.py)")
+    ap.add_argument("--fisica", default="bicicleta", choices=["bicicleta", "mujoco"],
+                    help="motor que mueve el vehiculo: el modelo de siempre o MuJoCo (experimento 20)")
+    ap.add_argument("--terreno-level", type=float, default=0.0,
+                    help="con --fisica mujoco: 0 = firme y llano, 1 = campo, 2 = campo dificil")
+    ap.add_argument("--terreno-familia", default="campo", choices=["campo", "barro", "ladera"],
+                    help="con --fisica mujoco: campo = los terrenos de siempre (--terreno-level); barro y ladera = "
+                         "terrenos que ningun entrenamiento ha visto (experimento 34)")
+    ap.add_argument("--reservada-level", type=float, default=0.0,
+                    help="dinamica reservada: ni el entrenamiento ni el filtro la conocen")
+    ap.add_argument("--calle", type=float, default=0.0,
+                    help="metros que debe avanzar calle adentro tras llegar (0 = no se comprueba)")
+    ap.add_argument("--max-steps", type=int, default=0,
+                    help="pasos maximos por episodio (0 = los de la configuracion); p. ej. el doble con un "
+                         "vehiculo que va a la mitad de velocidad")
+    ap.add_argument("--no-clip-privileged", action="store_true",
+                    help="el oraculo recibe los parametros sin recortar fuera de los rangos de entrenamiento")
     ap.add_argument("--workers", type=int, default=1,
                     help="procesos en paralelo (util para la linea base clasica, que planifica)")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")  # la consola de Windows no imprime "δ" en cp1252
 
     data = json.load(open(args.eval_set, encoding="utf-8"))
-    env = build_env(load_config(args.config), unmodeled_level=args.unmodeled_level)
+    env = _build(args)
     policy, outdir = make_policy(args, env)
     outdir = outdir / f"exam_{Path(args.eval_set).stem}"
     outdir.mkdir(parents=True, exist_ok=True)
@@ -313,7 +407,7 @@ def main() -> None:
                     print(f"  {k}/{len(data['scenarios'])}", flush=True)
     else:
         for k, scen in enumerate(data["scenarios"], start=1):
-            rows.append(run_episode(env, policy, scen))
+            rows.append(run_episode(env, policy, scen, args.calle))
             if k % 50 == 0:
                 print(f"  {k}/{len(data['scenarios'])}")
 
@@ -325,7 +419,10 @@ def main() -> None:
     meta = {"model": args.model, "config": args.config, "eval_set": args.eval_set,
             "deterministic": not args.stochastic,
             "geometry": args.geometry, "mu_mode": args.mu_mode,
-            "unmodeled_level": args.unmodeled_level}
+            "unmodeled_level": args.unmodeled_level, "sensor_level": args.sensor_level, "gps_level": args.gps_level,
+            "reservada_level": args.reservada_level, "calle": args.calle, "fisica": args.fisica,
+            "terreno_level": args.terreno_level, "terreno_familia": args.terreno_familia,
+            "clip_privileged": not args.no_clip_privileged}
     with open(outdir / "summary.json", "w") as f:
         json.dump({"meta": meta, "regimes": summary}, f, indent=1)
     md = to_markdown(summary, args.model, args.eval_set)

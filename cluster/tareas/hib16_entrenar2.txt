@@ -1,0 +1,1 @@
+$UVRUN python -u experiments/16_modelo_hibrido/entrenar_base.py --datos runs/modelo16/datos.npz --out runs/modelo16/base2.npz --iter 4000 --sigma-libre > runs/modelo16/entrenar_base2.log 2>&1 && $UVRUN python experiments/16_modelo_hibrido/predecir.py --base runs/modelo16/base2.npz --nivel 2.0 > runs/modelo16/predecir2_x2.txt 2>&1

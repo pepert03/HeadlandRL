@@ -1,0 +1,3 @@
+$UVRUN python experiments/21_latente/entrenar.py --tanda 2 --raiz runs/latente21b --seed 0 --horas 5.3 --nucleos $W
+$UVRUN python experiments/21_latente/entrenar.py --tanda 2 --raiz runs/latente21b --seed 1 --horas 5.3 --nucleos $W
+$UVRUN python experiments/21_latente/entrenar.py --tanda 2 --raiz runs/latente21b --seed 2 --horas 5.3 --nucleos $W

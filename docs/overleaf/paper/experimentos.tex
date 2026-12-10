@@ -1,0 +1,163 @@
+% Seccion 3: experimentos. Cifras de docs/reporting.md y de experiments/*/README.md (27 nov 2026).
+\section{Experimentos}
+\label{sec:exp}
+
+\subsection{Simulador}
+\label{sec:simulador}
+
+El vehículo es un modelo de bicicleta con actuadores de primer orden. El estado es la pose $(x, y, \theta)$ más el de los actuadores $(v, \delta)$, y las entradas son las consignas $v_{\mathrm{cmd}}$ y $\delta_{\mathrm{cmd}}$:
+\begin{align}
+\dot{x} &= v \cos\theta, &
+\dot{y} &= v \sin\theta, &
+\dot{\theta} &= \frac{v}{L} \tan\delta, \\
+\dot{v} &= \frac{v_{\mathrm{cmd}} - v}{\tau_v}, &
+\dot{\delta} &= \frac{\delta_{\mathrm{cmd}} - \delta}{\tau_\delta}, &
+|\delta| &\le \delta_{\max}.
+\end{align}
+Las constantes $\tau_v$ y $\tau_\delta$ representan el lazo cerrado completo. Si la consigna pide el sentido contrario al engranado, el vehículo frena hasta pararse y espera 1~s antes de engranar. Los valores nominales son los del Twizy \citep{bengochea2025twizy}: $L = 1{,}69$~m, $\delta_{\max} = 26^\circ$, $\tau_v = 0{,}3$~s, $\tau_\delta = 0{,}5$~s, 0,83~m/s hacia delante (3~km/h, la velocidad en viñedo), 0,5~m/s marcha atrás y una huella de $2{,}32 \times 1{,}23$~m. Las filas son franjas de 0,5~m y la cabecera es la franja libre sobre su final, con paredes laterales a 2~m. El vehículo sale de una calle con un pequeño error aleatorio y debe entrar en otra situada a entre 1 y 4 calles. Tiene éxito si llega a menos de 0,30~m y 10$^\circ$ de la pose objetivo sin que su huella toque una fila o salga de la zona válida, en un máximo de 50~s (figura~\ref{fig:escenarios}).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{escenarios_dr.pdf}
+\caption{Escenarios con la geometría del viñedo y el vehículo aleatorizados.}
+\label{fig:escenarios}
+\end{figure}
+
+Los rangos de entrenamiento rodean al Twizy con margen para otros vehículos: separación entre calles de 1,8 a 3,2~m, cabecera de 3 a 10~m, batalla de 1,4 a 2,0~m, giro máximo de 20 a 35$^\circ$, $\tau_v$ de 0,1 a 0,5~s y $\tau_\delta$ de 0,2 a 0,8~s. El simulador admite además una dinámica no modelada que ninguna política recibe como dato (pendiente, deslizamiento y subviraje de hasta el \pct{30}, holgura de la dirección, zona muerta del acelerador, retardo de las órdenes de hasta 0,3~s y otros efectos), activada con nivel 0,5 en las condiciones \textsc{pert} y con nivel 0, 0,5 y 1 en el examen. Para medir la robustez ante lo imprevisto, el examen añade efectos que ni las políticas ni el planificador conocen: una dinámica reservada (ruedas descentradas, volante más lento, deriva lateral y otros), ruido de sensores y errores de GPS que duran, con sesgos de 3~cm durante unos 20~s y saltos de 10~cm. Estas magnitudes son provisionales, pensadas para un vehículo agrícola lento, y no se han medido en el Twizy.
+
+\subsection{Escenarios y protocolo}
+\label{sec:protocolo}
+
+Las políticas se entrenan con 1\,936 escenarios factibles, cada uno con su camino de referencia de Hybrid A* de como mucho 5 tramos, y se apartan 200 para validar. Cada examen es un conjunto fijo de escenarios repartidos en seis regímenes (dentro de la distribución de entrenamiento, geometría fuera de rango, dinámica fuera de rango, ambas fuera, frontera de factibilidad y nominal). Un escenario es posible si una búsqueda exhaustiva con Hybrid A* encuentra una maniobra de como mucho 5 tramos; en los imposibles lo correcto es no chocar. Se usaron cinco conjuntos sin escenarios en común: \texttt{v1} (300), con el que se desarrollaron los pasos A a F y las primeras rondas del planificador; \texttt{v2} (600, 541 posibles), examen de confirmación que no se usó para decidir nada; \texttt{dev} (600), para elegir ajustes; y \texttt{v3} y \texttt{v4} (1\,200 cada uno), generados cuando el anterior ya se había usado. Las perturbaciones \emph{sin}, \emph{medias} y \emph{máximas} son la dinámica no modelada de nivel 0, 0,5 y 1, y \emph{sensores}, \emph{reservada} y \emph{ambas} añaden a las medias el ruido de sensores, la dinámica reservada o las dos cosas.
+
+La métrica principal es el porcentaje de maniobras posibles completadas, y se informa también del porcentaje de escenarios que acaban en choque. Cada condición de entrenamiento se repite con 10 semillas, comparadas con la prueba $t$ de Welch \citep{welch1947}, y los planificadores se comparan escenario a escenario con la prueba exacta de McNemar \citep{mcnemar1947}. Siguiendo las recomendaciones para RL \citep{henderson2018matters,agarwal2021rliable}, los criterios de cada experimento se fijaron por escrito antes de entrenar o examinar y cada examen se usó una sola vez para confirmar. Como referencia sin aprendizaje se usa Hybrid A* \citep{dolgov2010hybridastar} con marcha atrás y un seguidor de trayectoria, con el vehículo exacto o con el medio del rango.
+
+\subsection{Experimento 1: aleatorización de dominio e información privilegiada}
+\label{sec:exp-af}
+
+Se entrenan con PPO seis condiciones, de la A a la F, y las variantes \textsc{pert} de D, E y F. A entrena con un escenario fijo; B con viñedos variados y vehículo fijo; C con vehículos variados y viñedo fijo; D con ambos, a ciegas; E con ambos y los parámetros reales (oráculo); y F con ambos, la geometría del mapa y el vehículo estimado del historial (alumno de E).
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+Paso & Dentro & Geom. fuera & Din. fuera & Ambas fuera & Frontera & Nominal \\ \midrule
+A & $3\pm1$ & $1\pm2$ & $1\pm2$ & $1\pm1$ & $4\pm3$ & $68\pm34$ \\
+B & $57\pm2$ & $\mathbf{70\pm7}$ & $42\pm3$ & $52\pm9$ & $45\pm7$ & $72\pm38$ \\
+C & $11\pm1$ & $3\pm2$ & $8\pm2$ & $2\pm1$ & $27\pm10$ & $\mathbf{98\pm3}$ \\
+D & $63\pm4$ & $63\pm11$ & $50\pm8$ & $\mathbf{58\pm12}$ & $39\pm12$ & $76\pm23$ \\
+E & $63\pm5$ & $54\pm14$ & $51\pm5$ & $49\pm9$ & $32\pm16$ & $70\pm25$ \\
+F & $\mathbf{65\pm4}$ & $54\pm12$ & $52\pm5$ & $47\pm11$ & $35\pm10$ & $80\pm13$ \\ \midrule
+D\textsc{pert} & $58\pm5$ & $62\pm15$ & $45\pm7$ & $56\pm11$ & $34\pm15$ & $71\pm24$ \\
+E\textsc{pert} & $64\pm8$ & $53\pm22$ & $55\pm8$ & $52\pm16$ & $46\pm8$ & $82\pm18$ \\
+F\textsc{pert} & $65\pm9$ & $55\pm22$ & $56\pm9$ & $51\pm18$ & $45\pm13$ & $87\pm10$ \\ \bottomrule
+\end{tabular}
+\caption{Experimento 1: maniobras posibles completadas (\%) por régimen en \texttt{v1}, sin perturbaciones (media $\pm$ desviación típica de 10 semillas).}
+\label{tab:af}
+\end{table}
+
+Sin variedad no hay generalización (tabla~\ref{tab:af} y figura~\ref{fig:af}): A completa su escenario y casi ninguno más. Cada eje de aleatorización cubre su régimen: B completa el \pct{70} con geometría nueva y C maneja casi cualquier vehículo en el viñedo nominal (\pct{98}) pero falla en cuanto cambia el viñedo, y aleatorizar ambos ejes (D) da la política más equilibrada. Sin dinámica no modelada, conocer el vehículo no aporta (P2): D y el oráculo E completan lo mismo dentro de la distribución (\pct{63}). Con ella sí aporta, y el alumno lo recupera (P3): E\textsc{pert} supera a D\textsc{pert} en 10 puntos con vehículos fuera de rango y en 12 en la frontera, y F\textsc{pert} lo iguala. Una política sola tiene un techo de unos \pct{58} en el examen completo, con una dispersión entre semillas de unos 10 puntos.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{pasos_AF.pdf}
+\caption{Experimento 1: maniobras completadas por régimen, pasos A a F, F\textsc{pert} y el planificador de la sección~\ref{sec:exp-rollout}.}
+\label{fig:af}
+\end{figure}
+
+Frente a la solución clásica, con un vehículo ideal esta supera a la mejor política (\pct{66} frente a \pct{58}), pero con dinámica no modelada máxima gana el aprendizaje (\pct{53} frente a \pct{43}). Estimar mejor el vehículo, un objetivo autosupervisado tipo JEPA, una red mayor o entrenar más no mejoraron a F\textsc{pert}. Un modelo del mundo aprendido prevé los choques con un AUC de 0,94 y baja los de F\textsc{pert} del \pct{40} al \pct{17} como alarma de parada, pero planificando solo con él no completa ninguna maniobra. Lo que sí apunta al siguiente paso es que las 10 semillas de F\textsc{pert} fallan en escenarios distintos: eligiendo en cada escenario una que acierte se completaría el \pct{85}. No se sabe cuál acertará, pero se puede probar, porque el vehículo conoce el mapa y puede tener un modelo de sí mismo.
+
+\subsection{Experimento 2: planificador}
+\label{sec:exp-rollout}
+
+El planificador tiene cuatro piezas. La reserva son hasta 80 políticas PPO que reciben la observación, la geometría del mapa y el vehículo estimado. El simulador interno reproduce paso a paso el del examen cuando se le da el vehículo real y simula cientos de futuros a la vez. El filtro de partículas mantiene 512 vehículos posibles (los 4 parámetros del vehículo, 5 efectos de la dinámica no modelada y el retardo) y antes de cada decisión se rejuvenece sobre todo lo observado \citep{gilks2001resamplemove,chopin2002ibis}. Cada 0,5~s el planificador simula hasta el final cada política y la opción de parar, puntúa los futuros (éxito por delante de quedarse sin tiempo, y esto por delante de chocar) y solo cambia de política si otra es claramente mejor. Para ir a tiempo simula primero todas con el vehículo más probable y después las 8 mejores con 4 vehículos más.
+
+Se construyó por rondas con criterios fijados antes (tabla~\ref{tab:rondas} y figura~\ref{fig:rondas}). Elegir entre 10 políticas y parar sube el éxito del \pct{58} al \pct{80} y baja los choques del \pct{40} al \pct{5}; la mejora viene de elegir entre políticas distintas, porque simular una sola con las órdenes perturbadas no cambia nada. Con el vehículo identificado por el filtro, que lo estima unas 5 veces mejor que el alumno de F, el éxito llega al \pct{89}/\pct{85}/\pct{80,5} y los choques bajan del \pct{1}. Casi todos los fallos que quedaban eran quedarse parado, y simular maniobras cortas de marcha atrás cuando lo mejor sería parar lleva a la ronda 5 (\pct{95,2}/\pct{92,0}/\pct{87,5}).
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{clccc|ccc}
+\toprule
+& & \multicolumn{3}{c|}{Completadas (\%)} & \multicolumn{3}{c}{Choques (\%)} \\
+Ronda & Qué añade & Sin & Medias & Máx. & Sin & Medias & Máx. \\ \midrule
+0 & F\textsc{pert} (política sola) & 58,1 & 57,9 & 53,2 & 39,5 & 41,0 & 43,3 \\
+1 & 10 políticas y parar & 80,4 & 76,8 & 71,7 & 5,4 & 6,8 & 7,3 \\
+2 & 70 políticas & 84,9 & 79,9 & 74,7 & 6,1 & 7,6 & 8,2 \\
+3 & 4 vehículos hipotéticos más & 84,4 & 81,1 & 76,7 & 5,2 & 5,1 & 6,2 \\
+4 & vehículo identificado (filtro) & 89,0 & 84,8 & 80,5 & 0,7 & 0,3 & 0,3 \\
+5 & retroceder y reintentar & \textbf{95,2} & \textbf{92,0} & \textbf{87,5} & 0,3 & 0,6 & 0,3 \\ \bottomrule
+\end{tabular}
+\caption{Experimento 2: rondas del planificador en \texttt{v1} (300 escenarios).}
+\label{tab:rondas}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{rollout_evolucion.pdf}
+\caption{Experimento 2: maniobras completadas y choques por ronda.}
+\label{fig:rondas}
+\end{figure}
+
+Después se añadieron tres mejoras: no buscar alternativas mientras lo que se hace siga acabando bien (el tiempo por decisión baja de unos 500~ms a unos 200~ms sin perder ningún escenario), preferir maniobras de como mucho 5 tramos, y una corrección cinemática que el vehículo aprende sin etiquetas mientras conduce (del \pct{89,1} al \pct{92,4} con ruido y dinámica reservada, $p=0{,}001$). Con 10 políticas más entrenadas para fines de calle oblicuos (sección~\ref{sec:exp-robustez}) se obtiene la octava ronda, el sistema de referencia del resto del artículo: 80 políticas y 210 a 300~ms por decisión en un núcleo del CESGA, con 500~ms disponibles.
+
+\subsection{Experimento 3: robustez en un examen nuevo}
+\label{sec:exp-robustez}
+
+Las rondas se eligieron mirando \texttt{v1}. La tabla~\ref{tab:v2} las confirma en \texttt{v2}, que no se usó para decidir nada, y añade las perturbaciones que nadie conoce.
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+& Sin & Medias & Máximas & Sensores & Reservada & Ambas \\ \midrule
+F\textsc{pert} (10 semillas) & $58{,}6\pm11{,}4$ & $57{,}8\pm10{,}7$ & $53{,}5\pm9{,}6$ & $58{,}7\pm10{,}8$ & $54{,}5\pm10{,}7$ & $55{,}5\pm10{,}2$ \\
+\quad choques & 40,3 & 41,3 & 43,9 & 40,8 & 43,8 & 43,3 \\
+Clásica, vehículo medio & 50,6 & 43,4 & 35,1 & 43,3 & 42,3 & 42,0 \\
+\quad choques & 44,8 & 46,7 & 48,5 & 46,7 & 47,2 & 48,5 \\
+Ronda 5 & \textbf{97,6} & \textbf{93,7} & 89,5 & 92,2 & 90,2 & 89,1 \\
+\quad choques & 0 & 0 & 0 & 1,0 & 2,0 & 3,8 \\
+\textbf{Octava ronda} & 96,9 & 93,5 & \textbf{89,6} & \textbf{92,4} & \textbf{91,5} & \textbf{91,3} \\
+\quad choques & 0 & 0,2 & 0 & 1,0 & 1,5 & 1,2 \\ \bottomrule
+\end{tabular}
+\caption{Experimento 3: maniobras posibles completadas (\%) y escenarios con choque (\%) en \texttt{v2} (600 escenarios, 541 posibles).}
+\label{tab:v2}
+\end{table}
+
+El resultado se repite en el examen nuevo. Lo que nadie conoce cuesta poco: con ruido de sensores y dinámica reservada a la vez la octava ronda completa el \pct{91,3} y choca en el \pct{1,2} de los escenarios, y se degrada de forma gradual, sin punto de ruptura (con la dinámica reservada al doble, la ronda 5 completa el \pct{82,6}). En los escenarios imposibles no choca nunca con las perturbaciones de entrenamiento, y no choca en el \pct{96,6} a \pct{98,3} con las que no conoce. Como simula con el mapa y el vehículo identificado, aguanta cambios que hunden a una política sola: con un vehículo más ancho o 40~cm más largo pierde 2 a 4 puntos, frente a 8 a 10 de F\textsc{pert}. Con fines de calle oblicuos aguanta $\pm10^\circ$ sin reentrenar (\pct{91} a \pct{93}), y con las 10 políticas entrenadas para ello completa el \pct{85} a \pct{90} con $\pm20^\circ$ y el \pct{80} a \pct{82} con $\pm30^\circ$ sin chocar (figura~\ref{fig:oblicuo}), mientras que una política sola se hunde ya con $\pm10^\circ$.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.8\linewidth]{oblicuo.pdf}
+\caption{Experimento 3: maniobras completadas frente al ángulo del fin de calle.}
+\label{fig:oblicuo}
+\end{figure}
+
+El punto más débil son los errores de localización. Con errores de GPS que duran, la octava ronda pierde 1,7 puntos y choca en el \pct{2,8} de los escenarios, y con dinámica reservada además pierde 5 puntos y choca en el \pct{5,2}, casi siempre contra una fila al entrar en la calle de destino, porque el planificador da su posición por exacta.
+
+\subsection{Experimento 4: qué aporta cada pieza}
+\label{sec:cimientos}
+
+Si se sustituye la reserva por candidatas clásicas, con el mismo filtro y simulador, se completa el \pct{62,5} en \texttt{v2} con perturbaciones medias (octava ronda: \pct{93,5}). No choca nunca, pero se queda parado en las maniobras de 4 o 5 tramos (\pct{1,6} completadas frente al \pct{72,6}). Simular con el vehículo identificado da la seguridad y las políticas aprendidas dan la destreza.
+
+El techo de unos \pct{58} de una política sola podía venir de cómo se entrenaba. Una búsqueda de ajustes dio una receta nueva (tabla~\ref{tab:ppo}) que con los datos de siempre no sube el techo (\pct{60,5} frente a \pct{56,7} en \texttt{v2}, $p=0{,}45$), pero con 4 veces más datos por actualización llega al \pct{70,3} $\pm$ 4,4 ($p=0{,}015$).
+
+Para saber cuánto aportaría un modelo interno mejor se midió el techo, simulando con el vehículo real y toda su dinámica. Con la dinámica desconocida de siempre, el modelo escrito a mano más la corrección ya está cerca (\pct{93,1} frente a \pct{94,0} con perturbaciones medias), y solo con una dinámica mucho más fuerte aportaría algo (\pct{83,1} frente a \pct{88,5} con la reservada al doble). Un modelo híbrido con una red que aprende sin etiquetas lo que la física no explica reduce los choques con la dinámica $\times1{,}5$ del \pct{3,7} al \pct{1,7}, pero no completa más maniobras. Simular con la posición incierta tampoco redujo los choques con errores de GPS, porque en una calle estrecha no hay un plan con más holgura entre el que elegir.
+
+\subsection{Experimento 5: candidatas para las maniobras largas}
+\label{sec:exp-largas}
+
+Dos de cada tres fallos de la octava ronda son maniobras de 4 o 5 tramos, en las que completa en torno al \pct{60} frente a más del \pct{90} en el resto, y en el entrenamiento son solo el \pct{8} de los escenarios. Se generó una biblioteca solo de maniobras largas y se afinaron con ella 10 políticas de la receta nueva, que solas completan el \pct{65,6} de las largas (\pct{39,0} antes). La reserva con estas especialistas se eligió con \texttt{dev} y se confirmó una sola vez en \texttt{v4} (tabla~\ref{tab:largas}).
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+& Sin & Medias & Máximas & Sensores & Reservada & Ambas \\ \midrule
+Octava ronda (80 políticas) & 95,3 & 93,0 & 87,1 & 91,9 & 89,9 & 89,3 \\
+Con especialistas (100) & \textbf{98,3} & \textbf{96,2} & \textbf{90,7} & \textbf{95,1} & \textbf{94,6} & \textbf{93,4} \\
+Diferencia & $+3{,}0$ & $+3{,}2$ & $+3{,}6$ & $+3{,}2$ & $+4{,}7$ & $+4{,}1$ \\ \midrule
+Maniobras de 4 a 5 tramos & 79,4 $\to$ 93,9 & 67,2 $\to$ 79,4 & 44,3 $\to$ 61,1 & 62,6 $\to$ 74,8 & 52,7 $\to$ 72,5 & 51,1 $\to$ 71,8 \\
+Choques (\%) & 0,4 $\to$ 0,2 & 0,1 $\to$ 0,2 & 0,2 $\to$ 0,2 & 1,2 $\to$ 1,1 & 1,4 $\to$ 1,3 & 2,2 $\to$ 2,7 \\ \bottomrule
+\end{tabular}
+\caption{Experimento 5: maniobras posibles completadas (\%) en \texttt{v4} (1\,200 escenarios, 1\,061 posibles). En las seis condiciones la mejora es significativa ($p<0{,}0001$, McNemar).}
+\label{tab:largas}
+\end{table}
+
+Las especialistas suben entre 3 y 4,7 puntos el éxito en todas las condiciones, sobre todo por las maniobras largas. Según el criterio fijado no se adoptan todavía, porque en la condición más dura no queda demostrado que no choquen más (32 escenarios frente a 27; el límite superior del intervalo de confianza de la diferencia es 1,25 puntos y se exigía menos de 1). Los choques de más están en los escenarios imposibles, donde la octava ronda se queda parada y el planificador con especialistas lo intenta, y el defecto se reproduce en 800 casos al límite generados aparte (22 choques en imposibles frente a 4, $p=0{,}0001$). Exigir que el plan acabe bien con 4 de los 5 vehículos simulados lo reduce a 10, pero cuesta 4,8 puntos de maniobras (se admitía 1). Ninguna variante cumplió el criterio, así que la octava ronda sigue siendo la referencia: las especialistas no distinguen bien una maniobra larga difícil de una imposible.
+
+\subsection{Limitaciones}
+
+Todo se ha medido en simulación, con magnitudes de ruido, localización y dinámica reservada provisionales y una dinámica desconocida que escribimos nosotros. La solución clásica de referencia es más sencilla que las mejores publicadas. El vehículo no percibe las filas, sino que depende del mapa y de su localización, y con errores de GPS que duran vuelve a chocar en calles estrechas. No aparece el giro en bombilla: el sistema siempre retrocede, lo que en cabeceras profundas puede costar el doble de tiempo. Falta, por último, medir el tiempo de decisión en un ordenador como el del vehículo, ya que hoy son 210 a 300~ms en un núcleo de un superordenador, con 500~ms disponibles.
+

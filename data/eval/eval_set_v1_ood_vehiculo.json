@@ -1,0 +1,4847 @@
+{
+ "meta": {
+  "version": "eval_set_v1",
+  "seed": 2026,
+  "max_exp": 150000,
+  "max_segments": 5,
+  "init_noise": {
+   "x_std": 0.15,
+   "y_std": 0.15,
+   "theta_std_deg": 5.0
+  },
+  "summary": {
+   "id": {
+    "n": 60,
+    "feasible": 58,
+    "infeasible_exhaustive": 2,
+    "rejected_start_collision": 9
+   },
+   "ood_geometry": {
+    "n": 60,
+    "feasible": 59,
+    "infeasible_exhaustive": 1,
+    "rejected_start_collision": 3
+   },
+   "ood_dynamics": {
+    "n": 60,
+    "feasible": 57,
+    "infeasible_exhaustive": 3,
+    "rejected_start_collision": 14
+   },
+   "ood_joint": {
+    "n": 60,
+    "feasible": 60,
+    "infeasible_exhaustive": 0,
+    "rejected_start_collision": 1
+   },
+   "feasibility_edge": {
+    "n": 40,
+    "feasible": 17,
+    "infeasible_exhaustive": 23,
+    "rejected_start_collision": 6
+   },
+   "nominal": {
+    "n": 20,
+    "feasible": 20,
+    "infeasible_exhaustive": 0,
+    "rejected_start_collision": 1
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "id": 120,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.117538382512929,
+     "delta_max_deg": 38.997560362874424,
+     "tau_v": 0.14142691328876023,
+     "tau_delta": 0.8105766814512101,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.31377315464508,
+     "headland_width": 8.863951074128456,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.16830011920325738,
+    0.06203162490062872,
+    1.6225438510305188
+   ],
+   "r_min": 2.615,
+   "feasibility_margin": 1.695,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 3755,
+   "planner_seconds": 4.8,
+   "ref_length_m": 13.7,
+   "ref_segments": 1
+  },
+  {
+   "id": 121,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.365895838050277,
+     "delta_max_deg": 32.29771840613807,
+     "tau_v": 0.5198420313846129,
+     "tau_delta": 0.4709377554479515,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.6243838913011563,
+     "headland_width": 5.7316548890717085,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.0046517282702326305,
+    -0.10242377437842311,
+    1.561647217784046
+   ],
+   "r_min": 2.161,
+   "feasibility_margin": 1.326,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1477,
+   "planner_seconds": 1.9,
+   "ref_length_m": 12.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 122,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.693523040406076,
+     "delta_max_deg": 32.70282319453994,
+     "tau_v": 0.7430859731938536,
+     "tau_delta": 0.2137869310062862,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.400055241225265,
+     "headland_width": 4.652848254536143,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.14934941484914702,
+    0.10625810530470212,
+    1.591336054461232
+   ],
+   "r_min": 2.638,
+   "feasibility_margin": 0.882,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 13170,
+   "planner_seconds": 19.2,
+   "ref_length_m": 10.1,
+   "ref_segments": 3
+  },
+  {
+   "id": 123,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.0198776887124,
+     "delta_max_deg": 31.96649233199362,
+     "tau_v": 0.5448151574706479,
+     "tau_delta": 0.5956128159096189,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.317894744621923,
+     "headland_width": 8.591898616297836,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.17944628694709328,
+    0.06893728592870431,
+    1.6225212398286193
+   ],
+   "r_min": 3.237,
+   "feasibility_margin": 1.327,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 47587,
+   "planner_seconds": 63.3,
+   "ref_length_m": 13.7,
+   "ref_segments": 3
+  },
+  {
+   "id": 124,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.2650804263500721,
+     "delta_max_deg": 15.24514791256891,
+     "tau_v": 0.5164893757414392,
+     "tau_delta": 1.1470506859287775,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.0042679639072523,
+     "headland_width": 6.193888107884378,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.0866870662482767,
+    0.03420591844253048,
+    1.632546404474827
+   ],
+   "r_min": 4.642,
+   "feasibility_margin": 0.667,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 3615,
+   "planner_seconds": 4.1,
+   "ref_length_m": 18.1,
+   "ref_segments": 2
+  },
+  {
+   "id": 125,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.956588743938225,
+     "delta_max_deg": 15.87859138535699,
+     "tau_v": 0.1908877517470686,
+     "tau_delta": 0.36332611145592036,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.234244205707558,
+     "headland_width": 5.706689505182798,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.18415988222245191,
+    -0.03717776038722003,
+    1.5962343324560369
+   ],
+   "r_min": 6.878,
+   "feasibility_margin": 0.415,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 27125,
+   "planner_seconds": 24.2,
+   "ref_length_m": 25.7,
+   "ref_segments": 5
+  },
+  {
+   "id": 126,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.3269847578459513,
+     "delta_max_deg": 21.276072906800664,
+     "tau_v": 0.7108396478464185,
+     "tau_delta": 0.8715226293388969,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.460314021471268,
+     "headland_width": 3.355166723969684,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.012834104303234686,
+    -0.2720614108708224,
+    1.4488751137484595
+   ],
+   "r_min": 3.408,
+   "feasibility_margin": 0.492,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 9014,
+   "planner_seconds": 14.2,
+   "ref_length_m": 10.9,
+   "ref_segments": 3
+  },
+  {
+   "id": 127,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.5805678476640561,
+     "delta_max_deg": 37.989483421331755,
+     "tau_v": 0.5089482852188153,
+     "tau_delta": 0.39285959276883475,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.778092620275281,
+     "headland_width": 3.0221839179694063,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.10869615486572756,
+    0.05298010230014858,
+    1.5745166273496465
+   ],
+   "r_min": 2.024,
+   "feasibility_margin": 0.747,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 3246,
+   "planner_seconds": 3.7,
+   "ref_length_m": 13.7,
+   "ref_segments": 1
+  },
+  {
+   "id": 128,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.132975066043542,
+     "delta_max_deg": 38.70096456889332,
+     "tau_v": 0.4470350958653986,
+     "tau_delta": 0.6001170395007434,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.110189706883992,
+     "headland_width": 3.7282019539739726,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.1211620607546166,
+    0.19024547162037808,
+    1.533102321748082
+   ],
+   "r_min": 2.662,
+   "feasibility_margin": 0.7,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 3208,
+   "planner_seconds": 3.8,
+   "ref_length_m": 12.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 129,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.123082258130031,
+     "delta_max_deg": 39.383304557643555,
+     "tau_v": 0.12739132188229077,
+     "tau_delta": 1.0945474096008554,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.4564685956957537,
+     "headland_width": 8.468939127546466,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.23903005637245894,
+    -0.13680269243298776,
+    1.3931459029242723
+   ],
+   "r_min": 2.586,
+   "feasibility_margin": 1.637,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 41576,
+   "planner_seconds": 55.0,
+   "ref_length_m": 10.9,
+   "ref_segments": 3
+  },
+  {
+   "id": 130,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.1150592867495286,
+     "delta_max_deg": 34.70326374139242,
+     "tau_v": 0.12345703480837883,
+     "tau_delta": 0.39306983406419693,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.1539268799163813,
+     "headland_width": 8.617730432610026,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.04270240154593037,
+    -0.24052040369722877,
+    1.6672453505280418
+   ],
+   "r_min": 3.054,
+   "feasibility_margin": 1.411,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1048,
+   "planner_seconds": 3.9,
+   "ref_length_m": 13.3,
+   "ref_segments": 1
+  },
+  {
+   "id": 131,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.0581144697117426,
+     "delta_max_deg": 18.92845775230112,
+     "tau_v": 0.6581783987125807,
+     "tau_delta": 0.8895589924049544,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.5857932050768175,
+     "headland_width": 9.987767121230107,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.2545282408770743,
+    -0.0820921571169334,
+    1.6295246337139857
+   ],
+   "r_min": 6.002,
+   "feasibility_margin": 0.832,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 60113,
+   "planner_seconds": 57.4,
+   "ref_length_m": 24.5,
+   "ref_segments": 5
+  },
+  {
+   "id": 132,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.298177110730051,
+     "delta_max_deg": 21.317931745391242,
+     "tau_v": 0.7954718522655755,
+     "tau_delta": 0.6167285617317791,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.677966619209092,
+     "headland_width": 3.3743795357468387,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.20524352126345138,
+    -0.09979256029463426,
+    1.6220852533784893
+   ],
+   "r_min": 5.889,
+   "feasibility_margin": 0.286,
+   "feasible": false,
+   "label_exhaustive": true,
+   "planner_expansions": 3037,
+   "planner_seconds": 2.5
+  },
+  {
+   "id": 133,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.0045630119213884,
+     "delta_max_deg": 36.62525347227861,
+     "tau_v": 0.35242923789142366,
+     "tau_delta": 0.48637518029781274,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 1.965217194273612,
+     "headland_width": 9.927780321509026,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.116484499041414,
+    0.23003486213996088,
+    1.5335367513806246
+   ],
+   "r_min": 2.697,
+   "feasibility_margin": 1.841,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 35920,
+   "planner_seconds": 44.8,
+   "ref_length_m": 17.7,
+   "ref_segments": 1
+  },
+  {
+   "id": 134,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.6412510723922156,
+     "delta_max_deg": 35.94273408991213,
+     "tau_v": 0.5528486510029932,
+     "tau_delta": 1.0966974140948502,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.132751060343577,
+     "headland_width": 6.750878592197023,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.1500719988505271,
+    0.1171459861517605,
+    1.5920394530908737
+   ],
+   "r_min": 2.264,
+   "feasibility_margin": 1.491,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1667,
+   "planner_seconds": 2.0,
+   "ref_length_m": 10.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 135,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.8438159323770447,
+     "delta_max_deg": 16.929808339768957,
+     "tau_v": 0.6924911050648556,
+     "tau_delta": 0.9597536507280392,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.508662896154604,
+     "headland_width": 3.3108114023872854,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.08752316476819393,
+    -0.26213090785162846,
+    1.6701924127471708
+   ],
+   "r_min": 6.057,
+   "feasibility_margin": 0.273,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 7562,
+   "planner_seconds": 6.5,
+   "ref_length_m": 18.9,
+   "ref_segments": 5
+  },
+  {
+   "id": 136,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.7959080965869525,
+     "delta_max_deg": 39.571908015292394,
+     "tau_v": 0.12527050556524247,
+     "tau_delta": 0.2538629335729386,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.1978283331539252,
+     "headland_width": 8.263314916869053,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.08532079154025773,
+    -0.04923926141823668,
+    1.4744484059420848
+   ],
+   "r_min": 2.173,
+   "feasibility_margin": 1.901,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 2369,
+   "planner_seconds": 2.6,
+   "ref_length_m": 12.1,
+   "ref_segments": 1
+  },
+  {
+   "id": 137,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.271317831735078,
+     "delta_max_deg": 35.62737504676206,
+     "tau_v": 0.6037502083580011,
+     "tau_delta": 1.1248680917734932,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.4663181566822745,
+     "headland_width": 6.037987979160243,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.07276545332792793,
+    -0.010077217118657476,
+    1.522982979272381
+   ],
+   "r_min": 3.169,
+   "feasibility_margin": 0.953,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 3442,
+   "planner_seconds": 4.2,
+   "ref_length_m": 14.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 138,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.1859533337658625,
+     "delta_max_deg": 19.887176147645615,
+     "tau_v": 0.6857515272428809,
+     "tau_delta": 0.3413086649959881,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.103250202035258,
+     "headland_width": 6.370290476251346,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.010082044543782176,
+    -0.24612866257752708,
+    1.3463661474619155
+   ],
+   "r_min": 6.043,
+   "feasibility_margin": 0.527,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1632,
+   "planner_seconds": 2.0,
+   "ref_length_m": 18.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 139,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.1343845235877086,
+     "delta_max_deg": 26.144854267520277,
+     "tau_v": 0.3016383362724041,
+     "tau_delta": 0.9074166106865684,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.150483734776933,
+     "headland_width": 8.920092367246237,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.10700797553920247,
+    0.13157837373885292,
+    1.5436877370443014
+   ],
+   "r_min": 4.348,
+   "feasibility_margin": 1.026,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 44744,
+   "planner_seconds": 53.2,
+   "ref_length_m": 17.3,
+   "ref_segments": 3
+  },
+  {
+   "id": 140,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.6498415981839356,
+     "delta_max_deg": 18.457175701756686,
+     "tau_v": 0.22191468580656687,
+     "tau_delta": 0.9778976864640321,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.180211814561707,
+     "headland_width": 7.887694359710638,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.2051379198731674,
+    0.10428579156139008,
+    1.4825076603278167
+   ],
+   "r_min": 4.943,
+   "feasibility_margin": 0.798,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1836,
+   "planner_seconds": 2.2,
+   "ref_length_m": 17.7,
+   "ref_segments": 1
+  },
+  {
+   "id": 141,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.2370111368362795,
+     "delta_max_deg": 17.411174070093004,
+     "tau_v": 0.2888429816293384,
+     "tau_delta": 0.9840605808315137,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.605953176987403,
+     "headland_width": 5.444858529119143,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.2339641159236181,
+    -0.22614306747853338,
+    1.5559620364692859
+   ],
+   "r_min": 3.945,
+   "feasibility_margin": 0.69,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 22153,
+   "planner_seconds": 28.6,
+   "ref_length_m": 12.9,
+   "ref_segments": 3
+  },
+  {
+   "id": 142,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.340659706120177,
+     "delta_max_deg": 29.518090432869236,
+     "tau_v": 0.401399758953107,
+     "tau_delta": 0.8559810192403814,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.2603419922961963,
+     "headland_width": 7.35972425474159,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.20251167310170032,
+    -0.013170436595681357,
+    1.6438648889592367
+   ],
+   "r_min": 2.368,
+   "feasibility_margin": 1.554,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 23874,
+   "planner_seconds": 29.9,
+   "ref_length_m": 8.5,
+   "ref_segments": 3
+  },
+  {
+   "id": 143,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.6927209535117442,
+     "delta_max_deg": 35.356291953964515,
+     "tau_v": 0.7876641021577293,
+     "tau_delta": 1.1292433526230314,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.688942406567449,
+     "headland_width": 6.537837100840772,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.09196845753829333,
+    -0.1307501704578248,
+    1.5673785970680496
+   ],
+   "r_min": 2.386,
+   "feasibility_margin": 1.37,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 21236,
+   "planner_seconds": 26.2,
+   "ref_length_m": 8.9,
+   "ref_segments": 3
+  },
+  {
+   "id": 144,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.4074777038975295,
+     "delta_max_deg": 19.527949519647738,
+     "tau_v": 0.2949357835506865,
+     "tau_delta": 1.0986090774240438,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.8142093837202644,
+     "headland_width": 9.91505381456691,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.13510767297128642,
+    -0.011615694205050578,
+    1.4874281198117498
+   ],
+   "r_min": 3.968,
+   "feasibility_margin": 1.249,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 21370,
+   "planner_seconds": 28.4,
+   "ref_length_m": 12.5,
+   "ref_segments": 3
+  },
+  {
+   "id": 145,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.8891543597455605,
+     "delta_max_deg": 30.464190433999967,
+     "tau_v": 0.5383663265477711,
+     "tau_delta": 1.1129901508971438,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.195815259924416,
+     "headland_width": 3.9726139974217425,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.020364422122671262,
+    0.0993074741067186,
+    1.5310173230812998
+   ],
+   "r_min": 3.212,
+   "feasibility_margin": 0.618,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 11180,
+   "planner_seconds": 12.8,
+   "ref_length_m": 12.5,
+   "ref_segments": 3
+  },
+  {
+   "id": 146,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.415879470349251,
+     "delta_max_deg": 36.59446250394305,
+     "tau_v": 0.27667909404887636,
+     "tau_delta": 1.1358094350095524,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.337974469363082,
+     "headland_width": 3.0122904022884582,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.06624859650669615,
+    -0.21494080275005803,
+    1.671488083864012
+   ],
+   "r_min": 1.907,
+   "feasibility_margin": 0.79,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 5227,
+   "planner_seconds": 5.9,
+   "ref_length_m": 12.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 147,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.1118508978392425,
+     "delta_max_deg": 28.87969759701003,
+     "tau_v": 0.6736135157016836,
+     "tau_delta": 0.9225639069467041,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.815011586897388,
+     "headland_width": 6.443639993647203,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.08334291552935257,
+    -0.1119533192187351,
+    1.472716516664958
+   ],
+   "r_min": 3.829,
+   "feasibility_margin": 0.841,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 169,
+   "planner_seconds": 0.2,
+   "ref_length_m": 12.1,
+   "ref_segments": 1
+  },
+  {
+   "id": 148,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.3396454934193414,
+     "delta_max_deg": 35.70704594426397,
+     "tau_v": 0.43744250809070984,
+     "tau_delta": 1.0618709113834546,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.902982444574196,
+     "headland_width": 7.452015555561314,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.040976472983600014,
+    0.0982434702699946,
+    1.676152230814604
+   ],
+   "r_min": 1.864,
+   "feasibility_margin": 1.999,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1853,
+   "planner_seconds": 2.4,
+   "ref_length_m": 11.3,
+   "ref_segments": 1
+  },
+  {
+   "id": 149,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.3945244754766344,
+     "delta_max_deg": 38.64448669422843,
+     "tau_v": 0.13106433024308603,
+     "tau_delta": 0.9012833609214875,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.57374277167444,
+     "headland_width": 5.587648745631149,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.09396868396366277,
+    0.13813964814449897,
+    1.571384020610857
+   ],
+   "r_min": 1.744,
+   "feasibility_margin": 1.602,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1243,
+   "planner_seconds": 1.4,
+   "ref_length_m": 8.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 150,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.9571382957687753,
+     "delta_max_deg": 33.57667501192425,
+     "tau_v": 0.790194781524165,
+     "tau_delta": 0.7239193787220162,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.223666671939962,
+     "headland_width": 3.2007578470052525,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.1725907427022571,
+    -0.1629042508715701,
+    1.4043299192692655
+   ],
+   "r_min": 2.948,
+   "feasibility_margin": 0.543,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 17043,
+   "planner_seconds": 21.3,
+   "ref_length_m": 13.7,
+   "ref_segments": 3
+  },
+  {
+   "id": 151,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.4973403840730657,
+     "delta_max_deg": 23.522868034379414,
+     "tau_v": 0.5183897725687172,
+     "tau_delta": 0.6132717354144367,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.10709998122267,
+     "headland_width": 5.692949770234081,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.09387737705054762,
+    0.13271124498339035,
+    1.637291234018543
+   ],
+   "r_min": 3.44,
+   "feasibility_margin": 0.827,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 11588,
+   "planner_seconds": 14.4,
+   "ref_length_m": 11.7,
+   "ref_segments": 3
+  },
+  {
+   "id": 152,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.29468972682478,
+     "delta_max_deg": 39.82492851465961,
+     "tau_v": 0.4799130055039095,
+     "tau_delta": 0.7509027077116608,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.2308936752345314,
+     "headland_width": 8.098566199370758,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.07737208119039056,
+    0.1047109242620039,
+    1.4888808779255258
+   ],
+   "r_min": 2.752,
+   "feasibility_margin": 1.472,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 5042,
+   "planner_seconds": 5.7,
+   "ref_length_m": 14.1,
+   "ref_segments": 1
+  },
+  {
+   "id": 153,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.4898857900288296,
+     "delta_max_deg": 18.575859349758574,
+     "tau_v": 0.7134648626766124,
+     "tau_delta": 1.1346235356755754,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.947824967190881,
+     "headland_width": 4.845195571935325,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.0316234076165824,
+    0.017682191824229785,
+    1.5323683903679606
+   ],
+   "r_min": 4.433,
+   "feasibility_margin": 0.546,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 18324,
+   "planner_seconds": 19.7,
+   "ref_length_m": 14.1,
+   "ref_segments": 3
+  },
+  {
+   "id": 154,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.0938791744106946,
+     "delta_max_deg": 28.37889392350425,
+     "tau_v": 0.4096745484823002,
+     "tau_delta": 0.8765827504446192,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.746991396139714,
+     "headland_width": 3.1290172321494163,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.0629884767340245,
+    -0.24687064653254595,
+    1.5395219041123887
+   ],
+   "r_min": 3.876,
+   "feasibility_margin": 0.404,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 11115,
+   "planner_seconds": 11.5,
+   "ref_length_m": 12.1,
+   "ref_segments": 5
+  },
+  {
+   "id": 155,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.398766974886677,
+     "delta_max_deg": 38.602294018911095,
+     "tau_v": 0.16652674336560716,
+     "tau_delta": 1.139454146573512,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.7579049789037655,
+     "headland_width": 6.241827941833651,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.04314485829047505,
+    -0.03731076618799506,
+    1.5444354936075126
+   ],
+   "r_min": 1.752,
+   "feasibility_margin": 1.781,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1443,
+   "planner_seconds": 1.5,
+   "ref_length_m": 10.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 156,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.23052741381113,
+     "delta_max_deg": 18.046155621671936,
+     "tau_v": 0.6333271845873549,
+     "tau_delta": 1.0078326734305276,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.1195063607477787,
+     "headland_width": 7.748877021889372,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.15491917416162912,
+    0.03552677142770258,
+    1.6012053169994065
+   ],
+   "r_min": 3.777,
+   "feasibility_margin": 1.026,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 644,
+   "planner_seconds": 0.7,
+   "ref_length_m": 13.7,
+   "ref_segments": 1
+  },
+  {
+   "id": 157,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.0443748037764613,
+     "delta_max_deg": 28.662473628849952,
+     "tau_v": 0.47787077596869176,
+     "tau_delta": 0.5637355497363776,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.047181591913019,
+     "headland_width": 4.0354348590169,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.021728362016970305,
+    -0.030898721192649872,
+    1.704993953687596
+   ],
+   "r_min": 3.74,
+   "feasibility_margin": 0.54,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 25760,
+   "planner_seconds": 25.8,
+   "ref_length_m": 15.3,
+   "ref_segments": 5
+  },
+  {
+   "id": 158,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.002313953894557,
+     "delta_max_deg": 33.303673803445946,
+     "tau_v": 0.5724555569772396,
+     "tau_delta": 1.0293965355980648,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.179063201408102,
+     "headland_width": 5.439031955044635,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.09415383233860251,
+    0.08433271353360455,
+    1.5224853275285588
+   ],
+   "r_min": 3.048,
+   "feasibility_margin": 0.892,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 667,
+   "planner_seconds": 0.7,
+   "ref_length_m": 12.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 159,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.595586793806083,
+     "delta_max_deg": 20.743271549916678,
+     "tau_v": 0.6096455887547781,
+     "tau_delta": 0.40258527788270115,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.890809831297379,
+     "headland_width": 7.637672712782199,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.17646585137771148,
+    -0.21633433242382788,
+    1.533455981250977
+   ],
+   "r_min": 4.213,
+   "feasibility_margin": 0.906,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1289,
+   "planner_seconds": 1.5,
+   "ref_length_m": 14.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 160,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.9236099072387616,
+     "delta_max_deg": 26.214660945372685,
+     "tau_v": 0.32028250649894907,
+     "tau_delta": 0.8439578488409665,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.8143290311946716,
+     "headland_width": 3.557164820651566,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.015240392209648129,
+    -0.018061862572071076,
+    1.4331694707875435
+   ],
+   "r_min": 3.907,
+   "feasibility_margin": 0.455,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 953,
+   "planner_seconds": 1.1,
+   "ref_length_m": 14.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 161,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.9939327037617622,
+     "delta_max_deg": 32.771736519389606,
+     "tau_v": 0.2409121481311578,
+     "tau_delta": 1.02835903270734,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.145313271355988,
+     "headland_width": 8.125476667202172,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.14562709382247174,
+    0.06894471650770377,
+    1.4981122230155355
+   ],
+   "r_min": 3.097,
+   "feasibility_margin": 1.312,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 51625,
+   "planner_seconds": 64.9,
+   "ref_length_m": 13.3,
+   "ref_segments": 3
+  },
+  {
+   "id": 162,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.5456444724453684,
+     "delta_max_deg": 37.737584973757485,
+     "tau_v": 0.15397676323902468,
+     "tau_delta": 0.5813484414422574,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.5140459259358825,
+     "headland_width": 3.6270236721484013,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.24753838449370374,
+    -0.0653137729658729,
+    1.656427990780325
+   ],
+   "r_min": 1.997,
+   "feasibility_margin": 0.908,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 3430,
+   "planner_seconds": 4.2,
+   "ref_length_m": 12.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 163,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.8489988779641762,
+     "delta_max_deg": 29.448854328606444,
+     "tau_v": 0.479053790904011,
+     "tau_delta": 1.1858228678329006,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.1307247048293037,
+     "headland_width": 4.03864985035665,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.1250484104892344,
+    0.021834297100633237,
+    1.4220456506916952
+   ],
+   "r_min": 3.275,
+   "feasibility_margin": 0.617,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 16021,
+   "planner_seconds": 19.9,
+   "ref_length_m": 13.3,
+   "ref_segments": 3
+  },
+  {
+   "id": 164,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.872968005389914,
+     "delta_max_deg": 18.92363901861097,
+     "tau_v": 0.6339527129069105,
+     "tau_delta": 0.8717735904599383,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.925146921329838,
+     "headland_width": 8.788739364365778,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.09717090743520591,
+    0.20876159984781734,
+    1.52762798449166
+   ],
+   "r_min": 5.463,
+   "feasibility_margin": 0.804,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 36333,
+   "planner_seconds": 45.0,
+   "ref_length_m": 17.7,
+   "ref_segments": 3
+  },
+  {
+   "id": 165,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.7478278407862302,
+     "delta_max_deg": 36.16760103263914,
+     "tau_v": 0.5731890948532221,
+     "tau_delta": 1.171601941958526,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.2578617681503026,
+     "headland_width": 3.8352881087635344,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.07435274342163033,
+    0.10190177319356693,
+    1.6936552183103608
+   ],
+   "r_min": 2.391,
+   "feasibility_margin": 0.802,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 9236,
+   "planner_seconds": 10.5,
+   "ref_length_m": 9.7,
+   "ref_segments": 3
+  },
+  {
+   "id": 166,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.437549688565225,
+     "delta_max_deg": 19.932862546953643,
+     "tau_v": 0.3262766383693854,
+     "tau_delta": 0.4233415043350904,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.3798010919729706,
+     "headland_width": 9.296364999555696,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.04241576326034216,
+    0.03131270059513911,
+    1.5756869443814652
+   ],
+   "r_min": 3.964,
+   "feasibility_margin": 1.173,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 234,
+   "planner_seconds": 0.3,
+   "ref_length_m": 13.7,
+   "ref_segments": 1
+  },
+  {
+   "id": 167,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.5090109046246385,
+     "delta_max_deg": 33.69811040977571,
+     "tau_v": 0.33911205701470704,
+     "tau_delta": 1.178592409415653,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.2695142935801624,
+     "headland_width": 5.611611546152026,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.029516766755334847,
+    0.08510248664705247,
+    1.601498275015955
+   ],
+   "r_min": 2.263,
+   "feasibility_margin": 1.24,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1195,
+   "planner_seconds": 1.4,
+   "ref_length_m": 10.1,
+   "ref_segments": 1
+  },
+  {
+   "id": 168,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.9698793374855836,
+     "delta_max_deg": 34.95578358764777,
+     "tau_v": 0.3003632599184177,
+     "tau_delta": 1.0157040808545952,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.089524102907651,
+     "headland_width": 4.971268779248721,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.02194665220306158,
+    0.028158746640905192,
+    1.5216702813133696
+   ],
+   "r_min": 2.818,
+   "feasibility_margin": 0.882,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 26118,
+   "planner_seconds": 33.0,
+   "ref_length_m": 12.1,
+   "ref_segments": 3
+  },
+  {
+   "id": 169,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.2090581013221817,
+     "delta_max_deg": 19.815385348597623,
+     "tau_v": 0.6250465396970738,
+     "tau_delta": 0.5933559339629922,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.651386841764772,
+     "headland_width": 7.0212641557927205,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.010023663330069611,
+    -0.11983632980307365,
+    1.6828918406198679
+   ],
+   "r_min": 3.355,
+   "feasibility_margin": 1.046,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 279,
+   "planner_seconds": 0.3,
+   "ref_length_m": 12.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 170,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.2120700849317356,
+     "delta_max_deg": 31.4034094363613,
+     "tau_v": 0.33307610140532345,
+     "tau_delta": 0.21064572791822236,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.1555379650366437,
+     "headland_width": 3.1737585323438777,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.00680408314145039,
+    0.27366977578800555,
+    1.6003069044824088
+   ],
+   "r_min": 3.623,
+   "feasibility_margin": 0.438,
+   "feasible": false,
+   "label_exhaustive": true,
+   "planner_expansions": 16658,
+   "planner_seconds": 14.8
+  },
+  {
+   "id": 171,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.2754498357426522,
+     "delta_max_deg": 35.90250287099832,
+     "tau_v": 0.4427683803480884,
+     "tau_delta": 1.1209855582045634,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.0609182172485365,
+     "headland_width": 9.523325195815277,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.09488899058596816,
+    -0.18448115196807155,
+    1.5749126050537505
+   ],
+   "r_min": 1.762,
+   "feasibility_margin": 2.703,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 3669,
+   "planner_seconds": 4.2,
+   "ref_length_m": 11.3,
+   "ref_segments": 1
+  },
+  {
+   "id": 172,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.9057973525615373,
+     "delta_max_deg": 23.733258544354854,
+     "tau_v": 0.26918795768455067,
+     "tau_delta": 1.0435606986885553,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.438228620058648,
+     "headland_width": 7.902857055404769,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.1820594265469299,
+    0.09825792293946911,
+    1.637933517984603
+   ],
+   "r_min": 4.335,
+   "feasibility_margin": 0.912,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 17357,
+   "planner_seconds": 21.8,
+   "ref_length_m": 14.9,
+   "ref_segments": 3
+  },
+  {
+   "id": 173,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.9405380728217037,
+     "delta_max_deg": 17.78969509009082,
+     "tau_v": 0.7852336891445637,
+     "tau_delta": 0.3221530930825235,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.1295993128923563,
+     "headland_width": 4.952755146352343,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.13047457188844366,
+    -0.03350771512696066,
+    1.508451641093977
+   ],
+   "r_min": 6.048,
+   "feasibility_margin": 0.409,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 13349,
+   "planner_seconds": 16.6,
+   "ref_length_m": 19.3,
+   "ref_segments": 3
+  },
+  {
+   "id": 174,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.7146959271184223,
+     "delta_max_deg": 39.45013166328873,
+     "tau_v": 0.7026913941334509,
+     "tau_delta": 0.4646352972724269,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.331193510109098,
+     "headland_width": 9.062331539704484,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.11802811889789878,
+    0.010040472420940987,
+    1.5191351830448445
+   ],
+   "r_min": 2.084,
+   "feasibility_margin": 2.174,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1147,
+   "planner_seconds": 1.5,
+   "ref_length_m": 8.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 175,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 2.2223398799360687,
+     "delta_max_deg": 20.48725996806965,
+     "tau_v": 0.7479271097348852,
+     "tau_delta": 0.3560006551147119,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.6670225673977463,
+     "headland_width": 3.8178903236351287,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.08666409495614856,
+    0.12804186631767736,
+    1.6907746368599141
+   ],
+   "r_min": 5.948,
+   "feasibility_margin": 0.321,
+   "feasible": false,
+   "label_exhaustive": true,
+   "planner_expansions": 2720,
+   "planner_seconds": 2.2
+  },
+  {
+   "id": 176,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.518518244650426,
+     "delta_max_deg": 18.868104832011948,
+     "tau_v": 0.644059444913094,
+     "tau_delta": 0.9050308508692023,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.8049038991139312,
+     "headland_width": 7.464200349412654,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.1446139510692199,
+    0.059698219911592264,
+    1.5366111098679216
+   ],
+   "r_min": 4.443,
+   "feasibility_margin": 0.84,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 8326,
+   "planner_seconds": 10.9,
+   "ref_length_m": 13.3,
+   "ref_segments": 3
+  },
+  {
+   "id": 177,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.6063542731617493,
+     "delta_max_deg": 32.81537375898324,
+     "tau_v": 0.5066385346338413,
+     "tau_delta": 0.3605997101334554,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.5332656164423457,
+     "headland_width": 4.6582998731402885,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.1479769242538252,
+    -0.10838775431562535,
+    1.6675068071684902
+   ],
+   "r_min": 2.491,
+   "feasibility_margin": 0.935,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1899,
+   "planner_seconds": 2.4,
+   "ref_length_m": 11.7,
+   "ref_segments": 1
+  },
+  {
+   "id": 178,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.6918542092361644,
+     "delta_max_deg": 36.38518728027608,
+     "tau_v": 0.19088903431474186,
+     "tau_delta": 0.8478257828823431,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.2911490582920737,
+     "headland_width": 7.215276837977702,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.11928344498075331,
+    0.05358332665160148,
+    1.612502948112835
+   ],
+   "r_min": 2.296,
+   "feasibility_margin": 1.571,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1409,
+   "planner_seconds": 1.6,
+   "ref_length_m": 10.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 179,
+   "regime": "ood_dynamics",
+   "params": {
+    "vehicle": {
+     "L": 1.3914634105633237,
+     "delta_max_deg": 26.648865049775114,
+     "tau_v": 0.6992123424722269,
+     "tau_delta": 0.392432424492976,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.1631969185847684,
+     "headland_width": 4.217904905321868,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.13489104749869116,
+    -0.1059960037791913,
+    1.3822367052188227
+   ],
+   "r_min": 2.773,
+   "feasibility_margin": 0.761,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 706,
+   "planner_seconds": 0.8,
+   "ref_length_m": 9.3,
+   "ref_segments": 1
+  },
+  {
+   "id": 180,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 2.033142374559246,
+     "delta_max_deg": 27.059767446914748,
+     "tau_v": 0.16134215718653186,
+     "tau_delta": 0.7879259250934023,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.439868443564494,
+     "headland_width": 3.948249012120857,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.11775211166141003,
+    0.07615342650921082,
+    1.4932138189605406
+   ],
+   "r_min": 3.98,
+   "feasibility_margin": 0.496,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 15527,
+   "planner_seconds": 16.6,
+   "ref_length_m": 12.5,
+   "ref_segments": 4
+  },
+  {
+   "id": 181,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 2.0489206331372674,
+     "delta_max_deg": 17.315286392599212,
+     "tau_v": 0.6734138060166226,
+     "tau_delta": 1.0448082313775993,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.78902453717171,
+     "headland_width": 11.309085389394625,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.2883299288296216,
+    0.14083835603004524,
+    1.543370621842135
+   ],
+   "r_min": 6.572,
+   "feasibility_margin": 0.86,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1148,
+   "planner_seconds": 1.5,
+   "ref_length_m": 22.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 182,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.4425634117283994,
+     "delta_max_deg": 37.53355485169407,
+     "tau_v": 0.6619715276279173,
+     "tau_delta": 0.35588031697039957,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.508948602967436,
+     "headland_width": 12.499520977439204,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.15069238646244315,
+    0.2792604840056477,
+    1.6163729044572974
+   ],
+   "r_min": 1.878,
+   "feasibility_margin": 3.328,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 2968,
+   "planner_seconds": 3.0,
+   "ref_length_m": 10.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 183,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.6913530692535796,
+     "delta_max_deg": 21.31694532442666,
+     "tau_v": 0.7150562959142454,
+     "tau_delta": 1.1658591843605537,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.533966004060757,
+     "headland_width": 8.406061982738441,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.06719814104664588,
+    0.2593446024573159,
+    1.5001683977046492
+   ],
+   "r_min": 4.334,
+   "feasibility_margin": 0.97,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 15792,
+   "planner_seconds": 19.6,
+   "ref_length_m": 13.3,
+   "ref_segments": 3
+  },
+  {
+   "id": 184,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 2.216480534225735,
+     "delta_max_deg": 26.497525481949566,
+     "tau_v": 0.2205919020939359,
+     "tau_delta": 0.8625974852626215,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.3733506369482353,
+     "headland_width": 7.655791438271136,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.10357195556507179,
+    0.06292477598461843,
+    1.5026894342937975
+   ],
+   "r_min": 4.446,
+   "feasibility_margin": 0.861,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 6649,
+   "planner_seconds": 8.7,
+   "ref_length_m": 21.7,
+   "ref_segments": 1
+  },
+  {
+   "id": 185,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.536901532899069,
+     "delta_max_deg": 38.414247710617026,
+     "tau_v": 0.2941099719501885,
+     "tau_delta": 1.1397783231720784,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.31114284101339,
+     "headland_width": 12.012200336720266,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.3310863567107821,
+    -0.12397140135339633,
+    1.4723373526735524
+   ],
+   "r_min": 1.938,
+   "feasibility_margin": 3.099,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 3246,
+   "planner_seconds": 3.5,
+   "ref_length_m": 12.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 186,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.255720759995215,
+     "delta_max_deg": 26.008916315267125,
+     "tau_v": 0.45894002678420465,
+     "tau_delta": 0.879681295195704,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.286891492534033,
+     "headland_width": 10.543647614693894,
+     "n_lanes": 6,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.27276726175623167,
+    0.08295753993801823,
+    1.5280136097846078
+   ],
+   "r_min": 2.574,
+   "feasibility_margin": 2.048,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 9519,
+   "planner_seconds": 12.5,
+   "ref_length_m": 16.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 187,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.248825220097899,
+     "delta_max_deg": 38.00152918015161,
+     "tau_v": 0.6470927654713261,
+     "tau_delta": 0.44716976470383446,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.581589978092225,
+     "headland_width": 5.458215909803095,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.18913644545324948,
+    0.10097470222033565,
+    1.4983663726622845
+   ],
+   "r_min": 1.598,
+   "feasibility_margin": 1.707,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 5608,
+   "planner_seconds": 6.0,
+   "ref_length_m": 15.3,
+   "ref_segments": 1
+  },
+  {
+   "id": 188,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.608546644877872,
+     "delta_max_deg": 36.38848073868122,
+     "tau_v": 0.6920260212055442,
+     "tau_delta": 0.5077169272117215,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.3998794925109372,
+     "headland_width": 3.8536017764805752,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.1976851178654902,
+    0.1510032731222859,
+    1.596509140873641
+   ],
+   "r_min": 2.183,
+   "feasibility_margin": 0.883,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 866,
+   "planner_seconds": 0.9,
+   "ref_length_m": 9.7,
+   "ref_segments": 1
+  },
+  {
+   "id": 189,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.3984711921137096,
+     "delta_max_deg": 38.94605736125763,
+     "tau_v": 0.35429393298243417,
+     "tau_delta": 0.3712415384451937,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.7516813621640592,
+     "headland_width": 10.564251522215887,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.027774620384514705,
+    0.16239686390477676,
+    1.6395779546121996
+   ],
+   "r_min": 1.73,
+   "feasibility_margin": 3.053,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1514,
+   "planner_seconds": 1.9,
+   "ref_length_m": 9.7,
+   "ref_segments": 1
+  },
+  {
+   "id": 190,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 2.0355838585840913,
+     "delta_max_deg": 25.67071032830831,
+     "tau_v": 0.74942248519352,
+     "tau_delta": 0.9675010578961456,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.6716045650713522,
+     "headland_width": 6.39109291039114,
+     "n_lanes": 6,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.08511266057871912,
+    -0.09803629521049696,
+    1.4962090916148556
+   ],
+   "r_min": 4.235,
+   "feasibility_margin": 0.755,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 6084,
+   "planner_seconds": 7.5,
+   "ref_length_m": 20.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 191,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 2.0192720363017456,
+     "delta_max_deg": 37.278568355652126,
+     "tau_v": 0.4157550455354001,
+     "tau_delta": 0.5868004479265321,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.7966953014039566,
+     "headland_width": 3.004170175699036,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.07599887740494952,
+    0.0704357430423811,
+    1.6187553533130197
+   ],
+   "r_min": 2.653,
+   "feasibility_margin": 0.566,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 4301,
+   "planner_seconds": 5.1,
+   "ref_length_m": 14.5,
+   "ref_segments": 2
+  },
+  {
+   "id": 192,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.2880078400984467,
+     "delta_max_deg": 18.188078599972744,
+     "tau_v": 0.606130038009089,
+     "tau_delta": 0.46618189241770097,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.2346437271276742,
+     "headland_width": 12.531749083351402,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.09247385385590517,
+    0.13402041230774836,
+    1.5488385798732174
+   ],
+   "r_min": 3.92,
+   "feasibility_margin": 1.598,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1670,
+   "planner_seconds": 2.0,
+   "ref_length_m": 14.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 193,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 2.0685288225380654,
+     "delta_max_deg": 17.237413610933537,
+     "tau_v": 0.7598665529210307,
+     "tau_delta": 1.1347566603152675,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.050405712621183,
+     "headland_width": 12.169423668266074,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.033401064824211006,
+    0.051955304323059975,
+    1.681699123624916
+   ],
+   "r_min": 6.667,
+   "feasibility_margin": 0.913,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 20865,
+   "planner_seconds": 26.5,
+   "ref_length_m": 23.7,
+   "ref_segments": 3
+  },
+  {
+   "id": 194,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.8216526292671331,
+     "delta_max_deg": 39.49865952755998,
+     "tau_v": 0.4014653666002519,
+     "tau_delta": 0.9816072340618437,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.260507715494758,
+     "headland_width": 11.32852955254246,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.0399203905870944,
+    -0.19479211186297984,
+    1.5027111572508218
+   ],
+   "r_min": 2.21,
+   "feasibility_margin": 2.563,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 7618,
+   "planner_seconds": 9.6,
+   "ref_length_m": 14.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 195,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.35059562540452,
+     "delta_max_deg": 35.235833643900094,
+     "tau_v": 0.5982197621741624,
+     "tau_delta": 1.1228867273581529,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.2888410091097917,
+     "headland_width": 9.764273209000207,
+     "n_lanes": 6,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.1284560167024273,
+    0.24053775596691712,
+    1.5481494445541149
+   ],
+   "r_min": 1.912,
+   "feasibility_margin": 2.553,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 5159,
+   "planner_seconds": 6.3,
+   "ref_length_m": 16.1,
+   "ref_segments": 1
+  },
+  {
+   "id": 196,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.2093189735303347,
+     "delta_max_deg": 32.89813045406668,
+     "tau_v": 0.14176052214971058,
+     "tau_delta": 0.2498253238439666,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.041559870221094,
+     "headland_width": 10.088570572422872,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.1410696349740044,
+    0.09578959753976551,
+    1.5082260761476356
+   ],
+   "r_min": 1.869,
+   "feasibility_margin": 2.698,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 792,
+   "planner_seconds": 1.0,
+   "ref_length_m": 8.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 197,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.6982893809435362,
+     "delta_max_deg": 30.526182789521876,
+     "tau_v": 0.6058963257203955,
+     "tau_delta": 0.48505591730216807,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.765899224928546,
+     "headland_width": 10.845247535001828,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.25980708909670486,
+    -0.11397193746976908,
+    1.6894167948682004
+   ],
+   "r_min": 2.88,
+   "feasibility_margin": 1.883,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 9465,
+   "planner_seconds": 11.4,
+   "ref_length_m": 18.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 198,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.5860919323352771,
+     "delta_max_deg": 30.552492253423527,
+     "tau_v": 0.587593856733522,
+     "tau_delta": 0.7053375248000835,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.6597926219826773,
+     "headland_width": 4.800422376962923,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.0906293257356437,
+    -0.08315807851698608,
+    1.7096297058916954
+   ],
+   "r_min": 2.687,
+   "feasibility_margin": 0.893,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 3457,
+   "planner_seconds": 4.5,
+   "ref_length_m": 16.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 199,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.2207956863775589,
+     "delta_max_deg": 37.218859839641645,
+     "tau_v": 0.29429049802250906,
+     "tau_delta": 1.0965121005323542,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.2972922022281574,
+     "headland_width": 11.8139213353168,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.031310016956933695,
+    0.02085782914604213,
+    1.6578146761499872
+   ],
+   "r_min": 1.607,
+   "feasibility_margin": 3.675,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 6189,
+   "planner_seconds": 7.5,
+   "ref_length_m": 18.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 200,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.9955618605733951,
+     "delta_max_deg": 15.844624078409291,
+     "tau_v": 0.5156929785705002,
+     "tau_delta": 0.8749765817531933,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.43128242257331,
+     "headland_width": 11.15652967432001,
+     "n_lanes": 6,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.09967508403612292,
+    -0.1360209843276425,
+    1.6390399803412725
+   ],
+   "r_min": 7.031,
+   "feasibility_margin": 0.793,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 14155,
+   "planner_seconds": 17.6,
+   "ref_length_m": 29.3,
+   "ref_segments": 3
+  },
+  {
+   "id": 201,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.6837829317651616,
+     "delta_max_deg": 18.444565848254005,
+     "tau_v": 0.12191109260659223,
+     "tau_delta": 0.6125185857972228,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.1288533149960527,
+     "headland_width": 10.767657597163716,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.15937051714826475,
+    0.044033853632019386,
+    1.6602037575433037
+   ],
+   "r_min": 5.049,
+   "feasibility_margin": 1.066,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 7719,
+   "planner_seconds": 9.9,
+   "ref_length_m": 22.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 202,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.349910898871138,
+     "delta_max_deg": 29.88091469735614,
+     "tau_v": 0.5274298435070902,
+     "tau_delta": 1.0312010321554481,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.70420646725713,
+     "headland_width": 3.6419419992805078,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.08775284218557183,
+    0.00709258905448146,
+    1.3441114826401077
+   ],
+   "r_min": 2.349,
+   "feasibility_margin": 0.775,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 13274,
+   "planner_seconds": 16.0,
+   "ref_length_m": 20.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 203,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 2.095254077775749,
+     "delta_max_deg": 23.20364516186163,
+     "tau_v": 0.4152541004107776,
+     "tau_delta": 0.8784575575390736,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.327361123371441,
+     "headland_width": 8.002076540189549,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.16917280787448938,
+    -0.14265751838933405,
+    1.6433807418783566
+   ],
+   "r_min": 4.888,
+   "feasibility_margin": 0.819,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 5122,
+   "planner_seconds": 6.4,
+   "ref_length_m": 22.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 204,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.583570005318376,
+     "delta_max_deg": 23.301748893013922,
+     "tau_v": 0.6043926576316424,
+     "tau_delta": 1.0751724861304812,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.119753829848941,
+     "headland_width": 7.770303325758573,
+     "n_lanes": 6,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.18854081350249127,
+    0.06779304053835847,
+    1.5720890038480306
+   ],
+   "r_min": 3.677,
+   "feasibility_margin": 1.057,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 3183,
+   "planner_seconds": 3.7,
+   "ref_length_m": 16.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 205,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.7667873766120612,
+     "delta_max_deg": 30.879773874090397,
+     "tau_v": 0.7717651175948546,
+     "tau_delta": 1.1026504060161444,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.007928595425086,
+     "headland_width": 11.505605711102618,
+     "n_lanes": 6,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.012881418749404334,
+    0.2632350287508259,
+    1.618159990910443
+   ],
+   "r_min": 2.954,
+   "feasibility_margin": 1.947,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 10664,
+   "planner_seconds": 13.2,
+   "ref_length_m": 17.3,
+   "ref_segments": 1
+  },
+  {
+   "id": 206,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.4864465523361126,
+     "delta_max_deg": 38.27240711103667,
+     "tau_v": 0.19166506973584824,
+     "tau_delta": 0.5093529694423966,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.673590353752904,
+     "headland_width": 11.815919653858185,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.1051358375768115,
+    0.14427446364414742,
+    1.5509029521137339
+   ],
+   "r_min": 1.884,
+   "feasibility_margin": 3.136,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 4757,
+   "planner_seconds": 5.6,
+   "ref_length_m": 15.7,
+   "ref_segments": 1
+  },
+  {
+   "id": 207,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.8952131849221023,
+     "delta_max_deg": 27.56663061249997,
+     "tau_v": 0.7590044701668982,
+     "tau_delta": 0.2598692292944198,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.39099388439224,
+     "headland_width": 3.195540048806463,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.18577286247108346,
+    -0.10817674910028065,
+    1.5606708111992869
+   ],
+   "r_min": 3.63,
+   "feasibility_margin": 0.44,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 15770,
+   "planner_seconds": 19.5,
+   "ref_length_m": 21.3,
+   "ref_segments": 3
+  },
+  {
+   "id": 208,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.306854312420212,
+     "delta_max_deg": 36.78084525701054,
+     "tau_v": 0.7024926945218168,
+     "tau_delta": 1.0983856390106503,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.2542890880647506,
+     "headland_width": 10.222012523102979,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.08901146855329047,
+    0.15146497447684132,
+    1.616011630048888
+   ],
+   "r_min": 1.748,
+   "feasibility_margin": 2.924,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 52,
+   "planner_seconds": 0.0,
+   "ref_length_m": 6.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 209,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 2.096698619843578,
+     "delta_max_deg": 21.38272817467465,
+     "tau_v": 0.4842494919133753,
+     "tau_delta": 0.6428199764599412,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.680038305046313,
+     "headland_width": 5.0898788606092,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.15828370598504565,
+    0.007412192932453856,
+    1.5925322676919729
+   ],
+   "r_min": 5.355,
+   "feasibility_margin": 0.475,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 16126,
+   "planner_seconds": 20.6,
+   "ref_length_m": 24.9,
+   "ref_segments": 3
+  },
+  {
+   "id": 210,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 2.0016242612079367,
+     "delta_max_deg": 19.710189658129664,
+     "tau_v": 0.6264332126430865,
+     "tau_delta": 0.7168053821994393,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.0453061827716894,
+     "headland_width": 11.091742935913679,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.05384665354627333,
+    0.008741285324516514,
+    1.6398139379875005
+   ],
+   "r_min": 5.587,
+   "feasibility_margin": 0.993,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 337,
+   "planner_seconds": 0.5,
+   "ref_length_m": 18.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 211,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 2.1183893645109824,
+     "delta_max_deg": 37.19123041577862,
+     "tau_v": 0.14756384632697606,
+     "tau_delta": 0.9361225690138131,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.966986341796533,
+     "headland_width": 11.64356766168064,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.2749789110933545,
+    -0.0024691660445722535,
+    1.516915016531519
+   ],
+   "r_min": 2.792,
+   "feasibility_margin": 2.085,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 38705,
+   "planner_seconds": 47.5,
+   "ref_length_m": 11.3,
+   "ref_segments": 3
+  },
+  {
+   "id": 212,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 2.127208071539758,
+     "delta_max_deg": 29.467476418322242,
+     "tau_v": 0.4679435691118182,
+     "tau_delta": 0.8617575828704965,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.416950664674224,
+     "headland_width": 10.277880949214461,
+     "n_lanes": 6,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.14135029297248006,
+    0.0016532795431136137,
+    1.6746823163710023
+   ],
+   "r_min": 3.765,
+   "feasibility_margin": 1.365,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 12093,
+   "planner_seconds": 15.6,
+   "ref_length_m": 25.3,
+   "ref_segments": 1
+  },
+  {
+   "id": 213,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.3677062155839637,
+     "delta_max_deg": 36.67361090921628,
+     "tau_v": 0.7552663169014904,
+     "tau_delta": 0.45735413171624034,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.5104055475063105,
+     "headland_width": 11.176937586809705,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.10134162793963544,
+    0.29588582362195776,
+    1.4592570991287563
+   ],
+   "r_min": 1.837,
+   "feasibility_margin": 3.043,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 2642,
+   "planner_seconds": 3.5,
+   "ref_length_m": 12.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 214,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.5792757866976002,
+     "delta_max_deg": 25.69888532019185,
+     "tau_v": 0.4069215690660771,
+     "tau_delta": 1.0132725786829153,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.784017246852139,
+     "headland_width": 7.602076230114111,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.09985652436347821,
+    0.329270787614674,
+    1.5564412229628646
+   ],
+   "r_min": 3.282,
+   "feasibility_margin": 1.158,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 2649,
+   "planner_seconds": 3.4,
+   "ref_length_m": 14.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 215,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.6041649856600042,
+     "delta_max_deg": 15.388141944545787,
+     "tau_v": 0.6145062102749198,
+     "tau_delta": 1.029112872889082,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.407656178766843,
+     "headland_width": 7.9740626417232185,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.2928475339235253,
+    0.02157227529361711,
+    1.6407602833434594
+   ],
+   "r_min": 5.829,
+   "feasibility_margin": 0.684,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 821,
+   "planner_seconds": 1.0,
+   "ref_length_m": 21.3,
+   "ref_segments": 1
+  },
+  {
+   "id": 216,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.4784802346301826,
+     "delta_max_deg": 29.546157330101224,
+     "tau_v": 0.7990453509991537,
+     "tau_delta": 0.600295142390058,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.462701646597362,
+     "headland_width": 7.4695645455156034,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.015210609533199805,
+    0.18225790770864,
+    1.6778421580809948
+   ],
+   "r_min": 2.608,
+   "feasibility_margin": 1.432,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 448,
+   "planner_seconds": 0.5,
+   "ref_length_m": 10.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 217,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.2477336503325582,
+     "delta_max_deg": 24.10743755030437,
+     "tau_v": 0.6948032976263022,
+     "tau_delta": 0.4587407149484778,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.6559464192735134,
+     "headland_width": 10.321236992230542,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.2541041435590303,
+    0.25306761308029824,
+    1.3815324103965478
+   ],
+   "r_min": 2.788,
+   "feasibility_margin": 1.851,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 15961,
+   "planner_seconds": 19.8,
+   "ref_length_m": 21.3,
+   "ref_segments": 1
+  },
+  {
+   "id": 218,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.3620862754659466,
+     "delta_max_deg": 34.66273572225601,
+     "tau_v": 0.41617135441049224,
+     "tau_delta": 0.3547758378875119,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.3051355975327645,
+     "headland_width": 3.7206778107547676,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.11380719973390406,
+    0.0450552074663956,
+    1.5062044006854416
+   ],
+   "r_min": 1.97,
+   "feasibility_margin": 0.944,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 2531,
+   "planner_seconds": 3.3,
+   "ref_length_m": 12.1,
+   "ref_segments": 1
+  },
+  {
+   "id": 219,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 2.2598813372037023,
+     "delta_max_deg": 24.44836620559105,
+     "tau_v": 0.15491362642738254,
+     "tau_delta": 0.29867217420508513,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.581603678591953,
+     "headland_width": 3.4993195108933115,
+     "n_lanes": 6,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.061251400020653504,
+    0.19837142328086582,
+    1.3553002219923103
+   ],
+   "r_min": 4.971,
+   "feasibility_margin": 0.352,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 25498,
+   "planner_seconds": 33.2,
+   "ref_length_m": 27.3,
+   "ref_segments": 3
+  },
+  {
+   "id": 220,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.6640173384300443,
+     "delta_max_deg": 37.94440093023671,
+     "tau_v": 0.37763991336655245,
+     "tau_delta": 0.2214509895194908,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.897830698608213,
+     "headland_width": 10.540088023581786,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.07343063920190838,
+    -0.008923356221074187,
+    1.5440163321935225
+   ],
+   "r_min": 2.134,
+   "feasibility_margin": 2.469,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 5865,
+   "planner_seconds": 7.6,
+   "ref_length_m": 16.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 221,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.8849709175787508,
+     "delta_max_deg": 28.861608517828024,
+     "tau_v": 0.225394314805697,
+     "tau_delta": 0.8169913234189754,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.092430834183296,
+     "headland_width": 10.500925104030848,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.012637221580612286,
+    -0.24687584600117468,
+    1.4919089653135393
+   ],
+   "r_min": 3.42,
+   "feasibility_margin": 1.535,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 8846,
+   "planner_seconds": 11.0,
+   "ref_length_m": 16.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 222,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.313384572272892,
+     "delta_max_deg": 17.694333051488144,
+     "tau_v": 0.7543292106186513,
+     "tau_delta": 1.1955151068854022,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.338961206569837,
+     "headland_width": 7.40976012862073,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.17203514536060197,
+    -0.12652040144093343,
+    1.5904973385589536
+   ],
+   "r_min": 4.117,
+   "feasibility_margin": 0.9,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1048,
+   "planner_seconds": 1.2,
+   "ref_length_m": 14.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 223,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.2056914297362527,
+     "delta_max_deg": 22.761686001038626,
+     "tau_v": 0.35105597249209197,
+     "tau_delta": 0.5718284735502956,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.107236634503189,
+     "headland_width": 11.174856481543738,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.1393652470757914,
+    -0.1796139982862249,
+    1.4850350683977027
+   ],
+   "r_min": 2.874,
+   "feasibility_margin": 1.944,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 7805,
+   "planner_seconds": 9.6,
+   "ref_length_m": 18.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 224,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.4690578361818674,
+     "delta_max_deg": 37.77780858215311,
+     "tau_v": 0.4237015592965836,
+     "tau_delta": 1.1637113269585357,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.9703170199013327,
+     "headland_width": 12.447138436045925,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.2139391138523934,
+    -0.10336890391042565,
+    1.741017286147043
+   ],
+   "r_min": 1.895,
+   "feasibility_margin": 3.283,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 4868,
+   "planner_seconds": 5.2,
+   "ref_length_m": 17.7,
+   "ref_segments": 1
+  },
+  {
+   "id": 225,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.2968870849032779,
+     "delta_max_deg": 24.71076535183835,
+     "tau_v": 0.7917697652125633,
+     "tau_delta": 0.843548436281787,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.169431959630402,
+     "headland_width": 11.036059824371184,
+     "n_lanes": 6,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.0474549974316525,
+    -0.25306842383527334,
+    1.6418992836272652
+   ],
+   "r_min": 2.818,
+   "feasibility_margin": 1.958,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 9524,
+   "planner_seconds": 12.2,
+   "ref_length_m": 17.3,
+   "ref_segments": 1
+  },
+  {
+   "id": 226,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.60880424742054,
+     "delta_max_deg": 27.343373757601935,
+     "tau_v": 0.5783000902126643,
+     "tau_delta": 0.9178639999871183,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.2708791543125355,
+     "headland_width": 9.51549662123378,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.0850288159270368,
+    0.38309458565361515,
+    1.591151194414035
+   ],
+   "r_min": 3.111,
+   "feasibility_margin": 1.529,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 6649,
+   "planner_seconds": 8.2,
+   "ref_length_m": 16.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 227,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 2.1376474748696612,
+     "delta_max_deg": 17.622141507378334,
+     "tau_v": 0.2623094402771036,
+     "tau_delta": 0.6347663558670003,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.529670180908333,
+     "headland_width": 12.065684752455141,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.23557552222956205,
+    0.027462569515455282,
+    1.6875592480023105
+   ],
+   "r_min": 6.73,
+   "feasibility_margin": 0.896,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 6328,
+   "planner_seconds": 7.9,
+   "ref_length_m": 26.9,
+   "ref_segments": 2
+  },
+  {
+   "id": 228,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.4393785244355735,
+     "delta_max_deg": 28.708133711623926,
+     "tau_v": 0.2833499150289458,
+     "tau_delta": 0.8282504162668753,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.437227021368852,
+     "headland_width": 10.990176988652205,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.18583840171456825,
+    -0.09354515752598716,
+    1.6676095106533562
+   ],
+   "r_min": 2.628,
+   "feasibility_margin": 2.091,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 975,
+   "planner_seconds": 1.2,
+   "ref_length_m": 10.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 229,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.2044722138296262,
+     "delta_max_deg": 28.490821677648906,
+     "tau_v": 0.644763626716623,
+     "tau_delta": 0.9436637660684413,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.3594292284218357,
+     "headland_width": 4.295704487468262,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.2980687886561562,
+    0.12698318146093257,
+    1.5705318351807256
+   ],
+   "r_min": 2.219,
+   "feasibility_margin": 0.968,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 3496,
+   "planner_seconds": 4.2,
+   "ref_length_m": 14.1,
+   "ref_segments": 1
+  },
+  {
+   "id": 230,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.3660283964921076,
+     "delta_max_deg": 19.757839496431693,
+     "tau_v": 0.47747202037863457,
+     "tau_delta": 0.9647555212099101,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.4188272696558473,
+     "headland_width": 8.242831957210345,
+     "n_lanes": 1,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.03027036069663305,
+    0.026867575724635488,
+    1.5249611111718566
+   ],
+   "r_min": 3.803,
+   "feasibility_margin": 1.084,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 32004,
+   "planner_seconds": 39.4,
+   "ref_length_m": 12.1,
+   "ref_segments": 3
+  },
+  {
+   "id": 231,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 2.027274141126054,
+     "delta_max_deg": 32.716695431932244,
+     "tau_v": 0.7819656095208153,
+     "tau_delta": 0.4242925517067514,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.8627414215300413,
+     "headland_width": 11.893020148205249,
+     "n_lanes": 6,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.048801303699620026,
+    -0.19167275467736475,
+    1.4453481046300622
+   ],
+   "r_min": 3.156,
+   "feasibility_margin": 1.884,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 15376,
+   "planner_seconds": 19.6,
+   "ref_length_m": 20.9,
+   "ref_segments": 1
+  },
+  {
+   "id": 232,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.6025498332494585,
+     "delta_max_deg": 27.58700730587076,
+     "tau_v": 0.6175303623617326,
+     "tau_delta": 0.209499418875631,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 2.677363619261153,
+     "headland_width": 12.78858430433335,
+     "n_lanes": 2,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.030597679575880724,
+    -0.25511920886551104,
+    1.4816600128970543
+   ],
+   "r_min": 3.067,
+   "feasibility_margin": 2.085,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 9902,
+   "planner_seconds": 12.1,
+   "ref_length_m": 15.3,
+   "ref_segments": 1
+  },
+  {
+   "id": 233,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.2074177452691983,
+     "delta_max_deg": 38.42294418691415,
+     "tau_v": 0.20710479699859596,
+     "tau_delta": 1.139432253205344,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.633911114983444,
+     "headland_width": 12.85874890607231,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.003844103900572272,
+    0.039994799695861276,
+    1.6122057976959279
+   ],
+   "r_min": 1.522,
+   "feasibility_margin": 4.224,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 8784,
+   "planner_seconds": 10.3,
+   "ref_length_m": 20.1,
+   "ref_segments": 1
+  },
+  {
+   "id": 234,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 2.200474912724908,
+     "delta_max_deg": 36.08816854623935,
+     "tau_v": 0.556004973776988,
+     "tau_delta": 1.1184751214547317,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.3219368886775804,
+     "headland_width": 3.4082611912964893,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.14551343837230735,
+    -0.11448339917582973,
+    1.6883497601839936
+   ],
+   "r_min": 3.019,
+   "feasibility_margin": 0.564,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 9156,
+   "planner_seconds": 11.6,
+   "ref_length_m": 17.3,
+   "ref_segments": 2
+  },
+  {
+   "id": 235,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.638798148725078,
+     "delta_max_deg": 18.44305271713079,
+     "tau_v": 0.484001574260134,
+     "tau_delta": 0.9437802822391669,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.122017753119845,
+     "headland_width": 10.60404533755014,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.009683600950663828,
+    -0.04924159973755141,
+    1.6351559232281003
+   ],
+   "r_min": 4.914,
+   "feasibility_margin": 1.079,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 3903,
+   "planner_seconds": 5.4,
+   "ref_length_m": 22.5,
+   "ref_segments": 1
+  },
+  {
+   "id": 236,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.5637015407255321,
+     "delta_max_deg": 34.45389995425991,
+     "tau_v": 0.6978585149767486,
+     "tau_delta": 1.0829117316380152,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.2214578486953416,
+     "headland_width": 6.991039288971505,
+     "n_lanes": 4,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.0024955963087872975,
+    0.06346207786502878,
+    1.6267688297320242
+   ],
+   "r_min": 2.279,
+   "feasibility_margin": 1.534,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 5179,
+   "planner_seconds": 6.6,
+   "ref_length_m": 15.7,
+   "ref_segments": 1
+  },
+  {
+   "id": 237,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.8715674765068049,
+     "delta_max_deg": 17.192361501147683,
+     "tau_v": 0.2636428164074021,
+     "tau_delta": 0.9817182441893697,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.507098984570487,
+     "headland_width": 11.62688471233757,
+     "n_lanes": 5,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.12924966127371346,
+    0.1586326627244482,
+    1.5064740982615383
+   ],
+   "r_min": 6.049,
+   "feasibility_margin": 0.961,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 5176,
+   "planner_seconds": 6.5,
+   "ref_length_m": 24.1,
+   "ref_segments": 1
+  },
+  {
+   "id": 238,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.7907892922067927,
+     "delta_max_deg": 28.038166096008787,
+     "tau_v": 0.5244530025264391,
+     "tau_delta": 0.34888619696853534,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.5837970089374167,
+     "headland_width": 9.889627284649904,
+     "n_lanes": 6,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    -0.15631880828604322,
+    0.10828685355523947,
+    1.5575786300454473
+   ],
+   "r_min": 3.363,
+   "feasibility_margin": 1.471,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 16533,
+   "planner_seconds": 19.4,
+   "ref_length_m": 25.3,
+   "ref_segments": 1
+  },
+  {
+   "id": 239,
+   "regime": "ood_joint",
+   "params": {
+    "vehicle": {
+     "L": 1.5111560295706226,
+     "delta_max_deg": 38.72526534350739,
+     "tau_v": 0.13396850814778977,
+     "tau_delta": 1.1969877622876175,
+     "v_max": 0.83,
+     "v_rev_max": 0.5,
+     "gear_switch_time": 1.0,
+     "width": 1.23,
+     "front_overhang": 0.315,
+     "rear_overhang": 0.315
+    },
+    "crop": {
+     "row_spacing": 3.07381548695968,
+     "headland_width": 11.84511670914561,
+     "n_lanes": 3,
+     "row_width": 0.5,
+     "crop_depth": 5.0,
+     "x_margin": 2.0,
+     "y_margin_top": 1.0
+    }
+   },
+   "start": [
+    0.061862620323739244,
+    0.12399316840320049,
+    1.5611273369050496
+   ],
+   "r_min": 1.885,
+   "feasibility_margin": 3.143,
+   "feasible": true,
+   "label_exhaustive": true,
+   "planner_expansions": 1897,
+   "planner_seconds": 2.3,
+   "ref_length_m": 11.3,
+   "ref_segments": 1
+  }
+ ]
+}

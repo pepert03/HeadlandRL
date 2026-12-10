@@ -1,0 +1,4 @@
+EVAL=data/eval/selector_lib_v1.json RAIZ=runs/calib2 bash experiments/11_robustez/examen.sh $W "base nivel1" "plan=septima@perezoso=0.05:tramos=5:w_cambio=0.03:inicio=1:residuo=1 plan=septima35@perezoso=0.05:tramos=5:w_cambio=0.03:inicio=1:residuo=1:sub=s1n35"
+bash experiments/11_robustez/examen.sh $W "nivel0 base nivel1" "plan=septima@perezoso=0.05:tramos=5:w_cambio=0.03:inicio=1:residuo=1"
+bash experiments/11_robustez/examen.sh $W "sensores reservada ambas" "plan=septima@perezoso=0.05:tramos=5:w_cambio=0.03:inicio=1:residuo=1"
+bash experiments/11_robustez/examen.sh $W "nivel0 base nivel1 sensores reservada ambas" "plan=septima35@perezoso=0.05:tramos=5:w_cambio=0.03:inicio=1:residuo=1:sub=s1n35"

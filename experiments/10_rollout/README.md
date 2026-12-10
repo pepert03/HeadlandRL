@@ -267,3 +267,69 @@ sbatch --array=0-9 --export=ALL,NAME=recup_atras,SPEC="maestros=$R:modelo=filtro
 - Las p de Welch entre semillas (10⁻²¹–10⁻²⁷) no son informativas, porque las semillas son casi idénticas (ver la advertencia de la calibración). Por eso se da la prueba por pares sobre los escenarios.
 - **Coste:** con perturbaciones medias, en 2 escenarios imposibles la maniobra de recuperación acabó en choque. Cada decisión tarda unos 465 ms.
 - La tarea de la semilla 4 falló por el error de disco del CESGA ("Permission denied" al lanzar `uv`) y se relanzó sin cambios para los niveles 0,5 y 1.
+
+## Sexta ronda: abaratar y afinar el planificador (fijada el 17 nov, antes de lanzar)
+
+El examen de robustez (experimento 11) dejó tres puntos débiles medidos: cada decisión tarda 495–520 ms (el límite es 500), con dinámica desconocida vuelven los choques (3,8 %) y unos 6 puntos del resultado son maniobras de más de 5 tramos. Las opciones nuevas están todas apagadas por defecto: el planificador de la quinta ronda no cambia.
+
+| Variante | Opciones | Qué hace |
+|---|---|---|
+| `perezoso05`, `perezoso10` | `perezoso=0.05` / `0.1` | Si lo que se está haciendo sigue acabando bien con **todos** los vehículos imaginados y con esa holgura, no se imagina ninguna otra candidata. |
+| `guardia05`, `guardia10` | `propia=<red destilada de 64>:perezoso=…` | Conduce la red destilada (experimento 12); el planificador solo interviene cuando la maniobra imaginada de la red no acaba bien. |
+| `prudente` | `prudente=1` | Cada candidata se puntúa con su peor vehículo imaginado, no con la media. |
+| `tramos` | `tramos=5` | Un éxito con más de 5 tramos vale 0,5 menos (sigue valiendo más que no llegar). |
+| `tramos_w` | `tramos=5:w_cambio=0.03` | Además, cada cambio de marcha resta 0,03: a igualdad gana la maniobra más corta. |
+| `bombilla` | `tramos=5:w_cambio=0.03:inicio=1` | Además, en la primera decisión se prueba abrirse hacia el lado contrario (1,5, 2,5 o 3,5 s) y seguir con cada una de las 8 mejores políticas. |
+
+**Calibración:** los 400 escenarios de la biblioteca de entrenamiento (`selector_lib_v1.json`), con dinámica no modelada de nivel 0,5 y 1, alumno de la repetición 0. Referencia: la quinta ronda en esos mismos escenarios.
+
+**Reglas de elección** (con la media de los dos niveles):
+- **Abaratar** (`perezoso`, `guardia`): vale la variante que completa como mucho 1 punto menos que la referencia y no choca más de 0,5 puntos más. Entre las que valen, la de menos tiempo por decisión.
+- **Prudente:** se adopta si completa como mucho 1 punto menos que la referencia.
+- **Tramos:** entre `tramos`, `tramos_w` y `bombilla`, la que más maniobras completa con 5 tramos o menos, siempre que el total no baje más de 1 punto.
+
+**Examen** (solo de las elegidas, en `eval_set_v2`: sin perturbaciones, medias, máximas y medias con ruido y dinámica desconocida). Criterios:
+- **Abaratar:** mismo éxito que la quinta ronda (±1 punto) con menos de la mitad de tiempo por decisión; para `guardia`, menos de 100 ms de media.
+- **Prudente:** choques con ruido y dinámica desconocida a la mitad o menos (hoy 3,8 %) sin perder más de 1 punto.
+- **Tramos:** sube el éxito con 5 tramos o menos (hoy 87,4 % con perturbaciones medias) sin que baje el total.
+
+```bash
+sbatch --array=0-8 --export=ALL,TAREAS=cluster/tareas/calib2.txt cluster/lote.sbatch
+```
+
+### Residuo autosupervisado (17 nov, fijado antes de examinar)
+
+El filtro solo identifica los efectos que conoce. Con `residuo=1`, el simulador interno añade además lo que el mejor vehículo del filtro **no** explica del movimiento. Se aprende sin etiquetas, del error de predicción a un paso durante el propio episodio (`FiltroVehiculo.residuo`): una corrección cinemática de primer orden con 7 coeficientes (avanzar más o menos de lo que marcan las ruedas, deslizarse de lado, derivar en una dirección fija, girar con el volante recto, girar más o menos de lo que toca y desviarse siempre al mismo lado). Es una regresión lineal bayesiana que parte de cero: con pocos datos o mucho ruido, la corrección se queda cerca de cero. Las anchuras a priori se fijaron de antemano y no se han ajustado a nada.
+
+Comprobación en campo abierto (`tests/test_tanda3.py`): con el vehículo avanzando un 12 % más de lo que marcan las ruedas, el error al predecir 6 s en lazo abierto baja de 0,39 m a 0,01 m; con todos los efectos reservados a la vez, de 0,55 m a 0,13 m; sin ninguno, la corrección es cero.
+
+- **Calibración** (biblioteca, niveles 0,5 y 1): no debe estropear lo que ya funciona. Vale si completa como mucho 1 punto menos que la quinta ronda.
+- **Examen** (`eval_set_v2`). Criterio: recuperar al menos la mitad de lo que se pierde con dinámica desconocida (hoy 93,7 % → 90,2 %, y 89,1 % con ruido además) y que los choques bajen del 1 %.
+
+```bash
+sbatch --array=0-1 --export=ALL,TAREAS=cluster/tareas/tanda3.txt cluster/lote.sbatch
+```
+
+### Séptima ronda: juntar lo que ha funcionado (fijada el 17 nov, antes de lanzar)
+
+De la sexta ronda y del residuo han pasado sus reglas tres cosas: el planificador perezoso (mismo éxito en un tercio del tiempo), preferir maniobras cortas con apertura (+2 puntos con 5 tramos o menos) y la corrección aprendida mientras conduce (+3,3 puntos con ruido y dinámica desconocida). Aquí se prueban juntas:
+
+- `septima`: `perezoso=0.05:tramos=5:w_cambio=0.03:inicio=1:residuo=1`, con las 70 políticas.
+- `septima35`: lo mismo con 35 políticas al azar (`sub=s1n35`), porque con 35 la quinta ronda daba lo mismo que con 70.
+
+**Calibración** (biblioteca, niveles 0,5 y 1): vale si completa como mucho 1 punto menos que la quinta ronda y no choca más de 0,5 puntos más.
+**Examen** (`eval_set_v2`, las seis condiciones). Criterio para adoptarla como mejor modelo: no perder más de 1 punto en ninguna condición frente a la quinta ronda, ganar con ruido y dinámica desconocida, y tardar menos de la mitad.
+
+```bash
+sbatch --array=0-3 --export=ALL,TAREAS=cluster/tareas/septima.txt cluster/lote.sbatch
+```
+
+**Resultado y decisión (17 nov).** La calibración se cumplió (91,4 % frente al 90,9 % de la quinta ronda, sin choques, 251 ms). En el examen, media de las seis condiciones, quinta → séptima: completadas 92,0 % → 92,5 %; con 5 tramos o menos 85,6 % → 88,9 %; choques 1,1 % → 0,7 %; tiempo por decisión 497 → 260 ms. Del criterio se cumplen dos de tres puntos: no pierde más de 1 punto en ninguna condición (la peor, 0,9) y gana con ruido y dinámica desconocida (+2,0, p = 0,09); el tiempo queda en el 52 % y no por debajo del 50 %. `septima35` no vale (pierde 1,7 puntos sin perturbaciones, p = 0,004).
+
+**Se adopta como mejor modelo**, por decisión del autor y sabiendo que el punto del tiempo no se cumple del todo. Su especificación completa:
+
+```
+maestros=todos+E_pert_arma+E_pert_largo+E_pert_suave_ft+E_pert_suave2_ft+E_pert_margen+E:modelo=filtro:hipotesis=4:filtro=8:mu_pol=filtro:recup=1:maniobras=atras23:perezoso=0.05:tramos=5:w_cambio=0.03:inicio=1:residuo=1
+```
+
+En `experiments/11_robustez/examen.sh` es el modelo `septima`; `mejor` sigue siendo la quinta ronda, para poder reproducir los resultados anteriores. Con un vehículo de otra velocidad hay que escalar `horizonte` (pasos que se imaginan): con la mitad de velocidad, `horizonte=600`.

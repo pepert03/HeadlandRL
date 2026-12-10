@@ -1,0 +1,5 @@
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/modelo18 bash experiments/11_robustez/examen.sh $W base "oct=hiba@base=runs/modelo16/base.npz:base_cin=0"
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/modelo18 bash experiments/11_robustez/examen.sh $W reservada "oct=hiba@base=runs/modelo16/base.npz:base_cin=0"
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/modelo18 bash experiments/11_robustez/examen.sh $W reservada15 "oct=hiba@base=runs/modelo16/base.npz:base_cin=0"
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/modelo18 bash experiments/11_robustez/examen.sh $W reservada2 "oct=hiba@base=runs/modelo16/base.npz:base_cin=0"
+EVAL=data/eval/dev_set_v2.json RAIZ=runs/modelo18 bash experiments/11_robustez/examen.sh $W ambas "oct=hiba@base=runs/modelo16/base.npz:base_cin=0"

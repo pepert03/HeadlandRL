@@ -1,0 +1,8 @@
+EVAL=data/eval/eval_set_v3.json RAIZ=runs/latente21 bash experiments/11_robustez/examen.sh $W "mj1 mj2" "lat=lat4_pi_s0@runs/latente23/seed_0/modelo.pt:plan=0"
+EVAL=data/eval/eval_set_v3.json RAIZ=runs/latente21 bash experiments/11_robustez/examen.sh $W "mj1 mj2" "lat=lat4_pi_s1@runs/latente23/seed_1/modelo.pt:plan=0"
+EVAL=data/eval/eval_set_v3.json RAIZ=runs/latente21 bash experiments/11_robustez/examen.sh $W "mj1 mj2" "lat=lat4_pi_s2@runs/latente23/seed_2/modelo.pt:plan=0"
+EVAL=data/eval/eval_set_v3.json RAIZ=runs/latente21 bash experiments/11_robustez/examen.sh $W "mj1 mj2" "lat=lat2_pi_s1@runs/latente21b/seed_1/modelo.pt:plan=0"
+EVAL=data/eval/eval_set_v3.json RAIZ=runs/fisica20 bash experiments/11_robustez/examen.sh $W mj1 "octava"
+EVAL=data/eval/eval_set_v3.json RAIZ=runs/fisica20 bash experiments/11_robustez/examen.sh $W mj1 "oct0=oct_sin@cada=5"
+EVAL=data/eval/eval_set_v3.json RAIZ=runs/fisica20 bash experiments/11_robustez/examen.sh $W mj2 "octava"
+EVAL=data/eval/eval_set_v3.json RAIZ=runs/fisica20 bash experiments/11_robustez/examen.sh $W mj2 "oct0=oct_sin@cada=5"

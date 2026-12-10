@@ -1,0 +1,6 @@
+RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W base "solo=nov_peq@E_pert_gan_lote+E_pert_obl"
+RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W ambas "solo=nov_peq@E_pert_gan_lote+E_pert_obl"
+RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W nivel0 "solo=nov_peq@E_pert_gan_lote+E_pert_obl"
+RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W nivel1 "solo=nov_peq@E_pert_gan_lote+E_pert_obl"
+RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W sensores "solo=nov_peq@E_pert_gan_lote+E_pert_obl"
+RAIZ=runs/reserva15 bash experiments/11_robustez/examen.sh $W reservada "solo=nov_peq@E_pert_gan_lote+E_pert_obl"

@@ -1,0 +1,8 @@
+bash experiments/11_robustez/examen.sh $W "reservada15 reservada2" "mejor fpert"
+bash experiments/11_robustez/examen.sh $W "sensores2b sensores3 sensores4" "mejor fpert"
+bash experiments/11_robustez/examen.sh $W "nivel0" "ronda1 ronda2 ronda3 ronda4"
+bash experiments/11_robustez/examen.sh $W "base" "ronda1 ronda2 ronda3 ronda4"
+bash experiments/11_robustez/examen.sh $W "nivel1" "ronda1 ronda2 ronda3 ronda4"
+bash experiments/11_robustez/examen.sh $W "base" "sub=1 sub=2 sub=3"
+bash experiments/11_robustez/examen.sh $W "base" "sub=4 sub=5"
+DESTILADO=$(cat runs/destilado/d64/elegida.txt) bash experiments/11_robustez/examen.sh $W "nivel0 base nivel1" "mejor71"

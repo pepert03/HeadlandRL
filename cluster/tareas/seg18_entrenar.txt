@@ -1,0 +1,1 @@
+mkdir -p runs/modelo18 && $UVRUN python experiments/16_modelo_hibrido/familia.py --topes --escenarios 400 --copias 64 --pasos 250 --out runs/modelo18/datos_t.npz > runs/modelo18/datos_t.log 2>&1 && $UVRUN python -u experiments/16_modelo_hibrido/entrenar_base.py --datos runs/modelo18/datos_t.npz --out runs/modelo18/base_t.npz --iter 4000 > runs/modelo18/entrenar_base_t.log

@@ -1,0 +1,53 @@
+# E_pert_obl (experimento 13): E_pert AFINADO con el fin de calle oblicuo.
+# Parte de E_pert ya entrenado (misma semilla) y sigue entrenando con una biblioteca en la que el angulo del
+# fin de calle se sortea entre -35 y +35 grados (data/libraries/joint_obl_v1.npz). Todo lo demas es E_pert.
+# La observacion NO cambia: el angulo se deduce de la posicion del destino (x + dx, y + dy), que antes estaba
+# siempre a la altura de la salida. Por eso se puede partir de la politica ya entrenada y anadirla tal cual a
+# la reserva del planificador.
+# best_model se elige con 200 escenarios de la biblioteca apartados del entrenamiento (como E_pert_val).
+condition: E_pert_obl
+dr_mode: joint
+privileged: true
+unmodeled_level: 0.5
+n_envs: 8
+vec_env: subproc
+# la mitad de los pasos de un entrenamiento desde cero
+total_timesteps: 5000000
+# afinado: parte de E_pert ya entrenado (misma semilla)
+init_model: runs/E_pert/seed_{seed}/best_model.zip
+# frac0: 1.0 = maniobras completas desde el principio (la politica ya sabe maniobrar); si el exito se queda
+# < 10 % durante 5 mediciones, el curriculo retrocede un paso
+curriculum: {frac0: 1.0, mode: adaptive, step: 0.025, threshold: 0.6, min_episodes: 100, back_threshold: 0.1, patience: 5}
+eval_freq: 10000
+n_eval_episodes: 20
+normalize_actions: true
+
+env:
+  dt: 0.1
+  max_steps: 500
+  pos_tol: 0.30
+  ang_tol_deg: 10.0
+  fixed_vehicle: {L: 1.69, delta_max_deg: 26.0, tau_v: 0.3, tau_delta: 0.5, v_max: 0.83}
+  # campos no aleatorizados del cultivo; vinedo y vehiculo vienen de la biblioteca
+  fixed_crop: {row_spacing: 2.5, headland_width: 6.0, n_lanes: 1, row_width: 0.5, crop_depth: 5.0, x_margin: 2.0, y_margin_top: 1.0}
+  reward: {w_progress: 0.0, w_ref_progress: 3.0, w_gear_switch: 2.0, w_angle: 0.0, w_time: 0.1, w_smooth: 0.005, success_bonus: 100.0, collision_penalty: -10.0, zone_bonus: 10.0, zone_pos: 1.0, zone_ang_deg: 45.0}
+
+# Vinedos, vehiculos y angulos del fin de calle de entrenamiento con su camino guia
+# (scripts/build_scenario_library.py --mode joint --n 3000 --seed 3 --angulo-max 35).
+scenario_library: data/libraries/joint_obl_v1.npz
+
+ppo:
+  learning_rate: 0.0003
+  n_steps: 1024
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.995
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.02
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  net_arch: [64, 64]
+  log_std_init: -1.0
+  use_sde: true
+  sde_sample_freq: 8

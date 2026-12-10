@@ -1,0 +1,323 @@
+\begin{thebibliography}{45}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Mnih et~al.(2015)Mnih, Kavukcuoglu, Silver, et~al.]{mnih2015dqn}
+Volodymyr Mnih, Koray Kavukcuoglu, David Silver, et~al.
+\newblock Human-level control through deep reinforcement learning.
+\newblock \emph{Nature}, 518:\penalty0 529--533, 2015.
+
+\bibitem[Silver et~al.(2016)Silver, Huang, Maddison, et~al.]{silver2016alphago}
+David Silver, Aja Huang, Chris~J. Maddison, et~al.
+\newblock Mastering the game of {Go} with deep neural networks and tree search.
+\newblock \emph{Nature}, 529:\penalty0 484--489, 2016.
+
+\bibitem[Silver et~al.(2017)Silver, Schrittwieser, Simonyan,
+  et~al.]{silver2017alphagozero}
+David Silver, Julian Schrittwieser, Karen Simonyan, et~al.
+\newblock Mastering the game of {Go} without human knowledge.
+\newblock \emph{Nature}, 550:\penalty0 354--359, 2017.
+
+\bibitem[Hwangbo et~al.(2019)Hwangbo, Lee, Dosovitskiy, Bellicoso, Tsounis,
+  Koltun, and Hutter]{hwangbo2019anymal}
+Jemin Hwangbo, Joonho Lee, Alexey Dosovitskiy, Dario Bellicoso, Vassilios
+  Tsounis, Vladlen Koltun, and Marco Hutter.
+\newblock Learning agile and dynamic motor skills for legged robots.
+\newblock \emph{Science Robotics}, 4\penalty0 (26):\penalty0 eaau5872, 2019.
+
+\bibitem[Lee et~al.(2020)Lee, Hwangbo, Wellhausen, Koltun, and
+  Hutter]{lee2020terrain}
+Joonho Lee, Jemin Hwangbo, Lorenz Wellhausen, Vladlen Koltun, and Marco Hutter.
+\newblock Learning quadrupedal locomotion over challenging terrain.
+\newblock \emph{Science Robotics}, 5\penalty0 (47), 2020.
+\newblock arXiv:2010.11251.
+
+\bibitem[{OpenAI} et~al.(2019){OpenAI}, Akkaya, Andrychowicz, Chociej, Litwin,
+  et~al.]{openai2019rubik}
+{OpenAI}, Ilge Akkaya, Marcin Andrychowicz, Maciek Chociej, Mateusz Litwin,
+  et~al.
+\newblock Solving {Rubik's} cube with a robot hand, 2019.
+\newblock arXiv:1910.07113.
+
+\bibitem[Kaufmann et~al.(2023)Kaufmann, Bauersfeld, Loquercio, M{\"u}ller,
+  Koltun, and Scaramuzza]{kaufmann2023drone}
+Elia Kaufmann, Leonard Bauersfeld, Antonio Loquercio, Matthias M{\"u}ller,
+  Vladlen Koltun, and Davide Scaramuzza.
+\newblock Champion-level drone racing using deep reinforcement learning.
+\newblock \emph{Nature}, 620:\penalty0 982--987, 2023.
+
+\bibitem[Kiran et~al.(2022)Kiran, Sobh, Talpaert, Mannion, Al~Sallab, Yogamani,
+  and P{\'e}rez]{kiran2022survey}
+B.~Ravi Kiran, Ibrahim Sobh, Victor Talpaert, Patrick Mannion, Ahmad~A.
+  Al~Sallab, Senthil Yogamani, and Patrick P{\'e}rez.
+\newblock Deep reinforcement learning for autonomous driving: A survey.
+\newblock \emph{IEEE Transactions on Intelligent Transportation Systems},
+  23\penalty0 (6):\penalty0 4909--4926, 2022.
+
+\bibitem[Bengochea-Guevara et~al.(2025)Bengochea-Guevara, Montes, And{\'u}jar,
+  Barra, Conejero, and Ribeiro]{bengochea2025twizy}
+Jos{\'e}~M. Bengochea-Guevara, H{\'e}ctor Montes, Dionisio And{\'u}jar,
+  Angelo~Vincenzo Barra, Mar{\'i}a~Nuria Conejero, and Angela Ribeiro.
+\newblock Drive-by-wire automation and field validation of a commercial
+  electric vehicle for autonomous crop monitoring.
+\newblock \emph{Smart Agricultural Technology}, 12:\penalty0 101530, 2025.
+\newblock \doi{10.1016/j.atech.2025.101530}.
+
+\bibitem[Dubins(1957)]{dubins1957}
+Lester~E. Dubins.
+\newblock On curves of minimal length with a constraint on average curvature,
+  and with prescribed initial and terminal positions and tangents.
+\newblock \emph{American Journal of Mathematics}, 79\penalty0 (3), 1957.
+
+\bibitem[Reeds and Shepp(1990)]{reeds1990}
+J.~A. Reeds and L.~A. Shepp.
+\newblock Optimal paths for a car that goes both forwards and backwards.
+\newblock \emph{Pacific Journal of Mathematics}, 145\penalty0 (2):\penalty0
+  367--393, 1990.
+
+\bibitem[Sabelhaus et~al.(2013)Sabelhaus, R{\"o}ben, Meyer~zu Helligen, and
+  Schulze~Lammers]{sabelhaus2013cc}
+Dirk Sabelhaus, Frank R{\"o}ben, Lars~Peter Meyer~zu Helligen, and Peter
+  Schulze~Lammers.
+\newblock Using continuous-curvature paths to generate feasible headland turn
+  manoeuvres.
+\newblock \emph{Biosystems Engineering}, 116\penalty0 (4), 2013.
+
+\bibitem[Mier et~al.(2025)Mier, Fennema, Valente, and
+  de~Bruin]{mier2025headland}
+Gonzalo Mier, Rick Fennema, Jo{\~a}o Valente, and Sytze de~Bruin.
+\newblock Continuous curvature path planning for headland coverage with
+  agricultural robots.
+\newblock \emph{Journal of Field Robotics}, 42:\penalty0 641--656, 2025.
+\newblock \doi{10.1002/rob.22489}.
+
+\bibitem[Dolgov et~al.(2010)Dolgov, Thrun, Montemerlo, and
+  Diebel]{dolgov2010hybridastar}
+Dmitri Dolgov, Sebastian Thrun, Michael Montemerlo, and James Diebel.
+\newblock Path planning for autonomous vehicles in unknown semi-structured
+  environments.
+\newblock \emph{The International Journal of Robotics Research}, 29\penalty0
+  (5):\penalty0 485--501, 2010.
+
+\bibitem[Peng et~al.(2024)Peng, Wei, Fei, Zhu, and
+  Vougioukas]{peng2024headland}
+Chen Peng, Peng Wei, Zhenghao Fei, Yuankai Zhu, and Stavros~G. Vougioukas.
+\newblock Optimization-based motion planning for autonomous agricultural
+  vehicles turning in constrained headlands.
+\newblock \emph{Journal of Field Robotics}, 41\penalty0 (6), 2024.
+\newblock arXiv:2308.01117.
+
+\bibitem[Wei et~al.(2025)Wei, Peng, Lu, Zhu, Vougioukas,
+  et~al.]{wei2025orchard}
+Peng Wei, Chen Peng, Wenwu Lu, Yuankai Zhu, Stavros Vougioukas, et~al.
+\newblock Efficient and safe trajectory planning for autonomous agricultural
+  vehicle headland turning in cluttered orchard environments.
+\newblock \emph{IEEE Robotics and Automation Letters}, 10\penalty0 (3), 2025.
+\newblock arXiv:2501.10636.
+
+\bibitem[Pindl et~al.(2024)Pindl, Soitinaho, Behr, and
+  Oksanen]{pindl2024headland}
+Lukas Pindl, Riikka Soitinaho, Patrick Behr, and Timo Oksanen.
+\newblock Reinforcement learning for autonomous headland turns.
+\newblock In \emph{Proceedings of the 21st International Conference on
+  Informatics in Control, Automation and Robotics (ICINCO)}, volume~1, pages
+  318--325, 2024.
+\newblock \doi{10.5220/0012944700003822}.
+
+\bibitem[Jiang et~al.(2025)Jiang, Li, Zhang, Chen, Wang, et~al.]{jiang2024hope}
+Mingyang Jiang, Yueyuan Li, Songan Zhang, Siyuan Chen, Chunxiang Wang, et~al.
+\newblock {HOPE}: A reinforcement learning-based hybrid policy path planner for
+  diverse parking scenarios.
+\newblock \emph{IEEE Transactions on Intelligent Transportation Systems}, 2025.
+\newblock arXiv:2405.20579.
+
+\bibitem[Tobin et~al.(2017)Tobin, Fong, Ray, Schneider, Zaremba, and
+  Abbeel]{tobin2017dr}
+Josh Tobin, Rachel Fong, Alex Ray, Jonas Schneider, Wojciech Zaremba, and
+  Pieter Abbeel.
+\newblock Domain randomization for transferring deep neural networks from
+  simulation to the real world.
+\newblock In \emph{IEEE/RSJ International Conference on Intelligent Robots and
+  Systems (IROS)}, 2017.
+
+\bibitem[Peng et~al.(2018)Peng, Andrychowicz, Zaremba, and
+  Abbeel]{peng2018dynrand}
+Xue~Bin Peng, Marcin Andrychowicz, Wojciech Zaremba, and Pieter Abbeel.
+\newblock Sim-to-real transfer of robotic control with dynamics randomization.
+\newblock In \emph{IEEE International Conference on Robotics and Automation
+  (ICRA)}, 2018.
+\newblock arXiv:1710.06537.
+
+\bibitem[Yu et~al.(2017)Yu, Tan, Liu, and Turk]{yu2017uposi}
+Wenhao Yu, Jie Tan, C.~Karen Liu, and Greg Turk.
+\newblock Preparing for the unknown: Learning a universal policy with online
+  system identification.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2017.
+\newblock arXiv:1702.02453.
+
+\bibitem[Kumar et~al.(2021)Kumar, Fu, Pathak, and Malik]{kumar2021rma}
+Ashish Kumar, Zipeng Fu, Deepak Pathak, and Jitendra Malik.
+\newblock {RMA}: Rapid motor adaptation for legged robots.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2021.
+\newblock arXiv:2107.04034.
+
+\bibitem[Wiberg et~al.(2024)Wiberg, Wallin, F{\"a}lldin, Semberg, Rossander,
+  et~al.]{wiberg2024suspension}
+Viktor Wiberg, Erik Wallin, Arvid F{\"a}lldin, Tobias Semberg, Morgan
+  Rossander, et~al.
+\newblock Sim-to-real transfer of active suspension control using deep
+  reinforcement learning.
+\newblock 2024.
+\newblock arXiv:2306.11171.
+
+\bibitem[Ha and Schmidhuber(2018)]{ha2018worldmodels}
+David Ha and J{\"u}rgen Schmidhuber.
+\newblock World models, 2018.
+\newblock arXiv:1803.10122.
+
+\bibitem[Hafner et~al.(2025)Hafner, Pasukonis, Ba, and
+  Lillicrap]{hafner2025dreamerv3}
+Danijar Hafner, Jurgis Pasukonis, Jimmy Ba, and Timothy Lillicrap.
+\newblock Mastering diverse domains through world models.
+\newblock \emph{Nature}, 640, 2025.
+\newblock arXiv:2301.04104.
+
+\bibitem[Hansen et~al.(2024)Hansen, Su, and Wang]{hansen2024tdmpc2}
+Nicklas Hansen, Hao Su, and Xiaolong Wang.
+\newblock {TD-MPC2}: Scalable, robust world models for continuous control.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2024.
+\newblock arXiv:2310.16828.
+
+\bibitem[Bertsekas(2022)]{bertsekas2022alphazero}
+Dimitri Bertsekas.
+\newblock Lessons from {AlphaZero} for optimal, model predictive, and adaptive
+  control, 2022.
+\newblock arXiv:2108.10315.
+
+\bibitem[Doucet et~al.(2001)Doucet, de~Freitas, and Gordon]{doucet2001smc}
+Arnaud Doucet, Nando de~Freitas, and Neil Gordon, editors.
+\newblock \emph{Sequential {Monte Carlo} Methods in Practice}.
+\newblock Springer, 2001.
+
+\bibitem[Gilks and Berzuini(2001)]{gilks2001resamplemove}
+Walter~R. Gilks and Carlo Berzuini.
+\newblock Following a moving target---{Monte Carlo} inference for dynamic
+  {Bayesian} models.
+\newblock \emph{Journal of the Royal Statistical Society: Series B},
+  63\penalty0 (1):\penalty0 127--146, 2001.
+
+\bibitem[Chopin(2002)]{chopin2002ibis}
+Nicolas Chopin.
+\newblock A sequential particle filter method for static models.
+\newblock \emph{Biometrika}, 89\penalty0 (3):\penalty0 539--552, 2002.
+
+\bibitem[Sutton and Barto(2018)]{sutton2018}
+Richard~S. Sutton and Andrew~G. Barto.
+\newblock \emph{Reinforcement Learning: An Introduction}.
+\newblock MIT Press, 2 edition, 2018.
+
+\bibitem[Towers et~al.(2024)Towers, Kwiatkowski, Terry, Balis, De~Cola,
+  et~al.]{towers2024gymnasium}
+Mark Towers, Ariel Kwiatkowski, Jordan Terry, John~U. Balis, Gianluca De~Cola,
+  et~al.
+\newblock Gymnasium: A standard interface for reinforcement learning
+  environments, 2024.
+\newblock arXiv:2407.17032.
+
+\bibitem[Schulman et~al.(2016)Schulman, Moritz, Levine, Jordan, and
+  Abbeel]{schulman2016gae}
+John Schulman, Philipp Moritz, Sergey Levine, Michael~I. Jordan, and Pieter
+  Abbeel.
+\newblock High-dimensional continuous control using generalized advantage
+  estimation.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2016.
+\newblock arXiv:1506.02438.
+
+\bibitem[Konda and Tsitsiklis(2000)]{konda2000ac}
+Vijay~R. Konda and John~N. Tsitsiklis.
+\newblock Actor-critic algorithms.
+\newblock In \emph{Advances in Neural Information Processing Systems (NIPS)},
+  volume~12, 2000.
+
+\bibitem[Williams(1992)]{williams1992reinforce}
+Ronald~J. Williams.
+\newblock Simple statistical gradient-following algorithms for connectionist
+  reinforcement learning.
+\newblock \emph{Machine Learning}, 8:\penalty0 229--256, 1992.
+
+\bibitem[Sutton et~al.(2000)Sutton, McAllester, Singh, and
+  Mansour]{sutton2000pg}
+Richard~S. Sutton, David McAllester, Satinder Singh, and Yishay Mansour.
+\newblock Policy gradient methods for reinforcement learning with function
+  approximation.
+\newblock In \emph{Advances in Neural Information Processing Systems (NIPS)},
+  volume~12, 2000.
+
+\bibitem[Schulman et~al.(2017)Schulman, Wolski, Dhariwal, Radford, and
+  Klimov]{schulman2017ppo}
+John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov.
+\newblock Proximal policy optimization algorithms, 2017.
+\newblock arXiv:1707.06347.
+
+\bibitem[Raffin et~al.(2021)Raffin, Hill, Gleave, Kanervisto, Ernestus, and
+  Dormann]{raffin2021sb3}
+Antonin Raffin, Ashley Hill, Adam Gleave, Anssi Kanervisto, Maximilian
+  Ernestus, and Noah Dormann.
+\newblock Stable-baselines3: Reliable reinforcement learning implementations.
+\newblock \emph{Journal of Machine Learning Research}, 22\penalty0
+  (268):\penalty0 1--8, 2021.
+
+\bibitem[Raffin et~al.(2022)Raffin, Kober, and Stulp]{raffin2022gsde}
+Antonin Raffin, Jens Kober, and Freek Stulp.
+\newblock Smooth exploration for robotic reinforcement learning.
+\newblock In \emph{Proceedings of the 5th Conference on Robot Learning (CoRL)},
+  volume 164 of \emph{PMLR}, pages 1634--1644, 2022.
+
+\bibitem[Ross et~al.(2011)Ross, Gordon, and Bagnell]{ross2011dagger}
+St{\'e}phane Ross, Geoffrey~J. Gordon, and J.~Andrew Bagnell.
+\newblock A reduction of imitation learning and structured prediction to
+  no-regret online learning.
+\newblock In \emph{International Conference on Artificial Intelligence and
+  Statistics (AISTATS)}, 2011.
+
+\bibitem[Resnick et~al.(2018)Resnick, Raileanu, Kapoor, Peysakhovich, Cho, and
+  Bruna]{resnick2018backplay}
+Cinjon Resnick, Roberta Raileanu, Sanyam Kapoor, Alexander Peysakhovich,
+  Kyunghyun Cho, and Joan Bruna.
+\newblock Backplay: ``man muss immer umkehren'', 2018.
+\newblock arXiv:1807.06919.
+
+\bibitem[Welch(1947)]{welch1947}
+B.~L. Welch.
+\newblock The generalization of `{Student's}' problem when several different
+  population variances are involved.
+\newblock \emph{Biometrika}, 34\penalty0 (1--2):\penalty0 28--35, 1947.
+
+\bibitem[McNemar(1947)]{mcnemar1947}
+Quinn McNemar.
+\newblock Note on the sampling error of the difference between correlated
+  proportions or percentages.
+\newblock \emph{Psychometrika}, 12\penalty0 (2):\penalty0 153--157, 1947.
+
+\bibitem[Henderson et~al.(2018)Henderson, Islam, Bachman, Pineau, Precup, and
+  Meger]{henderson2018matters}
+Peter Henderson, Riashat Islam, Philip Bachman, Joelle Pineau, Doina Precup,
+  and David Meger.
+\newblock Deep reinforcement learning that matters.
+\newblock In \emph{AAAI Conference on Artificial Intelligence}, 2018.
+
+\bibitem[Agarwal et~al.(2021)Agarwal, Schwarzer, Castro, Courville, and
+  Bellemare]{agarwal2021rliable}
+Rishabh Agarwal, Max Schwarzer, Pablo~Samuel Castro, Aaron Courville, and
+  Marc~G. Bellemare.
+\newblock Deep reinforcement learning at the edge of the statistical precipice.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2021.
+\newblock arXiv:2108.13264.
+
+\end{thebibliography}

@@ -8,7 +8,10 @@ anima sincronizadas.
                      vehiculo). Rasgos: cabecera, separacion, calles, tramos.
   --source vehicles: vinedo nominal y vehiculos muestreados de los rangos de
                      entrenamiento. Rasgos: L, delta_max, tau_v, tau_delta, tramos.
+  --source nominal:  solo el escenario nominal (el del paso A).
 Con --tractors cada panel usa un dibujo y un color distintos.
+Si --out acaba en .pdf (o .png), se guarda solo el final de la maniobra como figura fija (para la memoria), y
+con --en los textos van en ingles.
 
 Uso:
   uv run python scripts/gallery_gif.py --model runs/B/seed_0/best_model.zip --config configs/train_B.yaml \\
@@ -63,6 +66,11 @@ def vehicle_candidates(n: int, seed: int) -> list[dict]:
     return out
 
 
+def nominal_candidates() -> list[dict]:
+    p = EpisodeParams(vehicle=VehicleParams(), crop=CropParams())
+    return [{"params": p, "start": list(start_pose(p))}]
+
+
 def real_segments(st: np.ndarray, dt: float, min_len: float = 0.25) -> int:
     """Tramos en los que el vehiculo se desplaza al menos `min_len` metros.
 
@@ -109,15 +117,24 @@ def most_diverse(recs: list[dict], k: int, source: str) -> list[dict]:
     return [recs[i] for i in chosen]
 
 
-def caption(rec: dict, source: str) -> str:
+def caption(rec: dict, source: str, en: bool = False) -> str:
     p, seg = rec["params"], rec["segments"]
-    tramos = f"{seg} tramo" + ("s" if seg > 1 else "")
-    if rec["adjust"] > 0:
-        tramos += f" + {rec['adjust']} ajuste" + ("s" if rec["adjust"] > 1 else "")
-    if source == "exam":
+    if en:
+        tramos = f"{seg} segment" + ("s" if seg > 1 else "")
+        if rec["adjust"] > 0:
+            tramos += f" + {rec['adjust']} adjustment" + ("s" if rec["adjust"] > 1 else "")
+    else:
+        tramos = f"{seg} tramo" + ("s" if seg > 1 else "")
+        if rec["adjust"] > 0:
+            tramos += f" + {rec['adjust']} ajuste" + ("s" if rec["adjust"] > 1 else "")
+    if source in ("exam", "nominal"):
         c = p.crop
-        return f"cabecera {c.headland_width:.1f} m · {c.n_lanes}×{c.row_spacing:.2f} m\n{tramos}"
+        cab = "headland" if en else "cabecera"
+        return f"{cab} {c.headland_width:.1f} m · {c.n_lanes}×{c.row_spacing:.2f} m\n{tramos}"
     v = p.vehicle
+    if en:  # tres lineas cortas: en la figura fija los paneles van juntos
+        return (f"L {v.L:.2f} m · δmax {v.delta_max_deg:.0f}° · Rmin {v.r_min:.1f} m\n"
+                f"τv {v.tau_v:.2f} s · τδ {v.tau_delta:.2f} s\n{tramos}")
     return (f"L {v.L:.2f} m · δmax {v.delta_max_deg:.0f}° (Rmin {v.r_min:.1f} m)\n"
             f"τv {v.tau_v:.2f} s · τδ {v.tau_delta:.2f} s · {tramos}")
 
@@ -126,7 +143,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
     ap.add_argument("--config", required=True)
-    ap.add_argument("--source", choices=["exam", "vehicles"], default="exam")
+    ap.add_argument("--source", choices=["exam", "vehicles", "nominal"], default="exam")
     ap.add_argument("--eval-set", default="data/eval/eval_set_v1.json")
     ap.add_argument("--regimes", default="id,ood_geometry,ood_dynamics,ood_joint")
     ap.add_argument("--n-candidates", type=int, default=40, help="vehiculos a probar (--source vehicles)")
@@ -138,6 +155,10 @@ def main() -> None:
     ap.add_argument("--speed", type=float, default=2.0)
     ap.add_argument("--dpi", type=int, default=80)
     ap.add_argument("--title", default=None)
+    ap.add_argument("--en", action="store_true", help="textos en ingles")
+    ap.add_argument("--panel-w", type=float, default=3.3, help="anchura de cada panel [pulgadas]")
+    ap.add_argument("--panel-h", type=float, default=4.6, help="altura de cada panel [pulgadas]")
+    ap.add_argument("--font", type=float, default=8, help="tamano de letra de los titulos de panel")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -147,6 +168,7 @@ def main() -> None:
     model = PPO.load(args.model)
     policy = lambda obs: model.predict(obs, deterministic=True)[0]  # noqa: E731
     cands = (exam_candidates(args.eval_set, args.regimes.split(",")) if args.source == "exam"
+             else nominal_candidates() if args.source == "nominal"
              else vehicle_candidates(args.n_candidates, args.seed))
     recs = []
     for c in cands:
@@ -166,7 +188,8 @@ def main() -> None:
                  for k in range(len(sel))]
 
     rows = math.ceil(len(sel) / args.cols)
-    fig, axes = plt.subplots(rows, args.cols, figsize=(3.3 * args.cols, 4.6 * rows), facecolor="white")
+    fig, axes = plt.subplots(rows, args.cols, figsize=(args.panel_w * args.cols, args.panel_h * rows),
+                             facecolor="white")
     axes = np.atleast_1d(axes).ravel()
     panels = []
     for k, (ax, rec) in enumerate(zip(axes, sel)):
@@ -186,13 +209,22 @@ def main() -> None:
         y_top = min(st[:, 1].max() + p.vehicle.L + p.vehicle.front_overhang + 0.6,
                     crop.headland_width + crop.y_margin_top + 0.15)
         ax.set_ylim(-2.8, y_top)
-        ax.set_title(caption(rec, args.source), fontsize=8, color="#333")
+        ax.set_title(caption(rec, args.source, args.en), fontsize=args.font, color="#333")
         panels.append((st, pf, pr, tf, tr, car))
     for ax in axes[len(sel):]:
         ax.axis("off")
     if args.title:
-        fig.suptitle(args.title, fontsize=11, color="#333")
+        fig.suptitle(args.title, fontsize=args.font + 2, color="#333")
     fig.tight_layout()
+    if Path(args.out).suffix in (".pdf", ".png"):  # figura fija: el final de cada maniobra
+        for st, pf, pr, tf, tr, car in panels:
+            tf.set_data(pf[:, 0], pf[:, 1])
+            tr.set_data(pr[:, 0], pr[:, 1])
+            car.update(*st[-1, :3], st[-1, 4])
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(args.out, bbox_inches="tight", dpi=200)
+        print(f"-> {args.out}")
+        return
 
     n = max(len(p[0]) for p in panels)
     frames = list(range(0, n, args.every)) + [n - 1] * 12

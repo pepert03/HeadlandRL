@@ -1,0 +1,5 @@
+bash experiments/11_robustez/examen.sh $W nivel0 octava
+bash experiments/11_robustez/examen.sh $W nivel1 octava
+bash experiments/11_robustez/examen.sh $W sensores octava
+bash experiments/11_robustez/examen.sh $W reservada octava
+bash experiments/11_robustez/examen.sh $W ambas octava

@@ -14,6 +14,41 @@ def wrap_angle(a: float) -> float:
     return (a + math.pi) % (2.0 * math.pi) - math.pi
 
 
+def tan_fin(crop) -> float:
+    """Tangente del angulo del fin de calle (0.0 si las filas acaban todas a la misma altura).
+
+    Con fin de calle oblicuo, la fila cuyo centro esta en x acaba en y = x * tan_fin: las filas acaban
+    escalonadas a lo largo de una recta que pasa por la salida, (0, 0)."""
+    a = getattr(crop, "end_angle_deg", 0.0)
+    return math.tan(math.radians(a)) if a else 0.0
+
+
+def limite_cabecera(px, crop):
+    """Altura (y) del borde exterior de la zona valida, cabecera mas margen, en la abscisa px.
+
+    Lo de siempre: paralelo al fin de calle. Con `borde_angle_deg` (cabecera en cuna, experimento 30) el borde
+    gira alrededor de su punto a media maniobra."""
+    tb = tan_fin(crop)
+    alto = (crop.headland_width + crop.y_margin_top) * math.sqrt(1.0 + tb * tb)
+    g = getattr(crop, "borde_angle_deg", None)
+    if g is None:
+        return px * tb + alto
+    xm = 0.5 * crop.n_lanes * crop.row_spacing
+    return xm * tb + alto + (px - xm) * math.tan(math.radians(g))
+
+
+def ocupado(px: np.ndarray, py: np.ndarray, crop) -> np.ndarray:
+    """Que puntos estan ocupados, como los veria un sensor (experimento 30): las filas, las paredes laterales y
+    el borde exterior de la cabecera. Coincide con `check_footprint_collision` salvo en el fondo del cultivo:
+    alli el simulador corta (`crop_depth`), pero no hay nada fisico; las filas siguen."""
+    s = crop.row_spacing
+    x_goal = crop.n_lanes * s
+    fuera = (py > limite_cabecera(px, crop)) | (px < -crop.x_margin) | (px > x_goal + crop.x_margin)
+    d_center = np.abs(px - np.round(px / s) * s)
+    fila = (np.floor(px / s) + 0.5) * s  # centro de la fila mas cercana a cada punto
+    return fuera | ((py < fila * tan_fin(crop)) & (d_center > (s - crop.row_width) / 2.0))
+
+
 def start_pose(params: EpisodeParams) -> np.ndarray:
     """Pose inicial: salida de la calle origen, mirando a cabecera (+y).
 
@@ -24,9 +59,10 @@ def start_pose(params: EpisodeParams) -> np.ndarray:
 
 
 def goal_pose(params: EpisodeParams) -> np.ndarray:
-    """Pose objetivo: entrada de la calle destino, mirando al cultivo (-y)."""
+    """Pose objetivo: entrada de la calle destino, mirando al cultivo (-y). Con fin de calle oblicuo, la
+    entrada esta sobre la linea en la que acaban las filas."""
     x_goal = params.crop.n_lanes * params.crop.row_spacing
-    return np.array([x_goal, 0.0, -math.pi / 2.0], dtype=np.float64)
+    return np.array([x_goal, x_goal * tan_fin(params.crop), -math.pi / 2.0], dtype=np.float64)
 
 
 def pose_errors(
@@ -132,6 +168,30 @@ def check_footprint_collision(
     crop = params.crop
     x_goal = crop.n_lanes * crop.row_spacing
     px, py = pts[:, 0], pts[:, 1]
+    tb = tan_fin(crop)
+    cuna = getattr(crop, "borde_angle_deg", None) is not None
+    if tb or cuna:
+        # Fin de calle oblicuo. `rel` es la altura de cada punto sobre la linea de fin de calle; el borde
+        # exterior de la cabecera es paralelo a ella, a `headland_width` medido en perpendicular (salvo en la
+        # cabecera en cuna, `limite_cabecera`). Cada fila acaba a la altura de esa linea en su propio centro
+        # (filas escalonadas).
+        rel = py - px * tb
+        if cuna:
+            arriba = py > limite_cabecera(px, crop)
+        else:  # la cuenta de siempre, tal cual (los examenes ya pasados no cambian ni en el ultimo decimal)
+            arriba = rel > (crop.headland_width + crop.y_margin_top) * math.sqrt(1.0 + tb * tb)
+        if arriba.any():
+            return True, "out_of_bounds_top"
+        if (rel < -crop.crop_depth).any():
+            return True, "out_of_bounds_bottom"
+        if ((px < -crop.x_margin) | (px > x_goal + crop.x_margin)).any():
+            return True, "out_of_bounds_side"
+        s = crop.row_spacing
+        d_center = np.abs(px - np.round(px / s) * s)
+        fila = (np.floor(px / s) + 0.5) * s  # centro de la fila mas cercana a cada punto
+        if ((py < fila * tb) & (d_center > (s - crop.row_width) / 2.0)).any():
+            return True, "vine_row"
+        return False, ""
     if (py > crop.headland_width + crop.y_margin_top).any():
         return True, "out_of_bounds_top"
     if (py < -crop.crop_depth).any():
@@ -151,10 +211,14 @@ def footprint_min_row_distance(
     """Holgura lateral minima de la huella a las filas (inf si no esta en cultivo)."""
     if pts is None:
         pts = footprint_points(x, y, th, params)
-    in_crop = pts[:, 1] < 0.0
+    crop = params.crop
+    tb = tan_fin(crop)
+    if tb:  # fin de calle oblicuo: junto a una fila = por debajo de donde acaba esa fila
+        in_crop = pts[:, 1] < (np.floor(pts[:, 0] / crop.row_spacing) + 0.5) * crop.row_spacing * tb
+    else:
+        in_crop = pts[:, 1] < 0.0
     if not in_crop.any():
         return math.inf
-    crop = params.crop
     free_half = (crop.row_spacing - crop.row_width) / 2.0
     px = pts[in_crop, 0]
     d_center = np.abs(px - np.round(px / crop.row_spacing) * crop.row_spacing)

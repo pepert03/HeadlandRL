@@ -1,0 +1,6 @@
+bash experiments/11_robustez/examen.sh $W "base" "sinpol"
+bash experiments/11_robustez/examen.sh $W "ambas" "sinpol"
+bash experiments/11_robustez/examen.sh $W "nivel0" "sinpol"
+bash experiments/11_robustez/examen.sh $W "nivel1" "sinpol"
+bash experiments/11_robustez/examen.sh $W "sensores" "sinpol"
+bash experiments/11_robustez/examen.sh $W "reservada" "sinpol"

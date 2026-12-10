@@ -58,12 +58,16 @@ def sample_crop(
     if not randomize:
         return replace(fixed)
     n_lo, n_hi = ranges.n_lanes
-    return replace(
+    crop = replace(
         fixed,
         row_spacing=_uniform(rng, *ranges.row_spacing),
         headland_width=_uniform(rng, *ranges.headland_width),
         n_lanes=int(rng.integers(n_lo, n_hi + 1)),
     )
+    a_lo, a_hi = ranges.end_angle_deg
+    if a_hi > a_lo:  # fin de calle oblicuo; se sortea al final: con (0, 0) el sorteo de lo demas no cambia
+        crop = replace(crop, end_angle_deg=_uniform(rng, a_lo, a_hi))
+    return crop
 
 
 def sample_vehicle(

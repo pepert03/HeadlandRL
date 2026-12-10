@@ -1,0 +1,6 @@
+EVAL=data/eval/eval_set_v2_paredes6.json RAIZ=runs/zs/paredes6 DESTILADO=$(cat runs/destilado/d64/elegida.txt) bash experiments/11_robustez/examen.sh $W "base" "mejor fpert destilado"
+EVAL=data/eval/eval_set_v2_ancho10.json RAIZ=runs/zs/ancho10 DESTILADO=$(cat runs/destilado/d64/elegida.txt) bash experiments/11_robustez/examen.sh $W "base" "mejor fpert destilado"
+EVAL=data/eval/eval_set_v2_ancho14.json RAIZ=runs/zs/ancho14 DESTILADO=$(cat runs/destilado/d64/elegida.txt) bash experiments/11_robustez/examen.sh $W "base" "mejor fpert destilado"
+EVAL=data/eval/eval_set_v2_largo.json RAIZ=runs/zs/largo DESTILADO=$(cat runs/destilado/d64/elegida.txt) bash experiments/11_robustez/examen.sh $W "base" "mejor fpert destilado"
+EVAL=data/eval/eval_set_v2_lento.json RAIZ=runs/zs/lento MAXSTEPS=1000 DESTILADO=$(cat runs/destilado/d64/elegida.txt) bash experiments/11_robustez/examen.sh $W "base" "mejor plan=mejor_h600@horizonte=600 fpert destilado"
+EVAL=data/eval/eval_set_v2_rapido.json RAIZ=runs/zs/rapido DESTILADO=$(cat runs/destilado/d64/elegida.txt) bash experiments/11_robustez/examen.sh $W "base" "mejor fpert destilado"

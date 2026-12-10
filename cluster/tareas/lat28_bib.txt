@@ -1,0 +1,1 @@
+$UVRUN python scripts/build_scenario_library.py --borde --inviables --n 1000 --seed 28 --workers $W --out data/libraries/borde_v1.npz && $UVRUN python scripts/build_scenario_library.py --unir data/libraries/joint_c6_v1.npz data/libraries/borde_v1.npz --out data/libraries/joint_c6_borde_v1.npz

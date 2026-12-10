@@ -1,0 +1,4 @@
+bash experiments/11_robustez/examen.sh $W "nivel0 base nivel1 ambas" "plan=perezoso05@perezoso=0.05"
+bash experiments/11_robustez/examen.sh $W "nivel0 base nivel1 ambas" "plan=bombilla@tramos=5:w_cambio=0.03:inicio=1"
+bash experiments/11_robustez/examen.sh $W "nivel0 base nivel1 ambas" "plan=guardia05@propia=$(cat runs/destilado/d64/elegida.txt):perezoso=0.05"
+EVAL=data/eval/eval_set_v2_paredes6.json RAIZ=runs/zs/paredes6 bash experiments/11_robustez/examen.sh $W "base" "plan=bombilla@tramos=5:w_cambio=0.03:inicio=1"

@@ -1,0 +1,1 @@
+$UVRUN python experiments/16_modelo_hibrido/predecir.py --base runs/modelo16/base.npz --nivel 2.0 > runs/modelo16/predecir_x2.txt 2>&1; $UVRUN python experiments/16_modelo_hibrido/predecir.py --base runs/modelo16/base.npz --nivel 1.0 > runs/modelo16/predecir_x1.txt 2>&1

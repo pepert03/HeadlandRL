@@ -1,0 +1,490 @@
+% Resultados (borrador). Generado desde el repositorio HeadlandRL (docs/reporting.md, runs/*).
+% Figuras (PDF, en inglés): scripts/overleaf_figuras.py, scripts/overleaf_figuras_v2.py y scripts/gallery_gif.py. Exito = maniobras completadas sobre escenarios posibles.
+\section{Resultados (borrador)}
+
+\subsection{Montaje}
+
+\begin{itemize}
+  \item Tarea: cambio de calle en cabecera de viñedo (Twizy, $v\le0{,}83$~m/s, marcha atrás, cambio de marcha 1~s).
+  \item Examen fijo: 300 escenarios, 6 regímenes; 3 niveles de dinámica no modelada (0 / 0,5 / 1). Confirmación en un examen nuevo de 600 escenarios (\texttt{eval\_set\_v2}, tabla~\ref{tab:v2}).
+  \item 10 semillas por condición; Welch entre semillas ($p<0{,}05$). Criterios fijados antes de examinar.
+  \item Cálculo: CESGA FinisTerrae III (Slurm).
+\end{itemize}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figuras/escenarios_dr.pdf}
+\caption{Escenarios: geometría del viñedo y vehículo aleatorizados.}
+\end{figure}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lll}
+\hline
+Régimen & Qué cambia & N \\ \hline
+Dentro de distribución & viñedo y vehículo en rango & 60 \\
+OOD geometría & viñedo fuera de rango & 60 \\
+OOD dinámica & vehículo fuera de rango & 60 \\
+OOD ambas & ambos & 60 \\
+Frontera de factibilidad & giro amplio, cabecera estrecha & 40 \\
+Nominal + ruido & escenario de entrenamiento & 20 \\ \hline
+\end{tabular}
+\caption{Examen \texttt{eval\_set\_v1}.}
+\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ll}
+\hline
+Efecto no modelado & Máximo (nivel 1) \\ \hline
+Pendiente & 0,2 m/s \\
+Deslizamiento longitudinal & 30 \% \\
+Subviraje & 30 \% \\
+Holgura de dirección & 3$^\circ$ \\
+Dirección más lenta con la velocidad & $\tau_\delta\times2$ a $v_{max}$ \\
+Zona muerta del acelerador & 0,1 m/s \\
+Retardo de órdenes & 3 pasos (0,3 s) \\ \hline
+\end{tabular}
+\caption{Dinámica no modelada (cada efecto activo con $p=0{,}5$; magnitud uniforme hasta nivel $\times$ máximo).}
+\end{table}
+
+\subsection{Pasos A--F}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llp{5.5cm}}
+\hline
+Paso & Entrena con & Observa \\ \hline
+A & escenario fijo & estado \\
+B & viñedos variados & estado \\
+C & vehículos variados & estado \\
+D & ambos & estado (a ciegas) \\
+E & ambos & estado + parámetros reales (oráculo) \\
+F & ambos & estado + parámetros estimados (alumno RMA, 3,2 s de historial) + mapa \\
+\_pert & + dinámica no modelada (nivel 0,5) & \\ \hline
+\end{tabular}
+\caption{Condiciones de entrenamiento (PPO).}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.42\linewidth]{figuras/paso_A.pdf}
+\caption{Paso A: la política en su escenario de entrenamiento (maniobra en 3 tramos). Línea continua: hacia delante; discontinua: marcha atrás.}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figuras/galeria_B.pdf}
+\caption{Paso B: la misma política en seis viñedos distintos del examen.}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figuras/galeria_C.pdf}
+\caption{Paso C: la misma política con seis vehículos distintos en el viñedo nominal.}
+\end{figure}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\hline
+Paso & Dentro & OOD geom. & OOD din. & OOD ambas & Frontera & Nom.+ruido \\ \hline
+A2 & $3\pm1$ & $1\pm2$ & $1\pm2$ & $1\pm1$ & $4\pm3$ & $68\pm34$ \\
+B & $57\pm2$ & $\mathbf{70\pm7}$ & $42\pm3$ & $52\pm9$ & $45\pm7$ & $72\pm38$ \\
+C & $11\pm1$ & $3\pm2$ & $8\pm2$ & $2\pm1$ & $27\pm10$ & $\mathbf{98\pm3}$ \\
+D & $63\pm4$ & $63\pm11$ & $50\pm8$ & $\mathbf{58\pm12}$ & $39\pm12$ & $76\pm23$ \\
+E & $63\pm5$ & $54\pm14$ & $51\pm5$ & $49\pm9$ & $32\pm16$ & $70\pm25$ \\
+F & $\mathbf{65\pm4}$ & $54\pm12$ & $52\pm5$ & $47\pm11$ & $35\pm10$ & $80\pm13$ \\
+F-JEPA & $\mathbf{65\pm5}$ & $55\pm10$ & $51\pm6$ & $50\pm9$ & $36\pm13$ & $81\pm18$ \\
+D\_pert & $58\pm5$ & $62\pm15$ & $45\pm7$ & $56\pm11$ & $34\pm15$ & $71\pm24$ \\
+E\_pert & $64\pm8$ & $53\pm22$ & $55\pm8$ & $52\pm16$ & $46\pm8$ & $82\pm18$ \\
+F\_pert & $65\pm9$ & $55\pm22$ & $56\pm9$ & $51\pm18$ & $45\pm13$ & $87\pm10$ \\ \hline
+\textbf{Mejor (rollout, ronda 5)} & $\mathbf{93\pm0}$ & $\mathbf{100\pm0}$ & $\mathbf{88\pm1}$ & $\mathbf{100\pm0}$ & $\mathbf{88\pm0}$ & $\mathbf{100\pm0}$ \\ \hline
+\end{tabular}
+\caption{Éxito (\%) por régimen, nivel 0 (media $\pm$ d.t., 10 semillas).}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figuras/pasos_AF.pdf}
+\caption{Éxito por régimen, nivel 0: pasos A2--F, F\_pert y el mejor modelo.}
+\end{figure}
+
+\subsection{Dinámica no modelada y estimación del vehículo}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\hline
+Modelo & Nivel 0 & Nivel 0,5 & Nivel 1 \\ \hline
+D & 63 & 59 & 55 \\
+E (oráculo) & 63 & 60 & 54 \\
+F & 65 & 61 & 54 \\
+E\_pert (oráculo) & 57 & 58 & 54 \\
+F\_pert (alumno) & 58 & 58 & 53 \\
+A-RMA & 59 & 58 & 53 \\
+F\_pert + JEPA v2 & 57 & 58 & 53 \\
+E\_pert + mínimos cuadrados & 54 & 50 & 45 \\
+E\_full (oráculo + no modelado) & 56 & 53 & 46 \\
+Clásica (Hybrid A*), vehículo exacto & \textbf{66} & 57 & 43 \\
+Clásica, vehículo medio & 55 & 47 & 34 \\ \hline
+\end{tabular}
+\caption{Éxito (\%), examen completo. E\_pert recibiendo el vehículo medio: 47 \% (conocer el vehículo vale $\approx10$ puntos; F\_pert los recupera).}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figuras/robustez.pdf}
+\caption{Éxito frente al nivel de dinámica no modelada.}
+\end{figure}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{4.4cm}p{6.8cm}}
+\hline
+Experimento & Resultado \\ \hline
+JEPA (F-JEPA, F\_pert-JEPA) & igual que sin JEPA \\
+Reajuste sin etiquetas (JEPA v1/v2) & sin cambio de éxito ni de estimación \\
+Identificación online (red de movimiento) & error de estimación $-14$ a $-28$ \%; éxito igual \\
+Alarma JEPA / movimiento real & AUC choque 0,53 / 0,50; no modelado 0,56 / 0,84 \\
+Conducción suave (cambio de marcha $\times3$, $\times5$) & 62 / 56 \%; $-9$ \% tramos ($\times5$) \\
+Volante por velocidad (30$^\circ$/s) & mitad de brusquedad; frontera 46 $\to$ 31 \% \\
+E\_pert largo / grande & 57 / 46 \% \\
+Híbrido clásica + aprendida (relevo) & oráculo 70 / 65 / 54 \%; desplegable 63 / 60 / 52 \% \\
+Selector al empezar / RL residual & no mejora / peor que la clásica \\
+Modelo del mundo: AUC choque (1 s) & 0,94 \\
+Modelo del mundo: escudo / MPPI & no mejora / 0 \% \\
+Modelo del mundo: alarma de parada & choques F\_pert 40 $\to$ 17 \% sin perder éxito \\
+Camino guía con margen & sin cambio \\ \hline
+\end{tabular}
+\caption{Otros enfoques probados (éxito en \% sin / medias / máximas perturbaciones cuando aplica).}
+\end{table}
+
+\subsection{Imaginar antes de actuar (rollout)}
+
+\begin{itemize}
+  \item Cada 0,5 s: simulador interno (mapa + vehículo) imagina hasta el final cada política de una reserva y la opción de parar; conduce con la mejor (rollout, Bertsekas 2022).
+  \item Puntuación: éxito (2 + holgura) $>$ tiempo agotado $>$ choque (más tarde, mejor). Histéresis 0,05.
+  \item Selección de variantes en la biblioteca de entrenamiento (400 escenarios), nunca en el examen.
+\end{itemize}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lp{6.4cm}ccc}
+\hline
+Ronda & Variante & Nivel 0 & 0,5 & 1 \\ \hline
+-- & F\_pert & 58,1 & 57,9 & 53,2 \\
+1 & reserva 10 E\_pert + parar & 80,4 & 76,8 & 71,7 \\
+2 & reserva 70 políticas & 84,9 & 79,9 & 74,7 \\
+3 & + 4 vehículos hipotéticos (dos pasos, 8 finalistas) & 84,4 & 81,1 & 76,7 \\
+4 & + vehículo identificado (filtro de partículas) & 89,0 & 84,8 & 80,5 \\
+5 & + retroceder 2--3 s y reintentar & \textbf{95,2} & \textbf{92,0} & \textbf{87,5} \\ \hline
+\end{tabular}
+\caption{Éxito (\%) en el examen, 10 semillas. Cada ronda cumple su criterio frente a la anterior.}
+\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\hline
+& \multicolumn{3}{c}{Choques (\%)} & \multicolumn{3}{c}{Imposibles reconocidos (\%)} \\
+Variante & 0 & 0,5 & 1 & 0 & 0,5 & 1 \\ \hline
+F\_pert & 39,5 & 41,0 & 43,3 & 7 & 5 & 7 \\
+Ronda 1 & 5,4 & 6,8 & 7,3 & 94 & 88 & 91 \\
+Ronda 2 & 6,1 & 7,6 & 8,2 & 88 & 85 & 86 \\
+Ronda 3 & 5,2 & 5,1 & 6,2 & 91 & 91 & 93 \\
+Ronda 4 & 0,7 & 0,3 & 0,3 & 100 & 97 & 97 \\
+Ronda 5 & 0,3 & 0,6 & 0,3 & 100 & 94 & 97 \\ \hline
+\end{tabular}
+\caption{Choques (sobre los 300 escenarios) y escenarios imposibles en los que no choca.}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figuras/rollout_evolucion.pdf}
+\caption{Evolución del rollout: éxito y choques por ronda.}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figuras/rollout_regimenes.pdf}
+\caption{Éxito por régimen (nivel 0,5). La identificación ayuda sobre todo con vehículos nuevos.}
+\end{figure}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\hline
+Variante (ronda 1) & Nivel 0 & 0,5 & 1 & Choques (0) \\ \hline
+Propia política + 8 perturbaciones & 57,9 & 56,3 & 51,8 & 5,6 \\
+10 políticas & 80,4 & 76,8 & 71,7 & 5,4 \\
+10 políticas, sin parar & 82,6 & 78,9 & 74,0 & 21,1 \\
+10 políticas, vehículo real (techo) & 84,4 & 82,0 & 75,7 & 0,0 \\ \hline
+\end{tabular}
+\caption{Ablación de la ronda 1: la mejora viene de elegir entre políticas distintas; parar cambia $\approx2$ puntos de éxito por $4\times$ menos choques.}
+\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\hline
+Simulador interno & Políticas reciben & Nivel 0 & Choques & Nivel 0,5 & Choques \\ \hline
+vehículo del alumno & alumno & 80,7 & 3,9 & 76,4 & 5,2 \\
+vehículo real & alumno & 82,2 & 0,1 & 79,6 & 1,5 \\
+real + no modelado & alumno & -- & -- & 79,8 & 0,1 \\
+vehículo real & real & 83,8 & 0,0 & 79,8 & 1,3 \\ \hline
+\end{tabular}
+\caption{Diagnóstico (biblioteca, 10 políticas): imaginar con el vehículo correcto vale 1,5--3 puntos y casi todos los choques.}
+\end{table}
+
+\paragraph{Filtro de partículas.} 512 partículas: $L_{ef}=L/(1-\mathrm{subviraje})$, $\delta_{max}$, $\tau_v$, $\tau_\delta$ + pendiente, deslizamiento, holgura, lentitud de dirección, zona muerta, retardo. Verosimilitud a un paso con las ecuaciones del simulador (exacta con el vehículo real), resample-move con Metropolis-Hastings. Planifica con el más probable + 4 muestras del posterior.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.65\linewidth]{figuras/filtro_error.pdf}
+\caption{Error de estimación del vehículo mientras conduce F\_pert (30 escenarios de la biblioteca).}
+\end{figure}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\hline
+Variante (biblioteca, media niveles 0 y 0,5) & Éxito & Choques & ms/decisión \\ \hline
+Ronda 3 (referencia) & 83,5 & 2,1--2,9 & 418 \\
+Filtro: solo el más probable & 84,3 & 0,6--0,8 & 285 \\
+Filtro: más probable + 4 muestras & 85,4 & 0,5--0,9 & 478 \\
+\quad + políticas con la estimación del filtro (elegida) & 85,0 & 0,3--1,0 & 413 \\
+Recuperación: 18 maniobras & 94,6 & 0 & 475 \\
+Recuperación: marcha atrás 2--3 s (elegida) & 93,8 & 0 & 475 \\ \hline
+\end{tabular}
+\caption{Calibración de las rondas 4 y 5 (3 semillas). Presupuesto: 500 ms por decisión.}
+\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\hline
+& Nivel 0 & 0,5 & 1 \\ \hline
+Escenarios: gana / pierde (ronda 5 vs 4) & 18 / 1 & 20 / 1 & 19 / 0 \\
+McNemar $p$ & $8\cdot10^{-5}$ & $2\cdot10^{-5}$ & $4\cdot10^{-6}$ \\
+Tiempo agotado (\%) & 10,3 $\to$ 4,4 & 15,2 $\to$ 8,0 & 19,5 $\to$ 12,5 \\ \hline
+\end{tabular}
+\caption{Ronda 5 frente a ronda 4 por escenario (semilla 0). Desde la ronda 4 las semillas son casi idénticas.}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figuras/rollout_mejoras.pdf}
+\caption{Cada etapa arregla un escenario donde fallaba la anterior (nivel 0,5). Azul: su política; morado: otra de la reserva; rojo: parado; naranja: retrocede.}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figuras/rollout_galeria.pdf}
+\caption{Mejor modelo (ronda 5) en viñedos y vehículos distintos (nivel 0,5).}
+\end{figure}
+
+% ======================================================================================================
+% Añadido el 25 nov 2026: resultados del 17 nov en adelante (experimentos 11, 12 y 13).
+% Fuentes: runs/robustez/*, runs/zs/*, experiments/11_robustez, 12_destilado, 13_oblicuo; docs/reporting.md.
+% ======================================================================================================
+
+\subsection{Examen de confirmación y robustez}
+
+\begin{itemize}
+  \item Las rondas 1--5 se eligieron mirando \texttt{eval\_set\_v1}. Se confirman en un examen nuevo, \texttt{eval\_set\_v2}, que no se usó para decidir nada: 600 escenarios (semilla 2027), 541 posibles y 59 imposibles; 314 son giros a izquierdas (el mundo real es el reflejo $x\to-x$ del simulado).
+  \item Condiciones añadidas, nunca vistas al entrenar ni conocidas por el filtro: ruido de sensores y una dinámica reservada (tabla~\ref{tab:reservada}). Magnitudes provisionales, sin medidas del Twizy.
+  \item Éxito estricto adicional: tras llegar, un seguidor de mirada adelantada (2 m, 0,5 m/s) debe avanzar 3 m calle adentro sin tocar las filas.
+  \item Comparación escenario a escenario (McNemar) entre variantes del planificador; F\_pert con sus 10 semillas.
+\end{itemize}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ll}
+\hline
+Efecto & Máximo (nivel 1) \\ \hline
+Ruedas descentradas & $\pm2^\circ$ \\
+Velocidad de giro del volante limitada & 60 a 25$^\circ$/s \\
+Tope de giro más corto a un lado & 20 \% \\
+Avance mayor que el de las ruedas & 15 \% \\
+Deriva lateral (cualquier dirección) & 5 cm/s \\
+Sacudidas del rumbo & 2$^\circ$/s \\ \hline
+Ruido de sensores: posición / rumbo / velocidad / volante & 2 cm / 0,3$^\circ$ / 0,02 m/s / 0,3$^\circ$ \\ \hline
+\end{tabular}
+\caption{Dinámica reservada (cada efecto activo con $p=0{,}5$) y ruido blanco de sensores.}
+\label{tab:reservada}
+\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\hline
+& Sin pert. & Medias & Máximas & + sensores & + reservada & + ambas \\ \hline
+F\_pert (10 semillas) & $58,6\pm11,4$ & $57,8\pm10,7$ & $53,5\pm9,6$ & $58,7\pm10,8$ & $54,5\pm10,7$ & $55,5\pm10,2$ \\
+\quad choques & 40,3 & 41,3 & 43,9 & 40,8 & 43,8 & 43,3 \\
+Clásica, vehículo medio & 50,6 & 43,4 & 35,1 & 43,3 & 42,3 & 42,0 \\
+\quad choques & 44,8 & 46,7 & 48,5 & 46,7 & 47,2 & 48,5 \\
+Ronda 5 & \textbf{97,6} & \textbf{93,7} & 89,5 & 92,2 & 90,2 & 89,1 \\
+\quad choques & 0 & 0 & 0 & 1,0 & 2,0 & 3,8 \\
+Séptima ronda & 96,7 & 93,5 & 89,5 & \textbf{93,0} & 91,1 & 91,1 \\
+\quad choques & 0 & 0,2 & 0 & 0,3 & 2,0 & 1,5 \\
+\textbf{Octava ronda (final)} & 96,9 & 93,5 & \textbf{89,6} & 92,4 & \textbf{91,5} & \textbf{91,3} \\
+\quad choques & 0 & 0,2 & 0 & 1,0 & 1,5 & 1,2 \\ \hline
+\end{tabular}}
+\caption{\texttt{eval\_set\_v2}: maniobras posibles completadas (\%) y escenarios con choque (\%). Medias, sensores y reservada: dinámica no modelada de nivel 0,5; sensores y reservada de nivel 1.}
+\label{tab:v2}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figuras/examen_v2.pdf}
+\caption{\texttt{eval\_set\_v2}: éxito y choques por condición.}
+\end{figure}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccccc}
+\hline
+Octava ronda & Sin pert. & Medias & Máximas & + sensores & + reservada & + ambas \\ \hline
+Completadas & 96,9 & 93,5 & 89,6 & 92,4 & 91,5 & 91,3 \\
+\quad con $\le5$ tramos & 93,5 & 90,2 & 86,0 & 88,7 & 86,3 & 87,1 \\
+\quad y sigue 3 m por la calle & 95,9 & 91,5 & 88,4 & 91,7 & 89,3 & 90,4 \\
+Imposibles sin chocar & 100 & 100 & 100 & 98,3 & 96,6 & 98,3 \\
+ms por decisión (1 núcleo) & 211 & 244 & 293 & 274 & 300 & 290 \\ \hline
+\end{tabular}
+\caption{Octava ronda: éxito estricto, escenarios imposibles y tiempo. Ronda 5: 456--520 ms por decisión.}
+\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\hline
+Ronda & \texttt{eval\_set\_v2} & \texttt{eval\_set\_v1} \\ \hline
+1: 10 políticas + parar & 80,6 / 78,0 / 71,2 & 80,4 / 76,8 / 71,7 \\
+2: 70 políticas & 85,6 / 83,7 / 77,4 & 84,9 / 79,9 / 74,7 \\
+3: + vehículos hipotéticos & 85,4 / 82,6 / 77,8 & 84,4 / 81,1 / 76,7 \\
+4: + filtro de partículas & 89,5 / 85,6 / 81,7 & 89,0 / 84,8 / 80,5 \\
+5: + retroceder y reintentar & 97,6 / 93,7 / 89,5 & 95,2 / 92,0 / 87,5 \\ \hline
+\end{tabular}
+\caption{Las rondas se repiten en el examen nuevo (sin / medias / máximas perturbaciones).}
+\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\hline
+Multiplicador & $\times$1 & $\times$2 & $\times$3 & $\times$4 \\ \hline
+Ruido de sensores: completadas & 92,2 & 92,6 & 89,8 & 87,8 \\
+\quad choques & 1,0 & 2,3 & 4,8 & 5,2 \\ \hline
+Multiplicador & $\times$0,5 & $\times$1 & $\times$1,5 & $\times$2 \\ \hline
+Dinámica reservada: completadas & 93,7 & 90,2 & 86,3 & 82,6 \\
+\quad choques & 0,8 & 2,0 & 5,5 & 8,0 \\ \hline
+\end{tabular}
+\caption{Curva de rotura (ronda 5, perturbaciones medias): degradación gradual, sin punto de ruptura. F\_pert no nota el ruido y pierde 8 puntos con la reservada $\times2$.}
+\end{table}
+
+\paragraph{Otros resultados del examen de robustez.}
+\begin{itemize}
+  \item Giros a izquierdas: sin diferencia (con dinámica reservada, 91,1 \% a derechas y 91,9 \% a izquierdas en la octava ronda).
+  \item Reentrenar con las correcciones del 17 nov (semilla del simulador y mejor modelo elegido por validación fija): sin cambio (E\_pert 57,1 $\to$ 57,4 \%, F\_pert 58,1 $\to$ 60,1 \%, $p\ge0{,}73$). Entrenar con ruido de sensores tampoco cambia nada.
+  \item Sin recortar el vector privilegiado fuera de rango: peor con vehículos fuera de distribución ($-3{,}9$ puntos, $p=0{,}003$).
+\end{itemize}
+
+\subsection{Mejoras del planificador (rondas 6--7)}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{4.8cm}p{6.6cm}}
+\hline
+Variante & Resultado (\texttt{eval\_set\_v2}) \\ \hline
+Perezoso: si lo actual acaba bien con todos los vehículos imaginados, no imagina más & mismo éxito; 456--520 $\to$ 171--223 ms \\
+Preferir $\le5$ tramos y menos cambios de marcha; apertura al lado contrario al empezar & $\le5$ tramos +2,0 a +2,6 puntos; total igual ($p\ge0{,}5$) \\
+Corrección cinemática aprendida mientras conduce (regresión bayesiana sobre los errores a un paso) & + ambas: 89,1 $\to$ 92,4 \% ($p=0{,}001$), choques 3,8 $\to$ 2,0 \% \\
+Puntuar con el peor vehículo imaginado & $-7$ puntos en la biblioteca; descartado \\
+Red destilada al volante, planificador de guardia & $-1{,}1$ a $-1{,}5$ puntos; descartado \\
+Reserva de 5 / 10 / 20 / 35 / 70 políticas & 88,2 / 92,1 / 93,0 / 93,7$\pm$0,4 / 93,7 \% \\
+Añadir la red destilada a la reserva & 93,7 $\to$ 92,6 \% ($p=0{,}26$) \\ \hline
+\textbf{Séptima ronda}: perezoso + tramos + corrección aprendida & media de 6 condiciones 92,0 $\to$ 92,5 \%; $\le5$ tramos 85,6 $\to$ 88,9 \%; choques 1,1 $\to$ 0,7 \%; 497 $\to$ 260 ms \\ \hline
+\end{tabular}
+\caption{Variantes del planificador sobre la ronda 5 (perturbaciones medias salvo indicación).}
+\end{table}
+
+\subsection{Otros vehículos y viñedos sin reentrenar}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\hline
+Cambio & Ronda 5 & F\_pert & Red destilada \\ \hline
+Vehículo más estrecho (1,0 m; siempre 1,23) & 93,9 $\to$ 96,7 & 68,8 $\to$ 76,4 & 74,0 $\to$ 75,9 \\
+Vehículo más ancho (1,4 m) & 96,3 $\to$ 92,0 & 72,4 $\to$ 62,3 & 77,8 $\to$ 74,1 \\
+Vehículo 40 cm más largo & 95,4 $\to$ 93,5 & 71,2 $\to$ 63,3 & 76,3 $\to$ 74,8 \\
+Velocidad $\times1{,}5$ & 93,7 $\to$ 93,9 & 68,6 $\to$ 69,5 & 73,8 $\to$ 74,7 \\
+Velocidad $\times0{,}5$ (horizonte 30 s) & 93,7 $\to$ 84,7 & 68,6 $\to$ 36,6 & 73,8 $\to$ 60,4 \\
+\quad horizonte 60 s & 93,7 $\to$ \textbf{95,6} & -- & -- \\
+Paredes laterales a 6 m (siempre 2 m) & 93,7 $\to$ 94,3 & 68,7 $\to$ 69,1 & 73,9 $\to$ 74,1 \\ \hline
+\end{tabular}
+\caption{Éxito (\%) en los escenarios posibles en ambos exámenes, antes $\to$ después. Por semejanza, la velocidad $\times0{,}5$ equivale a un vehículo y un viñedo el doble de grandes. Con choques: F\_pert 26--58 \%, planificador $\le0{,}2$ \%.}
+\end{table}
+
+\begin{itemize}
+  \item El planificador imagina con las medidas reales y aguanta; una política sola pierde 8--32 puntos.
+  \item El horizonte de imaginación (30 s) es una constante a medida: debe escalarse con el vehículo.
+  \item Sin paredes laterales pasan a ser posibles 55 escenarios; el planificador completa el 15 \% y las políticas solas ninguno. El giro en bombilla no aparece.
+\end{itemize}
+
+\subsection{Fin de calle oblicuo}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figuras/fin_oblicuo.pdf}
+\caption{Fin de calle a $-20^\circ$, $0^\circ$ y $+20^\circ$: las filas acaban escalonadas sobre una recta; la cabecera es paralela a ella. Línea gris: camino de referencia de Hybrid A*.}
+\end{figure}
+
+\begin{itemize}
+  \item \texttt{CropParams.end\_angle\_deg} $=\beta$: la fila de centro $x$ acaba en $y=x\tan\beta$; la anchura de cabecera se mide en perpendicular. Con $\beta=0$ el simulador es el de siempre.
+  \item El simulador interno, el filtro y la clásica conocen $\beta$ (sale del mapa); las políticas no reciben ningún dato nuevo: $\beta$ va implícito en la posición del destino.
+  \item Examen: \texttt{eval\_set\_v2} con $\beta=\pm10^\circ, \pm20^\circ, \pm30^\circ$ y factibilidad reetiquetada con Hybrid A* (541--565 posibles).
+  \item Experimento 13: 10 políticas E\_pert afinadas durante 5 millones de pasos con $\beta\sim U(-35^\circ, 35^\circ)$ (biblioteca nueva de 2.939~escenarios), añadidas a la reserva de la séptima ronda (octava ronda, 80 políticas). Criterio fijado antes: $\ge5$ puntos de media con $\pm20^\circ$ y $\pm30^\circ$, $\le1$ punto de pérdida con $0^\circ$ y $\pm10^\circ$, $<1$ \% de choques. Se cumple.
+\end{itemize}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
+\hline
+$\beta$ & $-30^\circ$ & $-20^\circ$ & $-10^\circ$ & $0^\circ$ & $+10^\circ$ & $+20^\circ$ & $+30^\circ$ \\ \hline
+F\_pert & 12,9 & 22,9 & 46,8 & 68,6 & 25,9 & 9,4 & 1,3 \\
+Red destilada & 11,9 & 20,4 & 40,3 & 73,8 & 45,8 & 19,9 & 8,1 \\
+Clásica, vehículo medio & 47,8 & 50,9 & 49,4 & 43,4 & 41,8 & 40,3 & 35,9 \\
+Ronda 5 & 57,3 & 82,9 & 90,6 & 93,7 & 92,6 & 80,7 & 71,2 \\
+Séptima ronda & 57,9 & 82,9 & 91,2 & 93,5 & 92,8 & 80,5 & 71,7 \\
+\textbf{Octava ronda} & \textbf{79,6} & \textbf{85,0} & \textbf{91,0} & \textbf{93,5} & \textbf{92,6} & \textbf{90,3} & \textbf{82,2} \\ \hline
+Choques F\_pert & 65 & 61 & 48 & 33 & 69 & 80 & 86 \\
+Choques planificadores & 0 & 0 & 0 & 0,2 & 0 & 0 & 0--0,2 \\ \hline
+\end{tabular}
+\caption{Éxito (\%) con fin de calle oblicuo, perturbaciones medias (F\_pert: semilla 0; red destilada: la mejor de seis). Octava frente a séptima, escenario a escenario: gana 125 / 18 / 3 / 2 / 5 / 58 / 76 y pierde 2 / 6 / 4 / 2 / 6 / 4 / 18.}
+\label{tab:oblicuo}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figuras/oblicuo.pdf}
+\caption{Éxito frente al ángulo del fin de calle.}
+\end{figure}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
+\hline
+$\beta$ & $-30^\circ$ & $-20^\circ$ & $-10^\circ$ & $0^\circ$ & $+10^\circ$ & $+20^\circ$ & $+30^\circ$ \\ \hline
+E\_pert (10) & 9,8 & 19,6 & 42,5 & 57,6 & 27,8 & 10,5 & 2,9 \\
+E\_pert afinado con $\beta$ (10) & 28,2 & 38,4 & 47,6 & 51,4 & 47,6 & 33,6 & 19,8 \\
+E\_pert desde cero con $\beta$ (5) & 44,9 & 53,2 & 57,7 & 57,0 & 47,5 & 36,8 & 26,6 \\
+F\_pert (10) & 9,9 & 20,6 & 43,1 & 57,8 & 27,3 & 10,7 & 2,7 \\
+F\_pert afinado con $\beta$ (10) & 29,0 & 37,8 & 47,9 & 51,2 & 46,1 & 32,9 & 19,4 \\ \hline
+\end{tabular}
+\caption{Políticas solas (media de semillas): aprenden la maniobra oblicua solo en parte y siguen chocando en el 40--60 \%. Desde cero tiende a ser mejor que afinar (5 semillas, d.t. de 4 a 24 puntos). Con un alumno oblicuo como política propia el planificador da lo mismo que la octava ronda (salvo $-20^\circ$: 88,4 \%).}
+\end{table}
+
+\subsection{Destilar el planificador en una red}
+
+\begin{itemize}
+  \item DAgger con el planificador como experto (modo sombra: el alumno conduce, el experto etiqueta). Entrada: observación base, 3 números del viñedo y el vehículo estimado por el filtro (19 valores).
+\end{itemize}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\hline
+Red & Biblioteca & \texttt{eval\_set\_v2} (medias) & Choques \\ \hline
+64 neuronas, sin memoria (3 destilaciones) & $82{,}9\pm0{,}8$ & $68{,}5\pm4{,}8$ & 5,2 \\
+256 neuronas, sin memoria (3) & $78{,}7\pm1{,}6$ & $61{,}6\pm4{,}3$ & 5,3 \\
+64 neuronas, con memoria (3,2 s) & 87,0 & 71,5 & 10--16 \\
+256 neuronas, con memoria & 82,2 & 67,3 & 10--16 \\ \hline
+F\_pert / planificador (ronda 5) & 70 / 93 & 57,8 / 93,7 & 41 / 0 \\ \hline
+\end{tabular}
+\caption{Red destilada: 9 ms por paso. Mejor que F\_pert y con seis veces menos choques, pero no sustituye al planificador. Más rondas de DAgger no mejoran.}
+\end{table}
+
+\subsection{Resumen}
+
+\begin{itemize}
+  \item Modelo final (octava ronda): 96,9 / 93,5 / 89,6 \% en \texttt{eval\_set\_v2}; 91,3 \% con ruido de sensores y dinámica reservada; choques $\le1{,}5$ \%; 210--300 ms por decisión.
+  \item Aguanta otros vehículos y viñedos sin reentrenar porque imagina con el mapa y el vehículo identificado; las políticas solas, no.
+  \item Fin de calle oblicuo: $\pm10^\circ$ sin reentrenar; $\pm20^\circ$ y $\pm30^\circ$ añadiendo políticas que lo hayan practicado (85--90 / 80--82 \%).
+\end{itemize}
+
+\paragraph{Limitaciones.}
+\begin{itemize}
+  \item Todo en simulación; magnitudes del ruido y de la dinámica reservada sin medidas del Twizy.
+  \item No aparece el giro en bombilla: los caminos guía casi nunca lo enseñan (104 de 1.936 se abren al lado contrario) y las paredes laterales a 2 m lo estorban; sin paredes tampoco aparece.
+  \item Unos 6 puntos del éxito son maniobras de más de 5 tramos.
+  \item Horizonte de imaginación fijo (30 s); filas rectas y paralelas; sin percepción de obstáculos.
+\end{itemize}
+
+\paragraph{Pendiente.} Tiempo de decisión en hardware tipo Twizy (hoy 210--300 ms en un núcleo del CESGA). Prueba real aplazada.

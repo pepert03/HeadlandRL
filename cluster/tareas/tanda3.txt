@@ -1,0 +1,2 @@
+EVAL=data/eval/selector_lib_v1.json RAIZ=runs/calib2 bash experiments/11_robustez/examen.sh $W "base nivel1" "plan=residuo@residuo=1"
+bash experiments/11_robustez/examen.sh $W "base reservada ambas sensores nivel0 nivel1" "plan=residuo@residuo=1"

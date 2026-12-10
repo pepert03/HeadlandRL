@@ -1,0 +1,6 @@
+$UVRUN python scripts/derivar_examen.py --angulo -30 --relabel --workers $W --out data/eval/eval_set_v2_oblicuo_m30.json
+$UVRUN python scripts/derivar_examen.py --angulo -20 --relabel --workers $W --out data/eval/eval_set_v2_oblicuo_m20.json
+$UVRUN python scripts/derivar_examen.py --angulo -10 --relabel --workers $W --out data/eval/eval_set_v2_oblicuo_m10.json
+$UVRUN python scripts/derivar_examen.py --angulo 10 --relabel --workers $W --out data/eval/eval_set_v2_oblicuo_p10.json
+$UVRUN python scripts/derivar_examen.py --angulo 20 --relabel --workers $W --out data/eval/eval_set_v2_oblicuo_p20.json
+$UVRUN python scripts/derivar_examen.py --angulo 30 --relabel --workers $W --out data/eval/eval_set_v2_oblicuo_p30.json

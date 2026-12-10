@@ -1,0 +1,6 @@
+EVAL=data/eval/eval_set_v2_oblicuo_m30.json RAIZ=runs/zs/oblicuo_m30 DESTILADO=$(cat runs/destilado/d64/elegida.txt) bash experiments/11_robustez/examen.sh $W "base" "septima mejor fpert clasico destilado"
+EVAL=data/eval/eval_set_v2_oblicuo_m20.json RAIZ=runs/zs/oblicuo_m20 DESTILADO=$(cat runs/destilado/d64/elegida.txt) bash experiments/11_robustez/examen.sh $W "base" "septima mejor fpert clasico destilado"
+EVAL=data/eval/eval_set_v2_oblicuo_m10.json RAIZ=runs/zs/oblicuo_m10 DESTILADO=$(cat runs/destilado/d64/elegida.txt) bash experiments/11_robustez/examen.sh $W "base" "septima mejor fpert clasico destilado"
+EVAL=data/eval/eval_set_v2_oblicuo_p10.json RAIZ=runs/zs/oblicuo_p10 DESTILADO=$(cat runs/destilado/d64/elegida.txt) bash experiments/11_robustez/examen.sh $W "base" "septima mejor fpert clasico destilado"
+EVAL=data/eval/eval_set_v2_oblicuo_p20.json RAIZ=runs/zs/oblicuo_p20 DESTILADO=$(cat runs/destilado/d64/elegida.txt) bash experiments/11_robustez/examen.sh $W "base" "septima mejor fpert clasico destilado"
+EVAL=data/eval/eval_set_v2_oblicuo_p30.json RAIZ=runs/zs/oblicuo_p30 DESTILADO=$(cat runs/destilado/d64/elegida.txt) bash experiments/11_robustez/examen.sh $W "base" "septima mejor fpert clasico destilado"

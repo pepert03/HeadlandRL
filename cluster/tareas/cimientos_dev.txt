@@ -1,0 +1,1 @@
+$UVRUN python scripts/build_eval_set.py --n 120 --n-edge 100 --n-nominal 20 --seed 2028 --mirror-frac 0.5 --workers $W --out data/eval/dev_set_v2.json

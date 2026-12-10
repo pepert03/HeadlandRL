@@ -1,0 +1,91 @@
+% Explicacion del trabajo del 4 al 12 de noviembre de 2026 (borrador).
+\section{Explicación del trabajo (borrador)}
+
+\subsection{Estimar mejor el vehículo}
+
+Hipótesis: si el alumno estima mejor el vehículo, la política conduce mejor. Se probaron cinco formas:
+\begin{itemize}
+  \item \textbf{JEPA (sin etiquetas).} El alumno aprende además a predecir su propio historial, para reajustarse solo si el vehículo cambia.
+  \begin{itemize}
+    \item v1: no detectaba ni el deslizamiento (mismo error de predicción con y sin él).
+    \item v2: predice los 8 pasos siguientes solo desde la estimación del vehículo. Al reajustarse sin etiquetas no cambian ni el éxito ni la estimación.
+  \end{itemize}
+  \item \textbf{Estimador clásico por mínimos cuadrados} (retardos, batalla y giro máximo a partir de la respuesta de velocidad y volante). Casi exacto sin perturbaciones; con holgura o retardos se equivoca mucho. El oráculo con él: 54 / 50 / 45 \%.
+  \item \textbf{A-RMA.} El oráculo se reentrena recibiendo la estimación del alumno, para aprender a desconfiar de ella. Igual que F\_pert.
+  \item \textbf{E\_full.} Oráculo que conoce también las perturbaciones (14 números en vez de 7). No mejora; con perturbaciones, algo peor.
+  \item \textbf{Identificación mientras conduce} (buscar los parámetros que mejor explican el movimiento). La estimación mejora un 14--28 \%; el éxito no cambia.
+\end{itemize}
+\textbf{Por qué no sirvió.} El oráculo baja del 57 \% al 47 \% si recibe un vehículo ``medio'' en vez del real: conocer el vehículo vale $\approx10$ puntos, y F\_pert (58 \%) ya los recupera todos. El límite está en cómo conduce la política, no en la estimación.
+
+\subsection{Otras ideas}
+
+\begin{itemize}
+  \item \textbf{Conducción más suave.}
+  \begin{itemize}
+    \item Entrenar desde cero penalizando los cambios de marcha ($\times3$ y $\times5$) y las órdenes bruscas: muchas repeticiones se atascaban en el primer cambio de marcha.
+    \item Solución: partir de E\_pert ya entrenado y reajustarlo con los nuevos costes (10 de 10 aprenden).
+    \item Variante $\times5$: 9 \% menos tramos, 1 s menos, velocidad más suave, mismo éxito.
+    \item El volante sigue igual de brusco, y el escenario de entrenamiento con ruido baja del 87 \% al 66 \%.
+  \end{itemize}
+  \item \textbf{Volante por velocidad de giro.} La política decide cuánto mueve el volante (tope de 60 o 30$^\circ$/s), no dónde ponerlo. Con 30$^\circ$/s, la mitad de brusco (1,41 $\to$ 0,74$^\circ$/paso) y éxito casi igual (57 $\to$ 55 \%). Pierde en los casos límite (46 $\to$ 31 \%): en cabeceras estrechas no da tiempo a girar de tope a tope.
+  \item \textbf{Un oráculo mejor.} 12 millones de pasos más: misma media (57 \%), más regular. Red 4 veces más ancha: 46 \% y el doble de brusca.
+  \item \textbf{Híbrido clásico + aprendido.}
+  \begin{itemize}
+    \item Relevo: conduce la clásica (Hybrid A* + seguidor rear-wheel feedback) y pasa el control a la aprendida si no hay camino, lleva 6 s parada o se aleja tras 3 replanificaciones.
+    \item Con el vehículo exacto: 70 / 65 / 54 \%, mejor que cada pieza. Desplegable: 63 / 60 / 52 \% (gana a la clásica, no a F\_pert).
+    \item Selector al empezar: no aporta. RL residual sobre el seguidor: peor que la clásica.
+  \end{itemize}
+  \item \textbf{Modelo del mundo aprendido} (4 millones de pasos; resume la situación y la avanza con cada orden). Prevé los choques del segundo siguiente con AUC 0,94.
+  \begin{itemize}
+    \item Escudo (cambiar la orden si prevé choque): frena maniobras que iban bien.
+    \item Planificación MPPI: 0 \%; con 2 s de horizonte no ve el final de la maniobra.
+    \item Alarma de parada: choques de F\_pert del 40 \% al 17 \% sin perder maniobras.
+  \end{itemize}
+  \item \textbf{Camino guía con más margen a las filas:} reentrenar con él no cambia nada.
+\end{itemize}
+
+\subsection{Imaginar antes de actuar}
+
+\textbf{Pista.} Las 10 repeticiones de F\_pert fallan en escenarios distintos: eligiendo en cada uno la que acierta se completaría el 85 \%. No se puede saber de antemano, pero sí probar: el vehículo conoce el mapa y tiene un modelo de sí mismo.
+
+\textbf{Funcionamiento.} Cada 0,5 s:
+\begin{enumerate}
+  \item Un simulador interno copia el estado del vehículo.
+  \item Simula hasta el final (máx. 30 s) cada política candidata y la opción de parar.
+  \item Puntúa: completar $>$ quedarse sin tiempo $>$ chocar; entre las que completan, más holgura a filas y bordes.
+  \item Conduce con la mejor; solo cambia si otra es claramente mejor (histéresis).
+\end{enumerate}
+
+\textbf{Rondas} (elegidas en escenarios de entrenamiento y validadas en el examen con criterio fijado antes):
+\begin{enumerate}
+  \item \textbf{10 políticas} (repeticiones de E\_pert): 58 $\to$ 80 \%; choques 40 $\to$ 5 \%.
+  \item \textbf{70 políticas} (más oráculos ya entrenados: A-RMA, largo, suaves, con margen, E): 85 \%.
+  \item \textbf{Varios vehículos posibles:} cada candidata también con 4 vehículos con perturbaciones sorteadas; nota media. En dos pasos (las 70 con un vehículo, las 8 mejores con todos). Gana con perturbaciones (81 y 77 \%).
+  \item \textbf{Vehículo identificado.} Imaginar con el vehículo real valía 1,5--3 puntos y casi todos los choques. Filtro de partículas con 512 vehículos posibles: en cada paso cada uno predice lo que haría el vehículo con la orden enviada y los que aciertan ganan peso; antes de cada decisión se generan otros parecidos a los mejores (Metropolis-Hastings). A los 10 s estima $\approx5$ veces mejor que el alumno. 89 / 85 / 80,5 \%; gana sobre todo con vehículos nuevos (69 $\to$ 79 \%).
+  \item \textbf{Retroceder y reintentar.} Casi todos los fallos restantes eran quedarse parado desde el principio; retroceder 2--3 s y relanzar una política resolvía dos tercios. Si lo mejor sería parar, se imaginan 6 maniobras de marcha atrás $\times$ 8 mejores políticas. 95 / 92 / 87,5 \%.
+\end{enumerate}
+El simulador interno se aceleró un 34 \% sin cambiar ningún resultado; pruebas automáticas comprueban que lo imaginado coincide con lo que ocurre.
+
+\subsection{Sistema final}
+
+Sistema de control con cuatro piezas:
+\begin{enumerate}
+  \item \textbf{Identificador del vehículo.} Filtro de partículas, 512 partículas $\times$ 10 parámetros:
+  \begin{itemize}
+    \item vehículo: batalla efectiva, giro máximo, retardos de velocidad y de volante;
+    \item perturbaciones: pendiente, deslizamiento, holgura, dirección lenta con la velocidad, zona muerta, retardo de órdenes.
+  \end{itemize}
+  Se actualiza cada 0,1 s y se refina antes de cada decisión.
+  \item \textbf{Reserva de 70 políticas PPO} (10 semillas $\times$ 7 entrenamientos: E\_pert, A-RMA, largo, dos suaves, con margen y E). Cada una: MLP 19 $\to$ 64 $\to$ 64 $\to$ 2 (velocidad y volante). Entradas: 12 de estado + 7 parámetros (3 de geometría, del mapa; 4 del vehículo, del filtro).
+  \item \textbf{Simulador interno.} Modelo bicicleta con actuadores de primer orden, cambio de marcha, huella completa y mapa del viñedo; admite perturbaciones y un vehículo por fila; cientos de futuros a la vez (numpy).
+  \item \textbf{Planificador} cada 0,5 s:
+  \begin{itemize}
+    \item las 70 políticas y parar, con el vehículo más probable;
+    \item las 8 mejores, la actual y parar, también con 4 vehículos del filtro;
+    \item si lo mejor es parar, 6 maniobras de marcha atrás $\times$ 8 políticas.
+  \end{itemize}
+  Ejecuta la elegida a 10 Hz.
+\end{enumerate}
+El alumno de F\_pert ya no estima el vehículo: lo sustituye el filtro.
+
+\textbf{Resultado:} 95 / 92 / 87,5 \% de maniobras completadas (F\_pert: 58 / 58 / 53 \%), 1--2 choques de cada 300 escenarios, $\approx$460 ms por decisión en un núcleo del CESGA (500 ms disponibles).

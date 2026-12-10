@@ -47,12 +47,32 @@ class SimLote:
         self.top, self.depth, self.xm = crop.headland_width + crop.y_margin_top, crop.crop_depth, crop.x_margin
         self.xg = crop.n_lanes * crop.row_spacing
         self.fh = (crop.row_spacing - crop.row_width) / 2.0
-        self.goal = np.array([self.xg, 0.0, -math.pi / 2.0])
+        # fin de calle oblicuo (CropParams.end_angle_deg): las filas acaban en y = x_fila * tb y el borde de la
+        # cabecera es paralelo a esa linea, a `top` medido en perpendicular (ver envs/geometry.py)
+        ang = math.radians(getattr(crop, "end_angle_deg", 0.0))
+        self.tb = math.tan(ang) if ang else 0.0
+        self.sec = math.sqrt(1.0 + self.tb * self.tb)
+        self.goal = np.array([self.xg, self.xg * self.tb, -math.pi / 2.0])
+        # correccion cinematica aprendida (FiltroVehiculo.residuo): (a, b, cx, cy, e0, e1, e2) o None
+        self.res = None
+        # experimento 16: objeto con actuadores(sim, v, d, v_t, d_cmd, a_d) -> (v, d) y cinematica(sim, x, y, th, v,
+        # d_eff, cos, sin) -> (x, y, th), que se aplican tras la fisica de cada paso (solo con `un`). Reciben lo que
+        # predice la fisica y devuelven lo que ocurre; sim.v, sim.d, sim.th... son todavia los de antes del paso.
+        # Lo usan la correccion con base aprendida y la familia de perturbaciones con la que se entrena
+        self.gancho = None
 
     def cargar(self, k: int, state: np.ndarray, gear: int, gear_timer: float, time_in_gear: float, steps: int,
                n_switches: int = 0, un: dict | None = None, ordenes: np.ndarray | None = None,
-               holgura: float | np.ndarray | None = None, veh: dict | None = None) -> None:
+               holgura: float | np.ndarray | None = None, veh: dict | None = None, rv: dict | None = None,
+               rng_rv: np.random.Generator | None = None, sesgo: np.ndarray | None = None) -> None:
         """Las K copias parten del mismo estado (el del vehiculo real).
+
+        `rv` (opcional, con `un`): dinamica RESERVADA exacta, {campo de ReservedDynamics: escalar o array (K,)}.
+        Solo sirve para medir el techo de un modelo interno perfecto (experimento 16); las sacudidas del rumbo
+        se sortean con `rng_rv` (sin el, no se imaginan).
+        `sesgo` (K, 2), opcional: error de posicion que se supone en cada copia (experimento 16, parte D). El
+        estado que se da es el MEDIDO; la copia k esta en realidad en (x, y) - sesgo[k], y con esa posicion se
+        comprueban choques y llegada. Las politicas siguen viendo la posicion medida (obs).
 
         Hipotesis de dinamica no modelada (opcional): `un` = {campo de UnmodeledDynamics: array (K,)}, una por
         copia. `ordenes` (D, 2): ultimas acciones normalizadas enviadas, la mas reciente al final (alimentan el
@@ -63,6 +83,11 @@ class SimLote:
             self._vehiculos(k, veh)
         s = np.asarray(state, np.float64)
         self.x, self.y, self.th, self.v, self.d = (np.full(k, s[i]) for i in range(5))
+        self.sx = self.sy = 0.0
+        if sesgo is not None:
+            sg = np.asarray(sesgo, np.float64)
+            self.sx, self.sy = sg[:, 0].copy(), sg[:, 1].copy()
+            self.x, self.y = self.x - self.sx, self.y - self.sy
         self.gear = np.full(k, int(gear))
         self.gtimer = np.full(k, float(gear_timer))
         self.tig = np.full(k, float(time_in_gear))
@@ -97,6 +122,20 @@ class SimLote:
                 self.B[:, ranura, 0], self.B[:, ranura, 1] = v, d
             self._filas = np.arange(k)
             self.bl = np.broadcast_to(np.asarray(self.d if holgura is None else holgura, np.float64), (k,)).copy()
+        self.rv = None
+        if rv is not None and un is not None:
+            g = {c: np.broadcast_to(np.asarray(v, np.float64), (k,)).copy() for c, v in rv.items()}
+            dl = np.broadcast_to(np.asarray(self.d_lim, np.float64), (k,))
+            self._rate = np.radians(g["steer_rate_deg_s"]) * self.dt  # giro maximo del actuador en un paso
+            self._rate_on = self._rate > 0
+            self._d_lo = -dl * (1.0 + np.minimum(g["steer_asym"], 0.0))
+            self._d_hi = dl * (1.0 - np.maximum(g["steer_asym"], 0.0))
+            self._off, self._gain = np.radians(g["steer_offset_deg"]), 1.0 + g["speed_gain"]
+            ang = np.radians(g["drift_dir_deg"])
+            self._drx, self._dry = g["drift_mps"] * np.cos(ang), g["drift_mps"] * np.sin(ang)
+            self._yaw = np.radians(g["yaw_noise_dps"])
+            self._rng_rv = rng_rv if (rng_rv is not None and bool((self._yaw > 0).any())) else None
+            self.rv = g
 
     def _vehiculos(self, k: int, veh: dict) -> None:
         """Un vehiculo por copia: batalla, giro maximo y constantes de tiempo; huella segun la batalla."""
@@ -125,8 +164,9 @@ class SimLote:
         primeras columnas (sin copias)."""
         o = self._o if out is None else out
         dth = (self.goal[2] - self.th + math.pi) % (2 * math.pi) - math.pi
-        o[:, 0], o[:, 1], o[:, 2], o[:, 3] = self.x, self.y, np.cos(self.th), np.sin(self.th)
-        o[:, 4], o[:, 5], o[:, 6], o[:, 7] = self.v, self.d, self.goal[0] - self.x, self.goal[1] - self.y
+        xm, ym = self.x + self.sx, self.y + self.sy  # lo que mide el vehiculo (con el error de posicion supuesto)
+        o[:, 0], o[:, 1], o[:, 2], o[:, 3] = xm, ym, np.cos(self.th), np.sin(self.th)
+        o[:, 4], o[:, 5], o[:, 6], o[:, 7] = self.v, self.d, self.goal[0] - xm, self.goal[1] - ym
         o[:, 8], o[:, 9], o[:, 10] = np.cos(dth), np.sin(dth), self.gear
         o[:, 11] = self.gtimer / max(self.gear_time, 1e-6)
         return o
@@ -174,33 +214,65 @@ class SimLote:
             v_t = np.where(self._sl_on & (v_t != 0.0), v_t - self._sl * sth, v_t)
             v = self.v + (v_t - self.v) * self.a_v
             d = self.d + (d_cmd - self.d) * a_d
-            d = np.minimum(np.maximum(d, -self.d_lim), self.d_lim)
+            if self.rv is None:
+                d = np.minimum(np.maximum(d, -self.d_lim), self.d_lim)
+            else:  # reservada: el actuador no gira mas rapido que su limite y un tope puede quedar mas corto
+                d = np.where(self._rate_on, np.minimum(np.maximum(d, self.d - self._rate), self.d + self._rate), d)
+                d = np.minimum(np.maximum(d, self._d_lo), self._d_hi)
             v = np.minimum(np.maximum(v, -self.v_rev), self.v_max)
+            if self.gancho is not None:  # lo que la fisica no explica de la respuesta de la velocidad y el volante
+                v, d = self.gancho.actuadores(self, v, d, v_t, d_cmd, a_d)
             b = self._b
             bl = np.where(d > self.bl + b, d - b, np.where(d < self.bl - b, d + b, self.bl))
             self.bl = np.where(self._b_on, bl, self.bl)
             d_eff = np.where(self._b_on, self.bl, d)
             v_disp = v * self._k_slip
+            if self.rv is not None:  # reservada: ruedas descentradas y avance distinto del que marcan las ruedas
+                d_eff = d_eff + self._off
+                v_disp = v_disp * self._gain
             x = self.x + v_disp * cth * dt
             y = self.y + v_disp * sth * dt
             th = self.th + (v_disp / self.L) * np.tan(d_eff) * self._k_sub * dt
+            if self.rv is not None:  # reservada: deriva y sacudidas del rumbo, proporcionales a la velocidad
+                kk = np.abs(v) / self.v_max
+                x = x + self._drx * kk * dt
+                y = y + self._dry * kk * dt
+                if self._rng_rv is not None:
+                    th = th + self._yaw * kk * dt * self._rng_rv.normal(size=len(th))
+            if self.gancho is not None:  # ... y del desplazamiento y el giro
+                x, y, th = self.gancho.cinematica(self, x, y, th, v, d_eff, cth, sth)
+        if self.res is not None:
+            # lo que el modelo no explica, segun lo visto en el episodio (mismas formulas que residuo())
+            ra, rb, rcx, rcy, re0, re1, re2 = np.asarray(self.res).T  # (7,) comun o (K, 7), una por copia
+            av = np.abs(v)
+            x = x + dt * (ra * v * cth - rb * v * sth + rcx * av)
+            y = y + dt * (ra * v * sth + rb * v * cth + rcy * av)
+            th = th + dt * (re0 * v + re1 * v * np.tan(d if self.un is None else d_eff) + re2 * av)
         th = (th + math.pi) % (2 * math.pi) - math.pi
         steps = self.steps + 1
         # huella completa: colision y holguras
         c, s = np.cos(th)[:, None], np.sin(th)[:, None]
         px = x[:, None] + c * self.lx - s * self.ly
         py = y[:, None] + s * self.lx + c * self.ly
-        top = (py > self.top).any(1)
-        bot = (py < -self.depth).any(1)
         pmin, pmax = px.min(1), px.max(1)
         side = (pmin < -self.xm) | (pmax > self.xg + self.xm)
         dc = np.abs(px - np.round(px / self.rs) * self.rs)
-        crop = py < 0.0
+        if self.tb == 0.0:
+            top = (py > self.top).any(1)
+            bot = (py < -self.depth).any(1)
+            crop = py < 0.0
+            libre_arriba = self.top - py.max(1)
+        else:  # fin de calle oblicuo, como check_footprint_collision
+            rel = py - px * self.tb
+            top = (rel > self.top * self.sec).any(1)
+            bot = (rel < -self.depth).any(1)
+            crop = py < (np.floor(px / self.rs) + 0.5) * self.rs * self.tb
+            libre_arriba = self.top - rel.max(1) / self.sec  # distancia perpendicular al borde de la cabecera
         vine = (crop & (dc > self.fh)).any(1)
         col = top | bot | side | vine
         motivo = np.where(top, 1, np.where(bot, 2, np.where(side, 3, np.where(vine, 4, 0))))
         fila = np.where(crop.any(1), np.maximum(0.0, np.where(crop, self.fh - dc, np.inf).min(1)), np.inf)
-        margen = np.minimum(np.minimum(np.minimum(fila, self.top - py.max(1)), pmin + self.xm),
+        margen = np.minimum(np.minimum(np.minimum(fila, libre_arriba), pmin + self.xm),
                             self.xg + self.xm - pmax)
         dpos = np.hypot(x - self.goal[0], y - self.goal[1])
         dth = np.abs((th - self.goal[2] + math.pi) % (2 * math.pi) - math.pi)

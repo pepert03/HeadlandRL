@@ -1,0 +1,513 @@
+% Referencias del paper. Las que llevan arXiv se comprobaron contra la API de arXiv (27 nov 2026); el resto procede
+% de la propuesta del TFM y de docs/estado_del_arte.md.
+
+% ---------------------------------------------------------------- IA, aprendizaje profundo y RL
+@article{lecun2015deep,
+  author  = {LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey},
+  title   = {Deep learning},
+  journal = {Nature},
+  volume  = {521},
+  pages   = {436--444},
+  year    = {2015}
+}
+@book{sutton2018,
+  author    = {Sutton, Richard S. and Barto, Andrew G.},
+  title     = {Reinforcement Learning: An Introduction},
+  edition   = {2},
+  publisher = {MIT Press},
+  year      = {2018}
+}
+@book{bellman1957,
+  author    = {Bellman, Richard},
+  title     = {Dynamic Programming},
+  publisher = {Princeton University Press},
+  year      = {1957}
+}
+@book{puterman1994,
+  author    = {Puterman, Martin L.},
+  title     = {Markov Decision Processes: Discrete Stochastic Dynamic Programming},
+  publisher = {Wiley},
+  year      = {1994}
+}
+@article{kaelbling1998pomdp,
+  author  = {Kaelbling, Leslie Pack and Littman, Michael L. and Cassandra, Anthony R.},
+  title   = {Planning and acting in partially observable stochastic domains},
+  journal = {Artificial Intelligence},
+  volume  = {101},
+  number  = {1--2},
+  pages   = {99--134},
+  year    = {1998}
+}
+@article{mnih2015dqn,
+  author  = {Mnih, Volodymyr and Kavukcuoglu, Koray and Silver, David and others},
+  title   = {Human-level control through deep reinforcement learning},
+  journal = {Nature},
+  volume  = {518},
+  pages   = {529--533},
+  year    = {2015}
+}
+@article{silver2016alphago,
+  author  = {Silver, David and Huang, Aja and Maddison, Chris J. and others},
+  title   = {Mastering the game of {Go} with deep neural networks and tree search},
+  journal = {Nature},
+  volume  = {529},
+  pages   = {484--489},
+  year    = {2016}
+}
+@article{silver2017alphagozero,
+  author  = {Silver, David and Schrittwieser, Julian and Simonyan, Karen and others},
+  title   = {Mastering the game of {Go} without human knowledge},
+  journal = {Nature},
+  volume  = {550},
+  pages   = {354--359},
+  year    = {2017}
+}
+@inproceedings{ouyang2022rlhf,
+  author    = {Ouyang, Long and Wu, Jeff and Jiang, Xu and others},
+  title     = {Training language models to follow instructions with human feedback},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {35},
+  year      = {2022}
+}
+@article{williams1992reinforce,
+  author  = {Williams, Ronald J.},
+  title   = {Simple statistical gradient-following algorithms for connectionist reinforcement learning},
+  journal = {Machine Learning},
+  volume  = {8},
+  pages   = {229--256},
+  year    = {1992}
+}
+@inproceedings{sutton2000pg,
+  author    = {Sutton, Richard S. and McAllester, David and Singh, Satinder and Mansour, Yishay},
+  title     = {Policy gradient methods for reinforcement learning with function approximation},
+  booktitle = {Advances in Neural Information Processing Systems (NIPS)},
+  volume    = {12},
+  year      = {2000}
+}
+@inproceedings{konda2000ac,
+  author    = {Konda, Vijay R. and Tsitsiklis, John N.},
+  title     = {Actor-critic algorithms},
+  booktitle = {Advances in Neural Information Processing Systems (NIPS)},
+  volume    = {12},
+  year      = {2000}
+}
+@inproceedings{schulman2015trpo,
+  author    = {Schulman, John and Levine, Sergey and Moritz, Philipp and Jordan, Michael I. and Abbeel, Pieter},
+  title     = {Trust Region Policy Optimization},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  year      = {2015}
+}
+@inproceedings{schulman2016gae,
+  author    = {Schulman, John and Moritz, Philipp and Levine, Sergey and Jordan, Michael I. and Abbeel, Pieter},
+  title     = {High-Dimensional Continuous Control Using Generalized Advantage Estimation},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2016},
+  note      = {arXiv:1506.02438}
+}
+@misc{schulman2017ppo,
+  author = {Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg},
+  title  = {Proximal Policy Optimization Algorithms},
+  year   = {2017},
+  note   = {arXiv:1707.06347}
+}
+@inproceedings{raffin2022gsde,
+  author    = {Raffin, Antonin and Kober, Jens and Stulp, Freek},
+  title     = {Smooth Exploration for Robotic Reinforcement Learning},
+  booktitle = {Proceedings of the 5th Conference on Robot Learning (CoRL)},
+  series    = {PMLR},
+  volume    = {164},
+  pages     = {1634--1644},
+  year      = {2022}
+}
+@article{raffin2021sb3,
+  author  = {Raffin, Antonin and Hill, Ashley and Gleave, Adam and Kanervisto, Anssi and Ernestus, Maximilian and Dormann, Noah},
+  title   = {Stable-Baselines3: Reliable Reinforcement Learning Implementations},
+  journal = {Journal of Machine Learning Research},
+  volume  = {22},
+  number  = {268},
+  pages   = {1--8},
+  year    = {2021}
+}
+@misc{towers2024gymnasium,
+  author = {Towers, Mark and Kwiatkowski, Ariel and Terry, Jordan and Balis, John U. and De Cola, Gianluca and others},
+  title  = {Gymnasium: A Standard Interface for Reinforcement Learning Environments},
+  year   = {2024},
+  note   = {arXiv:2407.17032}
+}
+@inproceedings{bengio2009curriculum,
+  author    = {Bengio, Yoshua and Louradour, J{\'e}r{\^o}me and Collobert, Ronan and Weston, Jason},
+  title     = {Curriculum learning},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  year      = {2009}
+}
+@misc{resnick2018backplay,
+  author = {Resnick, Cinjon and Raileanu, Roberta and Kapoor, Sanyam and Peysakhovich, Alexander and Cho, Kyunghyun and Bruna, Joan},
+  title  = {Backplay: ``Man muss immer umkehren''},
+  year   = {2018},
+  note   = {arXiv:1807.06919}
+}
+@inproceedings{ross2011dagger,
+  author    = {Ross, St{\'e}phane and Gordon, Geoffrey J. and Bagnell, J. Andrew},
+  title     = {A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning},
+  booktitle = {International Conference on Artificial Intelligence and Statistics (AISTATS)},
+  year      = {2011}
+}
+@inproceedings{henderson2018matters,
+  author    = {Henderson, Peter and Islam, Riashat and Bachman, Philip and Pineau, Joelle and Precup, Doina and Meger, David},
+  title     = {Deep Reinforcement Learning That Matters},
+  booktitle = {AAAI Conference on Artificial Intelligence},
+  year      = {2018}
+}
+@inproceedings{agarwal2021rliable,
+  author    = {Agarwal, Rishabh and Schwarzer, Max and Castro, Pablo Samuel and Courville, Aaron and Bellemare, Marc G.},
+  title     = {Deep Reinforcement Learning at the Edge of the Statistical Precipice},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2021},
+  note      = {arXiv:2108.13264}
+}
+
+% ---------------------------------------------------------------- robotica y automocion
+@article{hwangbo2019anymal,
+  author  = {Hwangbo, Jemin and Lee, Joonho and Dosovitskiy, Alexey and Bellicoso, Dario and Tsounis, Vassilios and Koltun, Vladlen and Hutter, Marco},
+  title   = {Learning agile and dynamic motor skills for legged robots},
+  journal = {Science Robotics},
+  volume  = {4},
+  number  = {26},
+  pages   = {eaau5872},
+  year    = {2019}
+}
+@article{lee2020terrain,
+  author  = {Lee, Joonho and Hwangbo, Jemin and Wellhausen, Lorenz and Koltun, Vladlen and Hutter, Marco},
+  title   = {Learning Quadrupedal Locomotion over Challenging Terrain},
+  journal = {Science Robotics},
+  volume  = {5},
+  number  = {47},
+  year    = {2020},
+  note    = {arXiv:2010.11251}
+}
+@misc{openai2019rubik,
+  author = {{OpenAI} and Akkaya, Ilge and Andrychowicz, Marcin and Chociej, Maciek and Litwin, Mateusz and others},
+  title  = {Solving {Rubik's} Cube with a Robot Hand},
+  year   = {2019},
+  note   = {arXiv:1910.07113}
+}
+@article{kaufmann2023drone,
+  author  = {Kaufmann, Elia and Bauersfeld, Leonard and Loquercio, Antonio and M{\"u}ller, Matthias and Koltun, Vladlen and Scaramuzza, Davide},
+  title   = {Champion-level drone racing using deep reinforcement learning},
+  journal = {Nature},
+  volume  = {620},
+  pages   = {982--987},
+  year    = {2023}
+}
+@article{wurman2022gt,
+  author  = {Wurman, Peter R. and Barrett, Samuel and Kawamoto, Kenta and others},
+  title   = {Outracing champion {Gran Turismo} drivers with deep reinforcement learning},
+  journal = {Nature},
+  volume  = {602},
+  pages   = {223--228},
+  year    = {2022}
+}
+@article{kiran2022survey,
+  author  = {Kiran, B. Ravi and Sobh, Ibrahim and Talpaert, Victor and Mannion, Patrick and Al Sallab, Ahmad A. and Yogamani, Senthil and P{\'e}rez, Patrick},
+  title   = {Deep Reinforcement Learning for Autonomous Driving: A Survey},
+  journal = {IEEE Transactions on Intelligent Transportation Systems},
+  volume  = {23},
+  number  = {6},
+  pages   = {4909--4926},
+  year    = {2022}
+}
+@inproceedings{kendall2019day,
+  author    = {Kendall, Alex and Hawke, Jeffrey and Janz, David and Mazur, Przemyslaw and Reda, Daniele and Allen, John-Mark and Lam, Vinh-Dieu and Bewley, Alex and Shah, Amar},
+  title     = {Learning to Drive in a Day},
+  booktitle = {IEEE International Conference on Robotics and Automation (ICRA)},
+  year      = {2019},
+  note      = {arXiv:1807.00412}
+}
+@article{jiang2024hope,
+  author  = {Jiang, Mingyang and Li, Yueyuan and Zhang, Songan and Chen, Siyuan and Wang, Chunxiang and others},
+  title   = {{HOPE}: A Reinforcement Learning-based Hybrid Policy Path Planner for Diverse Parking Scenarios},
+  journal = {IEEE Transactions on Intelligent Transportation Systems},
+  year    = {2025},
+  note    = {arXiv:2405.20579}
+}
+@article{ghignone2023tcdriver,
+  author  = {Ghignone, Edoardo and Baumann, Nicolas and Boss, Mike and Magno, Michele},
+  title   = {{TC-Driver}: Trajectory Conditioned Driving for Robust Autonomous Racing -- A Reinforcement Learning Approach},
+  journal = {Field Robotics},
+  year    = {2023},
+  note    = {arXiv:2205.09370}
+}
+@article{paden2016survey,
+  author  = {Paden, Brian and {\v{C}}{\'a}p, Michal and Yong, Sze Zheng and Yershov, Dmitry and Frazzoli, Emilio},
+  title   = {A Survey of Motion Planning and Control Techniques for Self-Driving Urban Vehicles},
+  journal = {IEEE Transactions on Intelligent Vehicles},
+  volume  = {1},
+  number  = {1},
+  pages   = {33--55},
+  year    = {2016}
+}
+
+% ---------------------------------------------------------------- simulacion a real y generalizacion
+@inproceedings{tobin2017dr,
+  author    = {Tobin, Josh and Fong, Rachel and Ray, Alex and Schneider, Jonas and Zaremba, Wojciech and Abbeel, Pieter},
+  title     = {Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World},
+  booktitle = {IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  year      = {2017}
+}
+@inproceedings{peng2018dynrand,
+  author    = {Peng, Xue Bin and Andrychowicz, Marcin and Zaremba, Wojciech and Abbeel, Pieter},
+  title     = {Sim-to-Real Transfer of Robotic Control with Dynamics Randomization},
+  booktitle = {IEEE International Conference on Robotics and Automation (ICRA)},
+  year      = {2018},
+  note      = {arXiv:1710.06537}
+}
+@article{muratore2022review,
+  author  = {Muratore, Fabio and Ramos, Fabio and Turk, Greg and Yu, Wenhao and Gienger, Michael and Peters, Jan},
+  title   = {Robot Learning from Randomized Simulations: A Review},
+  journal = {Frontiers in Robotics and AI},
+  year    = {2022}
+}
+@inproceedings{zhao2020sim2real,
+  author    = {Zhao, Wenshuai and Queralta, Jorge Pe{\~n}a and Westerlund, Tomi},
+  title     = {Sim-to-Real Transfer in Deep Reinforcement Learning for Robotics: a Survey},
+  booktitle = {IEEE Symposium Series on Computational Intelligence (SSCI)},
+  year      = {2020}
+}
+@inproceedings{yu2017uposi,
+  author    = {Yu, Wenhao and Tan, Jie and Liu, C. Karen and Turk, Greg},
+  title     = {Preparing for the Unknown: Learning a Universal Policy with Online System Identification},
+  booktitle = {Robotics: Science and Systems (RSS)},
+  year      = {2017},
+  note      = {arXiv:1702.02453}
+}
+@inproceedings{kumar2021rma,
+  author    = {Kumar, Ashish and Fu, Zipeng and Pathak, Deepak and Malik, Jitendra},
+  title     = {{RMA}: Rapid Motor Adaptation for Legged Robots},
+  booktitle = {Robotics: Science and Systems (RSS)},
+  year      = {2021},
+  note      = {arXiv:2107.04034}
+}
+@inproceedings{pinto2018aac,
+  author    = {Pinto, Lerrel and Andrychowicz, Marcin and Welinder, Peter and Zaremba, Wojciech and Abbeel, Pieter},
+  title     = {Asymmetric Actor Critic for Image-Based Robot Learning},
+  booktitle = {Robotics: Science and Systems (RSS)},
+  year      = {2018},
+  note      = {arXiv:1710.06542}
+}
+@article{wiberg2024suspension,
+  author = {Wiberg, Viktor and Wallin, Erik and F{\"a}lldin, Arvid and Semberg, Tobias and Rossander, Morgan and others},
+  title  = {Sim-to-real transfer of active suspension control using deep reinforcement learning},
+  year   = {2024},
+  note   = {arXiv:2306.11171}
+}
+
+% ---------------------------------------------------------------- planificacion con modelo
+@misc{bertsekas2022alphazero,
+  author = {Bertsekas, Dimitri},
+  title  = {Lessons from {AlphaZero} for Optimal, Model Predictive, and Adaptive Control},
+  year   = {2022},
+  note   = {arXiv:2108.10315}
+}
+@misc{ha2018worldmodels,
+  author = {Ha, David and Schmidhuber, J{\"u}rgen},
+  title  = {World Models},
+  year   = {2018},
+  note   = {arXiv:1803.10122}
+}
+@article{hafner2025dreamerv3,
+  author  = {Hafner, Danijar and Pasukonis, Jurgis and Ba, Jimmy and Lillicrap, Timothy},
+  title   = {Mastering Diverse Domains through World Models},
+  journal = {Nature},
+  volume  = {640},
+  year    = {2025},
+  note    = {arXiv:2301.04104}
+}
+@inproceedings{hansen2024tdmpc2,
+  author    = {Hansen, Nicklas and Su, Hao and Wang, Xiaolong},
+  title     = {{TD-MPC2}: Scalable, Robust World Models for Continuous Control},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  note      = {arXiv:2310.16828}
+}
+@article{moerland2023mbrl,
+  author  = {Moerland, Thomas M. and Broekens, Joost and Plaat, Aske and Jonker, Catholijn M.},
+  title   = {Model-based Reinforcement Learning: A Survey},
+  journal = {Foundations and Trends in Machine Learning},
+  volume  = {16},
+  number  = {1},
+  pages   = {1--118},
+  year    = {2023}
+}
+@book{doucet2001smc,
+  editor    = {Doucet, Arnaud and de Freitas, Nando and Gordon, Neil},
+  title     = {Sequential {Monte Carlo} Methods in Practice},
+  publisher = {Springer},
+  year      = {2001}
+}
+@article{gilks2001resamplemove,
+  author  = {Gilks, Walter R. and Berzuini, Carlo},
+  title   = {Following a moving target---{Monte Carlo} inference for dynamic {Bayesian} models},
+  journal = {Journal of the Royal Statistical Society: Series B},
+  volume  = {63},
+  number  = {1},
+  pages   = {127--146},
+  year    = {2001}
+}
+@article{chopin2002ibis,
+  author  = {Chopin, Nicolas},
+  title   = {A sequential particle filter method for static models},
+  journal = {Biometrika},
+  volume  = {89},
+  number  = {3},
+  pages   = {539--552},
+  year    = {2002}
+}
+
+% ---------------------------------------------------------------- agricultura y cambio de calle
+@article{bechar2016agri,
+  author  = {Bechar, Avital and Vigneault, Cl{\'e}ment},
+  title   = {Agricultural robots for field operations: Concepts and components},
+  journal = {Biosystems Engineering},
+  volume  = {149},
+  pages   = {94--111},
+  year    = {2016}
+}
+@misc{duckett2018agri,
+  author = {Duckett, Tom and Pearson, Simon and Blackmore, Simon and Grieve, Bruce and Chen, Wen-Hua and others},
+  title  = {Agricultural Robotics: The Future of Robotic Agriculture},
+  year   = {2018},
+  note   = {arXiv:1806.06762}
+}
+@article{oliveira2021agri,
+  author  = {Oliveira, Luiz F. P. and Moreira, Ant{\'o}nio P. and Silva, Manuel F.},
+  title   = {Advances in Agriculture Robotics: A State-of-the-Art Review and Challenges Ahead},
+  journal = {Robotics},
+  volume  = {10},
+  number  = {2},
+  pages   = {52},
+  year    = {2021}
+}
+@article{bengochea2025twizy,
+  author  = {Bengochea-Guevara, Jos{\'e} M. and Montes, H{\'e}ctor and And{\'u}jar, Dionisio and Barra, Angelo Vincenzo and Conejero, Mar{\'i}a Nuria and Ribeiro, Angela},
+  title   = {Drive-by-wire automation and field validation of a commercial electric vehicle for autonomous crop monitoring},
+  journal = {Smart Agricultural Technology},
+  volume  = {12},
+  pages   = {101530},
+  year    = {2025},
+  doi     = {10.1016/j.atech.2025.101530}
+}
+@inproceedings{pindl2024headland,
+  author    = {Pindl, Lukas and Soitinaho, Riikka and Behr, Patrick and Oksanen, Timo},
+  title     = {Reinforcement Learning for Autonomous Headland Turns},
+  booktitle = {Proceedings of the 21st International Conference on Informatics in Control, Automation and Robotics (ICINCO)},
+  volume    = {1},
+  pages     = {318--325},
+  year      = {2024},
+  doi       = {10.5220/0012944700003822}
+}
+@inproceedings{olcay2023tractor,
+  author    = {Olcay, Ertug and Rui, Xiaoxiang and Wang, Rui},
+  title     = {Headland Turn Automation Concept for Tractor Trailer System with Deep Reinforcement Learning},
+  booktitle = {IEEE International Conference on Automation Science and Engineering (CASE)},
+  year      = {2023},
+  doi       = {10.1109/CASE56687.2023.10260531}
+}
+@article{mier2025headland,
+  author  = {Mier, Gonzalo and Fennema, Rick and Valente, Jo{\~a}o and de Bruin, Sytze},
+  title   = {Continuous Curvature Path Planning for Headland Coverage with Agricultural Robots},
+  journal = {Journal of Field Robotics},
+  volume  = {42},
+  pages   = {641--656},
+  year    = {2025},
+  doi     = {10.1002/rob.22489}
+}
+@article{sabelhaus2013cc,
+  author  = {Sabelhaus, Dirk and R{\"o}ben, Frank and Meyer zu Helligen, Lars Peter and Schulze Lammers, Peter},
+  title   = {Using continuous-curvature paths to generate feasible headland turn manoeuvres},
+  journal = {Biosystems Engineering},
+  volume  = {116},
+  number  = {4},
+  year    = {2013}
+}
+@article{gao2023safflower,
+  author  = {Gao, Guohua and others},
+  title   = {An efficient headland turning navigation system for a safflower picking robot},
+  journal = {Journal of Agricultural Engineering},
+  volume  = {54},
+  number  = {3},
+  year    = {2023}
+}
+@article{wei2025orchard,
+  author  = {Wei, Peng and Peng, Chen and Lu, Wenwu and Zhu, Yuankai and Vougioukas, Stavros and others},
+  title   = {Efficient and Safe Trajectory Planning for Autonomous Agricultural Vehicle Headland Turning in Cluttered Orchard Environments},
+  journal = {IEEE Robotics and Automation Letters},
+  volume  = {10},
+  number  = {3},
+  year    = {2025},
+  note    = {arXiv:2501.10636}
+}
+@article{peng2024headland,
+  author  = {Peng, Chen and Wei, Peng and Fei, Zhenghao and Zhu, Yuankai and Vougioukas, Stavros G.},
+  title   = {Optimization-Based Motion Planning for Autonomous Agricultural Vehicles Turning in Constrained Headlands},
+  journal = {Journal of Field Robotics},
+  volume  = {41},
+  number  = {6},
+  year    = {2024},
+  note    = {arXiv:2308.01117}
+}
+
+% ---------------------------------------------------------------- planificacion geometrica clasica
+@article{dubins1957,
+  author  = {Dubins, Lester E.},
+  title   = {On Curves of Minimal Length with a Constraint on Average Curvature, and with Prescribed Initial and Terminal Positions and Tangents},
+  journal = {American Journal of Mathematics},
+  volume  = {79},
+  number  = {3},
+  year    = {1957}
+}
+@article{reeds1990,
+  author  = {Reeds, J. A. and Shepp, L. A.},
+  title   = {Optimal paths for a car that goes both forwards and backwards},
+  journal = {Pacific Journal of Mathematics},
+  volume  = {145},
+  number  = {2},
+  pages   = {367--393},
+  year    = {1990}
+}
+@article{dolgov2010hybridastar,
+  author  = {Dolgov, Dmitri and Thrun, Sebastian and Montemerlo, Michael and Diebel, James},
+  title   = {Path Planning for Autonomous Vehicles in Unknown Semi-structured Environments},
+  journal = {The International Journal of Robotics Research},
+  volume  = {29},
+  number  = {5},
+  pages   = {485--501},
+  year    = {2010}
+}
+@techreport{coulter1992purepursuit,
+  author      = {Coulter, R. Craig},
+  title       = {Implementation of the Pure Pursuit Path Tracking Algorithm},
+  institution = {Carnegie Mellon University},
+  number      = {CMU-RI-TR-92-01},
+  year        = {1992}
+}
+
+% ---------------------------------------------------------------- estadistica
+@article{mcnemar1947,
+  author  = {McNemar, Quinn},
+  title   = {Note on the sampling error of the difference between correlated proportions or percentages},
+  journal = {Psychometrika},
+  volume  = {12},
+  number  = {2},
+  pages   = {153--157},
+  year    = {1947}
+}
+@article{welch1947,
+  author  = {Welch, B. L.},
+  title   = {The generalization of `{Student's}' problem when several different population variances are involved},
+  journal = {Biometrika},
+  volume  = {34},
+  number  = {1--2},
+  pages   = {28--35},
+  year    = {1947}
+}
+
