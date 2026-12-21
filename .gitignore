@@ -36,3 +36,8 @@ experiments/**/*.pt
 /docs/overleaf/paper/
 /docs/overleaf/paper_original_anotado.pdf
 /docs/overleaf/paper2/
+
+# Internal documents (kept only locally)
+/docs/overleaf/
+/docs/reporting.md
+/notes.md

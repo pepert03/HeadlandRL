@@ -1,6 +1,3 @@
 # Kept in the repository but left out of release archives (GitHub releases, Zenodo)
-docs/reporting.md export-ignore
-docs/overleaf/ export-ignore
-notes.md export-ignore
 cluster/install_key.ps1 export-ignore
 experiments/archive/ export-ignore
