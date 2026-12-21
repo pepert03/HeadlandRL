@@ -1,18 +1,18 @@
-# JEPA v2 con el profesor E_pert (7 parametros): el predictor solo ve la estimacion del
-# vehiculo (no el latente del historial) y predice el latente de las 8 filas siguientes, sin
-# solape. Reducir su error sin etiquetas obliga a corregir la estimacion.
-# F_jepa con profesor E_pert (entrenado con dinamica no modelada, nivel 0,5); el alumno tambien
-# se entrena con ella. Prueba decisiva del paso F: ¿recupera la ventaja de E_pert sobre D_pert?
+# JEPA v2 with teacher E_pert (7 parameters): the predictor sees only the vehicle
+# estimate (not the history latent) and predicts the latent of the next 8 rows, without
+# overlap. Reducing its error without labels forces the estimate to be corrected.
+# F_jepa with teacher E_pert (trained with unmodelled dynamics, level 0.5); the student is also
+# trained with them. Decisive test of step F: does it recover E_pert's advantage over D_pert?
 condition: F_pert_jepa2
 dr_mode: joint
 privileged: true
 unmodeled_level: 0.5
 history_len: 32
 adaptation:
-  teacher: runs/E_pert/seed_{seed}/best_model.zip  # cada semilla de F imita a la misma semilla de E
+  teacher: runs/E_pert/seed_{seed}/best_model.zip  # each F seed imitates the same E seed
   geometry_from_map: true
   jepa_weight: 1.0
-  jepa_mode: bottleneck  # JEPA v2: predice las 8 filas siguientes desde la estimacion
+  jepa_mode: bottleneck  # JEPA v2: predicts the next 8 rows from the estimate
   jepa_horizon: 8
   ema: 0.99
   latent: 32
@@ -36,7 +36,7 @@ env:
   pos_tol: 0.30
   ang_tol_deg: 10.0
   fixed_vehicle: {L: 1.69, delta_max_deg: 26.0, tau_v: 0.3, tau_delta: 0.5, v_max: 0.83}
-  # campos no aleatorizados del cultivo; vinedo y vehiculo vienen de la biblioteca
+  # non-randomised crop fields; vineyard and vehicle come from the library
   fixed_crop: {row_spacing: 2.5, headland_width: 6.0, n_lanes: 1, row_width: 0.5, crop_depth: 5.0, x_margin: 2.0, y_margin_top: 1.0}
   reward: {w_progress: 0.0, w_ref_progress: 3.0, w_gear_switch: 2.0, w_angle: 0.0, w_time: 0.1, w_smooth: 0.005, success_bonus: 100.0, collision_penalty: -10.0, zone_bonus: 10.0, zone_pos: 1.0, zone_ang_deg: 45.0}
 

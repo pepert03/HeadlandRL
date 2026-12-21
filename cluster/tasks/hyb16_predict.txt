@@ -1,0 +1,1 @@
+$UVRUN python experiments/16_hybrid_model/predict.py --base runs/model16/base.npz --level 2.0 > runs/model16/predict_x2.txt 2>&1; $UVRUN python experiments/16_hybrid_model/predict.py --base runs/model16/base.npz --level 1.0 > runs/model16/predict_x1.txt 2>&1

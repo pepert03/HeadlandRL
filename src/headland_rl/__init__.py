@@ -1,4 +1,8 @@
-"""HeadlandRL: entorno parametrizable de cambio de calle para RL."""
+"""HeadlandRL: parameterisable headland-turn environment for RL."""
+from . import legacy as _legacy
+
+_legacy.install()  # former module paths, for checkpoints saved before the translation
+
 from .envs.headland_env import HeadlandTurnEnv
 from .envs.params import CropParams, DomainRanges, EpisodeParams, VehicleParams
 from .envs.randomization import DRMode, EvalRegime
@@ -13,7 +17,7 @@ __all__ = [
     "EvalRegime",
 ]
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 try:
     import gymnasium as gym

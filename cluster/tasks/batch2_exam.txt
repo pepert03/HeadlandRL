@@ -1,0 +1,4 @@
+bash experiments/11_robustness/exam.sh $W "level0 base level1 both" "plan=lazy05@lazy=0.05"
+bash experiments/11_robustness/exam.sh $W "level0 base level1 both" "plan=bulb@segments=5:w_switch=0.03:begin=1"
+bash experiments/11_robustness/exam.sh $W "level0 base level1 both" "plan=guard05@own=$(cat runs/distilled/d64/chosen.txt):lazy=0.05"
+EVAL=data/eval/eval_set_v2_walls6.json ROOT=runs/zs/walls6 bash experiments/11_robustness/exam.sh $W "base" "plan=bulb@segments=5:w_switch=0.03:begin=1"

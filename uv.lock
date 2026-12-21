@@ -660,7 +660,7 @@ wheels = [
 
 [[package]]
 name = "headland-rl"
-version = "0.1.0"
+version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "gymnasium" },
@@ -676,6 +676,10 @@ dependencies = [
 dev = [
     { name = "pytest" },
 ]
+physics = [
+    { name = "mujoco", version = "3.17.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "mujoco", version = "4.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+]
 train = [
     { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
@@ -690,7 +694,7 @@ train = [
 dev = [
     { name = "pytest" },
 ]
-fisica = [
+physics = [
     { name = "mujoco", version = "3.17.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "mujoco", version = "4.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
@@ -709,6 +713,7 @@ train = [
 requires-dist = [
     { name = "gymnasium", specifier = ">=0.29" },
     { name = "matplotlib", specifier = ">=3.7" },
+    { name = "mujoco", marker = "extra == 'physics'", specifier = ">=3.1" },
     { name = "numpy", specifier = ">=1.24" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0" },
     { name = "pyyaml", specifier = ">=6.0" },
@@ -718,11 +723,11 @@ requires-dist = [
     { name = "torch", marker = "(sys_platform == 'linux' and extra == 'train') or (sys_platform == 'win32' and extra == 'train')", specifier = ">=2.0", index = "https://download.pytorch.org/whl/cpu" },
     { name = "torch", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'train'", specifier = ">=2.0" },
 ]
-provides-extras = ["train", "dev"]
+provides-extras = ["train", "physics", "dev"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=7.0" }]
-fisica = [{ name = "mujoco", specifier = ">=3.1" }]
+physics = [{ name = "mujoco", specifier = ">=3.1" }]
 train = [
     { name = "scipy", specifier = ">=1.10" },
     { name = "stable-baselines3", specifier = ">=2.0" },

@@ -1,4 +1,4 @@
-"""Geometria de la maniobra: poses de inicio/goal, colisiones y factibilidad."""
+"""Manoeuvre geometry: start/goal poses, collisions and feasibility."""
 from __future__ import annotations
 
 import math
@@ -10,72 +10,72 @@ from .params import EpisodeParams
 
 
 def wrap_angle(a: float) -> float:
-    """Envuelve un angulo a [-pi, pi]."""
+    """Wraps an angle to [-pi, pi]."""
     return (a + math.pi) % (2.0 * math.pi) - math.pi
 
 
-def tan_fin(crop) -> float:
-    """Tangente del angulo del fin de calle (0.0 si las filas acaban todas a la misma altura).
+def row_end_tan(crop) -> float:
+    """Tangent of the row-end angle (0.0 if all rows end at the same height).
 
-    Con fin de calle oblicuo, la fila cuyo centro esta en x acaba en y = x * tan_fin: las filas acaban
-    escalonadas a lo largo de una recta que pasa por la salida, (0, 0)."""
+    With an oblique row end, the row whose centre is at x ends at y = x * row_end_tan: the rows end
+    staggered along a straight line through the start, (0, 0)."""
     a = getattr(crop, "end_angle_deg", 0.0)
     return math.tan(math.radians(a)) if a else 0.0
 
 
-def limite_cabecera(px, crop):
-    """Altura (y) del borde exterior de la zona valida, cabecera mas margen, en la abscisa px.
+def headland_limit(px, crop):
+    """Height (y) of the outer edge of the valid zone, headland plus margin, at abscissa px.
 
-    Lo de siempre: paralelo al fin de calle. Con `borde_angle_deg` (cabecera en cuna, experimento 30) el borde
-    gira alrededor de su punto a media maniobra."""
-    tb = tan_fin(crop)
-    alto = (crop.headland_width + crop.y_margin_top) * math.sqrt(1.0 + tb * tb)
-    g = getattr(crop, "borde_angle_deg", None)
+    The usual case: parallel to the row end. With `edge_angle_deg` (wedge-shaped headland, experiment 30) the
+    edge rotates about its mid-manoeuvre point."""
+    tb = row_end_tan(crop)
+    height = (crop.headland_width + crop.y_margin_top) * math.sqrt(1.0 + tb * tb)
+    g = getattr(crop, "edge_angle_deg", None)
     if g is None:
-        return px * tb + alto
+        return px * tb + height
     xm = 0.5 * crop.n_lanes * crop.row_spacing
-    return xm * tb + alto + (px - xm) * math.tan(math.radians(g))
+    return xm * tb + height + (px - xm) * math.tan(math.radians(g))
 
 
-def ocupado(px: np.ndarray, py: np.ndarray, crop) -> np.ndarray:
-    """Que puntos estan ocupados, como los veria un sensor (experimento 30): las filas, las paredes laterales y
-    el borde exterior de la cabecera. Coincide con `check_footprint_collision` salvo en el fondo del cultivo:
-    alli el simulador corta (`crop_depth`), pero no hay nada fisico; las filas siguen."""
+def is_occupied(px: np.ndarray, py: np.ndarray, crop) -> np.ndarray:
+    """Which points are occupied, as a sensor would see them (experiment 30): the rows, the side walls and
+    the outer edge of the headland. Matches `check_footprint_collision` except at the far end of the crop:
+    the simulator cuts off there (`crop_depth`), but there is nothing physical; the rows continue."""
     s = crop.row_spacing
     x_goal = crop.n_lanes * s
-    fuera = (py > limite_cabecera(px, crop)) | (px < -crop.x_margin) | (px > x_goal + crop.x_margin)
+    outside = (py > headland_limit(px, crop)) | (px < -crop.x_margin) | (px > x_goal + crop.x_margin)
     d_center = np.abs(px - np.round(px / s) * s)
-    fila = (np.floor(px / s) + 0.5) * s  # centro de la fila mas cercana a cada punto
-    return fuera | ((py < fila * tan_fin(crop)) & (d_center > (s - crop.row_width) / 2.0))
+    row = (np.floor(px / s) + 0.5) * s  # centre of the row nearest to each point
+    return outside | ((py < row * row_end_tan(crop)) & (d_center > (s - crop.row_width) / 2.0))
 
 
 def start_pose(params: EpisodeParams) -> np.ndarray:
-    """Pose inicial: salida de la calle origen, mirando a cabecera (+y).
+    """Initial pose: exit of the start lane, facing the headland (+y).
 
-    Calle origen en x=0, linea de cultivo en y=0.
-    Retorna [x, y, theta] con theta=pi/2.
+    Start lane at x=0, crop line at y=0.
+    Returns [x, y, theta] with theta=pi/2.
     """
     return np.array([0.0, 0.0, math.pi / 2.0], dtype=np.float64)
 
 
 def goal_pose(params: EpisodeParams) -> np.ndarray:
-    """Pose objetivo: entrada de la calle destino, mirando al cultivo (-y). Con fin de calle oblicuo, la
-    entrada esta sobre la linea en la que acaban las filas."""
+    """Goal pose: entrance of the target lane, facing the crop (-y). With an oblique row end, the
+    entrance lies on the line where the rows end."""
     x_goal = params.crop.n_lanes * params.crop.row_spacing
-    return np.array([x_goal, x_goal * tan_fin(params.crop), -math.pi / 2.0], dtype=np.float64)
+    return np.array([x_goal, x_goal * row_end_tan(params.crop), -math.pi / 2.0], dtype=np.float64)
 
 
 def pose_errors(
     pose: np.ndarray, goal: np.ndarray
 ) -> tuple[float, float]:
-    """Retorna (distancia euclidea [m], error angular absoluto [rad])."""
+    """Returns (Euclidean distance [m], absolute angular error [rad])."""
     dpos = float(np.hypot(pose[0] - goal[0], pose[1] - goal[1]))
     dtheta = abs(wrap_angle(float(pose[2]) - float(goal[2])))
     return dpos, dtheta
 
 
 def nearest_alley_distance(x: float, row_spacing: float) -> float:
-    """Distancia lateral al centro de la calle (alley) mas cercana."""
+    """Lateral distance to the centre of the nearest alley."""
     k = round(x / row_spacing)
     return abs(x - k * row_spacing)
 
@@ -85,22 +85,22 @@ def in_crop_zone(y: float) -> bool:
 
 
 def check_collision(x: float, y: float, params: EpisodeParams) -> tuple[bool, str]:
-    """Comprueba colision / salida de zona valida.
+    """Checks for collision / leaving the valid zone.
 
-    Modelo v0 (simple y documentado):
-    - Zona de cabecera 0 <= y <= H: libre, salvo limites exteriores
-      x en [-x_margin, x_goal + x_margin], y <= H + y_margin_top.
-    - Zona de cultivo y en [-crop_depth, 0): solo es libre el pasillo
-      alrededor del centro de cada calle. Fuera del pasillo => colision
-      con la fila de vinas.
-    - Fuera de esos rangos => salida de zona valida ("out_of_bounds").
+    v0 model (simple and documented):
+    - Headland zone 0 <= y <= H: free, except for the outer limits
+      x in [-x_margin, x_goal + x_margin], y <= H + y_margin_top.
+    - Crop zone y in [-crop_depth, 0): only the corridor around the
+      centre of each alley is free. Outside the corridor => collision
+      with the vine row.
+    - Outside those ranges => left the valid zone ("out_of_bounds").
 
-    Retorna (colision: bool, motivo: str).
+    Returns (collision: bool, reason: str).
     """
     crop = params.crop
     x_goal = crop.n_lanes * crop.row_spacing
 
-    # Limite exterior general
+    # General outer limit
     if y > crop.headland_width + crop.y_margin_top:
         return True, "out_of_bounds_top"
     if y < -crop.crop_depth:
@@ -108,11 +108,11 @@ def check_collision(x: float, y: float, params: EpisodeParams) -> tuple[bool, st
     if x < -crop.x_margin or x > x_goal + crop.x_margin:
         return True, "out_of_bounds_side"
 
-    # Cabecera: todo libre dentro de los limites
+    # Headland: everything free within the limits
     if y >= 0.0:
         return False, ""
 
-    # Cultivo: solo pasillos
+    # Crop: corridors only
     free_half = (crop.row_spacing - crop.row_width) / 2.0
     if nearest_alley_distance(x, crop.row_spacing) > free_half:
         return True, "vine_row"
@@ -123,7 +123,7 @@ def check_collision(x: float, y: float, params: EpisodeParams) -> tuple[bool, st
 def _footprint_local(
     L: float, front_overhang: float, rear_overhang: float, width: float, ds: float
 ) -> np.ndarray:
-    """Perimetro de la huella en ejes del vehiculo (cacheado por geometria)."""
+    """Footprint perimeter in vehicle axes (cached by geometry)."""
     xr, xf = -rear_overhang, L + front_overhang
     hw = width / 2.0
     corners = np.array([[xr, -hw], [xf, -hw], [xf, hw], [xr, hw], [xr, -hw]])
@@ -140,12 +140,12 @@ def _footprint_local(
 def footprint_points(
     x: float, y: float, th: float, params: EpisodeParams, ds: float = 0.05
 ) -> np.ndarray:
-    """Puntos del perimetro de la huella del vehiculo (N, 2).
+    """Points on the perimeter of the vehicle footprint (N, 2).
 
-    (x, y, th) es la pose del eje trasero. Basta muestrear el perimetro:
-    las filas de vinas son franjas que llegan hasta y=0 desde el fondo del
-    cultivo, asi que si cortan el rectangulo cortan tambien su borde.
-    `ds` debe ser menor que row_width para no saltarse una fila.
+    (x, y, th) is the rear-axle pose. Sampling the perimeter is enough:
+    the vine rows are strips that reach y=0 from the far end of the crop,
+    so if they cut the rectangle they also cut its edge.
+    `ds` must be smaller than row_width so that no row is skipped.
     """
     veh = params.vehicle
     local = _footprint_local(veh.L, veh.front_overhang, veh.rear_overhang, veh.width, ds)
@@ -159,28 +159,28 @@ def footprint_points(
 def check_footprint_collision(
     x: float, y: float, th: float, params: EpisodeParams, pts: np.ndarray | None = None
 ) -> tuple[bool, str]:
-    """Como `check_collision`, pero para toda la huella del vehiculo.
+    """Like `check_collision`, but for the whole vehicle footprint.
 
-    `pts` permite reutilizar los puntos de `footprint_points` ya calculados.
+    `pts` allows reusing points already computed by `footprint_points`.
     """
     if pts is None:
         pts = footprint_points(x, y, th, params)
     crop = params.crop
     x_goal = crop.n_lanes * crop.row_spacing
     px, py = pts[:, 0], pts[:, 1]
-    tb = tan_fin(crop)
-    cuna = getattr(crop, "borde_angle_deg", None) is not None
-    if tb or cuna:
-        # Fin de calle oblicuo. `rel` es la altura de cada punto sobre la linea de fin de calle; el borde
-        # exterior de la cabecera es paralelo a ella, a `headland_width` medido en perpendicular (salvo en la
-        # cabecera en cuna, `limite_cabecera`). Cada fila acaba a la altura de esa linea en su propio centro
-        # (filas escalonadas).
+    tb = row_end_tan(crop)
+    wedge = getattr(crop, "edge_angle_deg", None) is not None
+    if tb or wedge:
+        # Oblique row end. `rel` is the height of each point above the row-end line; the outer headland
+        # edge is parallel to it, `headland_width` away measured perpendicularly (except for the wedge-shaped
+        # headland, `headland_limit`). Each row ends at the height of that line at its own centre
+        # (staggered rows).
         rel = py - px * tb
-        if cuna:
-            arriba = py > limite_cabecera(px, crop)
-        else:  # la cuenta de siempre, tal cual (los examenes ya pasados no cambian ni en el ultimo decimal)
-            arriba = rel > (crop.headland_width + crop.y_margin_top) * math.sqrt(1.0 + tb * tb)
-        if arriba.any():
+        if wedge:
+            above = py > headland_limit(px, crop)
+        else:  # the usual computation, unchanged (past evaluations do not change even in the last decimal)
+            above = rel > (crop.headland_width + crop.y_margin_top) * math.sqrt(1.0 + tb * tb)
+        if above.any():
             return True, "out_of_bounds_top"
         if (rel < -crop.crop_depth).any():
             return True, "out_of_bounds_bottom"
@@ -188,8 +188,8 @@ def check_footprint_collision(
             return True, "out_of_bounds_side"
         s = crop.row_spacing
         d_center = np.abs(px - np.round(px / s) * s)
-        fila = (np.floor(px / s) + 0.5) * s  # centro de la fila mas cercana a cada punto
-        if ((py < fila * tb) & (d_center > (s - crop.row_width) / 2.0)).any():
+        row = (np.floor(px / s) + 0.5) * s  # centre of the row nearest to each point
+        if ((py < row * tb) & (d_center > (s - crop.row_width) / 2.0)).any():
             return True, "vine_row"
         return False, ""
     if (py > crop.headland_width + crop.y_margin_top).any():
@@ -208,12 +208,12 @@ def check_footprint_collision(
 def footprint_min_row_distance(
     x: float, y: float, th: float, params: EpisodeParams, pts: np.ndarray | None = None
 ) -> float:
-    """Holgura lateral minima de la huella a las filas (inf si no esta en cultivo)."""
+    """Minimum lateral clearance from the footprint to the rows (inf if not in the crop)."""
     if pts is None:
         pts = footprint_points(x, y, th, params)
     crop = params.crop
-    tb = tan_fin(crop)
-    if tb:  # fin de calle oblicuo: junto a una fila = por debajo de donde acaba esa fila
+    tb = row_end_tan(crop)
+    if tb:  # oblique row end: next to a row = below where that row ends
         in_crop = pts[:, 1] < (np.floor(pts[:, 0] / crop.row_spacing) + 0.5) * crop.row_spacing * tb
     else:
         in_crop = pts[:, 1] < 0.0
@@ -226,10 +226,10 @@ def footprint_min_row_distance(
 
 
 def min_distance_to_rows(x: float, params: EpisodeParams) -> float:
-    """Distancia lateral al borde de fila de vinas mas cercano (>=0).
+    """Lateral distance to the nearest vine-row edge (>=0).
 
-    Solo tiene sentido en zona de cultivo; en cabecera retorna inf.
-    Util para la metrica 'distancia minima a filas'.
+    Only meaningful in the crop zone; in the headland it returns inf.
+    Useful for the 'minimum distance to rows' metric.
     """
     crop = params.crop
     free_half = (crop.row_spacing - crop.row_width) / 2.0
@@ -238,20 +238,20 @@ def min_distance_to_rows(x: float, params: EpisodeParams) -> float:
 
 
 def feasibility_margin(params: EpisodeParams) -> float:
-    """Margen de factibilidad geometrica (adimensional, v0).
+    """Geometric feasibility margin (dimensionless, v0).
 
-    Compara la anchura de cabecera con el diametro minimo de giro
-    necesario para un desplazamiento lateral de `n_lanes * spacing`.
-    Regla simple: hacen falta ~2*R_min para un giro en U cerrada de
-    una calle; para n calles, el requisito lateral es n*spacing.
+    Compares the headland width with the minimum turning diameter
+    needed for a lateral offset of `n_lanes * spacing`.
+    Simple rule: ~2*R_min is needed for a tight U-turn into the adjacent
+    lane; for n lanes, the lateral requirement is n*spacing.
 
-    margen = H / (2 * R_min + n_lanes * spacing * 0.0) ... version simple:
-    margen = H / (2*R_min). < 1 sugiere maniobra al limite/imposible
-    en un solo arco (requeriria marcha atras o mas espacio).
+    margin = H / (2 * R_min + n_lanes * spacing * 0.0) ... simple version:
+    margin = H / (2*R_min). < 1 suggests a borderline/impossible manoeuvre
+    in a single arc (it would need reversing or more space).
 
-    Es solo un indicador para el regimen 'frontera de factibilidad';
-    la deteccion rigurosa de factibilidad (Dubins) llegara con el
-    baseline clasico (fase 6).
+    It is only an indicator for the 'feasibility edge' regime; rigorous
+    feasibility detection (Dubins) comes with the classical baseline
+    (phase 6).
     """
     r_min = params.vehicle.r_min
     if r_min <= 0:
@@ -260,8 +260,8 @@ def feasibility_margin(params: EpisodeParams) -> float:
 
 
 def is_likely_infeasible(params: EpisodeParams) -> bool:
-    """Heuristico v0: cabecera estrecha + radio grande + salto largo."""
+    """v0 heuristic: narrow headland + large radius + long jump."""
     r_min = params.vehicle.r_min
     lateral = params.crop.n_lanes * params.crop.row_spacing
-    # Si el diametro minimo supera claramente el espacio + desplazamiento
+    # If the minimum diameter clearly exceeds the space + offset
     return params.crop.headland_width < (r_min * 1.2) and lateral > r_min

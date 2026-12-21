@@ -1,0 +1,1 @@
+EVAL=data/eval/eval_set_v12.json ROOT=runs/final36 SEED=2 bash experiments/11_robustness/exam.sh $W "mjr mjb mjl mjlr" "oracle=E_pert_mj30"

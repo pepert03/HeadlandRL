@@ -11,10 +11,10 @@ wandb/
 .vscode/
 .DS_Store
 
-# Copias de seguridad sueltas
-/headlandrl.zip
+# Stray archives in the root (backups, document bundles)
+/*.zip
 
-# Auxiliares de LaTeX (report/)
+# LaTeX auxiliary files (report/)
 *.aux
 *.log
 *.fls
@@ -23,11 +23,16 @@ wandb/
 *.out
 *.toc
 
-# Documentos del TFM (propuesta, anexo, documentos de la tutora): no se publican
+# Master's thesis documents (proposal, annex, supervisor's documents): not published
 /report/
-# PDFs e imagenes sueltos en la raiz (articulos, guias)
+# Stray PDFs and images in the root (papers, guides)
 /*.pdf
 /*.jpg
 
-# Pesos de modelos dentro de los resultados de experimentos (como runs/)
+# Model weights inside experiment results (like runs/)
 experiments/**/*.pt
+
+# Paper drafts and annotated copies kept only locally
+/docs/overleaf/paper/
+/docs/overleaf/paper_original_anotado.pdf
+/docs/overleaf/paper2/

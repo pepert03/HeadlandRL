@@ -6,7 +6,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from headland_rl.envs.headland_env import HeadlandTurnEnv
-from headland_rl.envs.randomization import DRMode
 
 
 def test_reset_step_shapes():
@@ -36,7 +35,7 @@ def test_dr_modes_change_params():
         env.reset(seed=s)
         p = env.get_params()
         seen.add((round(p.crop.row_spacing, 3), round(p.vehicle.L, 3)))
-    assert len(seen) > 1, "joint deberia variar params entre episodios"
+    assert len(seen) > 1, "joint should vary params between episodes"
 
     env_f = HeadlandTurnEnv(dr_mode="fixed")
     env_f.reset(seed=0)
@@ -51,7 +50,7 @@ def test_action_clipped_to_episode_delta_max():
     env = HeadlandTurnEnv(dr_mode="fixed")
     env.reset(seed=0)
     d_abs = math.radians(35.0)
-    # accion al limite del espacio debe recortarse al delta_max del episodio (26 deg Twizy)
+    # an action at the edge of the space must be clipped to the episode's delta_max (26 deg Twizy)
     obs, *_ = env.step([2.0, d_abs])
     assert abs(env._state[4]) <= env.get_params().vehicle.delta_max + 1e-9
 
@@ -59,9 +58,9 @@ def test_action_clipped_to_episode_delta_max():
 def test_collision_in_vines():
     env = HeadlandTurnEnv(dr_mode="fixed")
     env.reset(seed=0)
-    # Teletransporte manual a mitad de una fila de vinas (entre calles)
+    # Manual teleport into the middle of a vine row (between lanes)
     p = env.get_params()
-    env._state[0] = p.crop.row_spacing / 2.0  # entre calle 0 y calle 1
+    env._state[0] = p.crop.row_spacing / 2.0  # between lane 0 and lane 1
     env._state[1] = -1.0
     _, _, term, _, info = env.step([0.0, 0.0])
     assert info["collided"] and term
@@ -73,8 +72,8 @@ def test_footprint_collides_where_point_does_not():
     env = HeadlandTurnEnv(dr_mode="fixed")
     env.reset(seed=0)
     p = env.get_params()
-    # Eje trasero 0.5 m desplazado del centro de la calle: el punto cabe
-    # (holgura 1.0 m) pero el chasis de 1.23 m roza la fila.
+    # Rear axle 0.5 m off the lane centre: the point fits
+    # (1.0 m clearance) but the 1.23 m chassis grazes the row.
     assert not check_collision(0.5, -1.0, p)[0]
     assert check_footprint_collision(0.5, -1.0, math.pi / 2, p)[0]
     assert not check_footprint_collision(0.0, -1.0, math.pi / 2, p)[0]
@@ -83,7 +82,7 @@ def test_footprint_collides_where_point_does_not():
 def test_gear_switch_requires_stop_and_delay():
     env = HeadlandTurnEnv(dr_mode="fixed")
     env.reset(seed=0)
-    for _ in range(40):  # coger velocidad hacia delante
+    for _ in range(40):  # build up forward speed
         env.step([0.8, 0.0])
     assert env._state[3] > 0.5
     steps_to_reverse = 0
@@ -92,7 +91,7 @@ def test_gear_switch_requires_stop_and_delay():
         steps_to_reverse += 1
         assert not term
         assert steps_to_reverse < 200
-    # frenar (~1 s) + gear_switch_time (1 s) a dt=0.05
+    # braking (~1 s) + gear_switch_time (1 s) at dt=0.05
     t_switch = env.get_params().vehicle.gear_switch_time
     assert steps_to_reverse * env.dt > t_switch
     assert info["gear_switches"] == 1
@@ -111,9 +110,9 @@ def test_min_gear_time_delays_switch():
                 assert n < 400
             return n * env.dt
 
-        # al empezar el episodio (parado) puede engranar marcha atras sin esperar el minimo
+        # at the start of the episode (stopped) it can engage reverse without waiting for the minimum
         first = until(-1, -0.3)
-        # justo despues de engranarla, volver a adelante si debe esperar el minimo
+        # right after engaging it, switching back to forward does have to wait for the minimum
         return first, until(1, 0.3)
 
     (f0, b0), (f5, b5) = switch_times(0.0), switch_times(5.0)
@@ -127,13 +126,13 @@ def test_steer_rate_mode_limits_steering_speed():
     assert obs.shape == (20,) and env.observation_space.shape == (20,)
     assert obs[-1] == 0.0
     hi = env.action_space.high[1]
-    for k in range(1, 4):  # volante a tope: solo avanza 30 grados/s
+    for k in range(1, 4):  # full steering command: it only advances at 30 degrees/s
         obs, *_ = env.step([0.2, hi])
         assert math.isclose(obs[-1], math.radians(30.0) * env.dt * k, rel_tol=1e-5)
-    for _ in range(3):  # accion 0: mantiene la orden
+    for _ in range(3):  # action 0: holds the command
         obs2, *_ = env.step([0.2, 0.0])
     assert math.isclose(obs2[-1], obs[-1], rel_tol=1e-6)
-    for _ in range(100):  # nunca pasa del giro maximo del vehiculo
+    for _ in range(100):  # never exceeds the vehicle's maximum steering
         obs3, *_ = env.step([0.0, hi])
     assert obs3[-1] <= env.params.vehicle.delta_max + 1e-6
 
@@ -144,7 +143,7 @@ def test_ref_progress_counts_reverse_segment():
     ref = np.load(Path(__file__).resolve().parents[1] / "data/references/reference_A.npy")
     env = HeadlandTurnEnv(dr_mode="fixed", reference_poses=ref, w_ref_progress=1.0)
     env.reset(seed=0)
-    assert (env._ref_dir == -1).any(), "la referencia A tiene un tramo marcha atras"
+    assert (env._ref_dir == -1).any(), "reference A has a reversing segment"
     total, rev = 0.0, 0.0
     for i, pose in enumerate(ref[1:], start=1):
         env._state[:3] = pose
@@ -152,7 +151,7 @@ def test_ref_progress_counts_reverse_segment():
         total += p
         if env._ref_dir[i - 1] < 0:
             rev += p
-    assert rev > 0.5  # el tramo atras suma, no resta
+    assert rev > 0.5  # the reversing segment adds, it does not subtract
     assert abs(total - (len(ref) - 1) * env._ref_ds) < 0.5
 
 
@@ -170,16 +169,16 @@ def test_normalized_actions_mapping():
 
 
 def test_ref_planes_replace_library_guide():
-    """Con ref_planes, el camino guia de cada escenario es su plan con margen (si lo hay)."""
+    """With ref_plans, each scenario's guide path is its plan with margin (if there is one)."""
     import pytest
 
     root = Path(__file__).resolve().parents[1]
-    lib, planes = root / "data/libraries/joint_v1.npz", root / "data/libraries/joint_v1_planes.npz"
-    if not (lib.exists() and planes.exists()):
-        pytest.skip("faltan la biblioteca o sus planes con margen")
-    d = np.load(planes)
-    off = d["offsets"]
-    env = HeadlandTurnEnv(dr_mode="joint", privileged=True, scenario_library=str(lib), ref_planes=str(planes))
+    lib, plans = root / "data/libraries/joint_v1.npz", root / "data/libraries/joint_v1_plans.npz"
+    if not (lib.exists() and plans.exists()):
+        pytest.skip("library or its plans with margin missing")
+    d = np.load(plans)
+    offsets = d["offsets"]
+    env = HeadlandTurnEnv(dr_mode="joint", privileged=True, scenario_library=str(lib), ref_plans=str(plans))
     base = HeadlandTurnEnv(dr_mode="joint", privileged=True, scenario_library=str(lib))
     seen_plan = False
     for seed in range(20):
@@ -187,9 +186,9 @@ def test_ref_planes_replace_library_guide():
         base.reset(seed=seed)
         i = env._scenario_idx
         assert i == base._scenario_idx
-        if off[i + 1] - off[i] > 1:
-            np.testing.assert_allclose(env._ref_override, d["poses"][off[i]:off[i + 1]])
-            # el plan empieza donde empieza el episodio
+        if offsets[i + 1] - offsets[i] > 1:
+            np.testing.assert_allclose(env._ref_override, d["poses"][offsets[i]:offsets[i + 1]])
+            # the plan starts where the episode starts
             np.testing.assert_allclose(env._ref_override[0, :2], env._state[:2], atol=1e-4)
             seen_plan = True
         else:

@@ -1,0 +1,5 @@
+EVAL=data/eval/dev_set_v2.json ROOT=runs/model16 bash experiments/11_robustness/exam.sh $W base "oct=inc@res_samples=1"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/model16 bash experiments/11_robustness/exam.sh $W held_out "oct=inc@res_samples=1"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/model16 bash experiments/11_robustness/exam.sh $W held_out15 "oct=inc@res_samples=1"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/model16 bash experiments/11_robustness/exam.sh $W held_out2 "oct=inc@res_samples=1"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/model16 bash experiments/11_robustness/exam.sh $W both "oct=inc@res_samples=1"

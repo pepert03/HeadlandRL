@@ -1,4 +1,4 @@
-"""Sonda: dibuja trayectorias estocasticas del modelo actual (diagnostico)."""
+"""Probe: plots stochastic trajectories of the current model (diagnostic)."""
 import sys
 from pathlib import Path
 

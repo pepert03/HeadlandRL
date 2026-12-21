@@ -1,25 +1,25 @@
-# Experimento 32: como train_lat_mj_c6.yaml, con el premio sin camino guia de Hybrid A*: en lugar de premiar el
-# avance por el camino guia (w_ref_progress), premia acercarse a la meta en linea recta (w_progress), con el
-# mismo peso. Lo demas del premio no cambia (llegar, zona de la meta, chocar, tiempo, cambios de marcha).
-# Experimento 23: como train_lat_mj.yaml, con una biblioteca de entrenamiento que salta de 1 a 6 calles
-# (joint_c6_v1; la de siempre, de 1 a 4). Nada mas cambia; el examen sigue usando train_lat_mj.yaml.
-# Experimento 21: modelo del mundo latente con valor (TD-MPC2 pequeno) entrenado en MuJoCo.
-# El entorno es el de E_pert (misma biblioteca, recompensa y observacion con los 7 parametros reales), movido
-# con MuJoCo y con el terreno sorteado en cada episodio entre el nivel 0 y el 2. Lo usa
-# experiments/21_latente/entrenar.py (no scripts/train.py) y los examenes de lat_plan y lat_pi.
+# Experiment 32: as train_lat_mj_c6.yaml, with the reward without the Hybrid A* guide path: instead of rewarding
+# progress along the guide path (w_ref_progress), it rewards getting closer to the goal in a straight line (w_progress), with the
+# same weight. The rest of the reward is unchanged (arrival, goal zone, collision, time, gear changes).
+# Experiment 23: as train_lat_mj.yaml, with a training library that jumps 1 to 6 lanes
+# (joint_c6_v1; the usual one jumps 1 to 4). Nothing else changes; the exam still uses train_lat_mj.yaml.
+# Experiment 21: latent world model with a value function (small TD-MPC2) trained in MuJoCo.
+# The environment is that of E_pert (same library, reward and observation with the 7 true parameters), driven
+# by MuJoCo with the terrain drawn each episode between level 0 and level 2. Used by
+# experiments/21_latent/train_latent.py (not scripts/train.py) and by the lat_plan and lat_pi exams.
 condition: lat_mj_c6e
-fisica: mujoco
-terreno_rango: [0.0, 2.0]
+physics: mujoco
+terrain_range: [0.0, 2.0]
 dr_mode: joint
 privileged: true
 unmodeled_level: 0.5
 n_envs: 8
 vec_env: subproc
-# mismos pasos que B, C y D
+# same steps as B, C and D
 total_timesteps: 10000000
-# Curriculum adaptativo en las dos direcciones: si el exito desde la frontera
-# se queda < 10 % durante 5 mediciones, retrocede un paso (en A, 1 de 5
-# semillas se atasco a mitad de maniobra y olvido lo aprendido).
+# Curriculum adaptive in both directions: if success from the frontier
+# stays < 10 % for 5 measurements, it steps back once (in A, 1 of 5
+# seeds got stuck mid-manoeuvre and forgot what it had learned).
 curriculum: {mode: adaptive, step: 0.025, threshold: 0.6, min_episodes: 100, back_threshold: 0.1, patience: 5}
 eval_freq: 10000
 n_eval_episodes: 20
@@ -31,12 +31,12 @@ env:
   pos_tol: 0.30
   ang_tol_deg: 10.0
   fixed_vehicle: {L: 1.69, delta_max_deg: 26.0, tau_v: 0.3, tau_delta: 0.5, v_max: 0.83}
-  # campos no aleatorizados del cultivo; vinedo y vehiculo vienen de la biblioteca
+  # non-randomised crop fields; vineyard and vehicle come from the library
   fixed_crop: {row_spacing: 2.5, headland_width: 6.0, n_lanes: 1, row_width: 0.5, crop_depth: 5.0, x_margin: 2.0, y_margin_top: 1.0}
   reward: {w_progress: 3.0, w_ref_progress: 0.0, w_gear_switch: 2.0, w_angle: 0.0, w_time: 0.1, w_smooth: 0.005, success_bonus: 100.0, collision_penalty: -10.0, zone_bonus: 10.0, zone_pos: 1.0, zone_ang_deg: 45.0}
 
-# Vinedos y vehiculos de entrenamiento con su camino guia (scripts/build_scenario_library.py
-# --mode joint). En cada episodio se elige uno; D y E usan la misma.
+# Training vineyards and vehicles with their guide path (scripts/build_scenario_library.py
+# --mode joint). One is picked each episode; D and E use the same one.
 scenario_library: data/libraries/joint_c6_v1.npz
 
 ppo:

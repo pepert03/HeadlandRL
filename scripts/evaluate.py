@@ -1,9 +1,9 @@
-"""Evaluacion de una politica entrenada (metricas principales del protocolo, §6).
+"""Evaluation of a trained policy (main metrics of the protocol, §6).
 
-Uso:
+Usage:
   uv run python scripts/evaluate.py --model runs/A/seed_0/ppo_final.zip --episodes 100
   uv run python scripts/evaluate.py --model runs/A/seed_0/best_model.zip --dr-mode fixed --stochastic
-Guarda CSV por episodio + resumen JSON junto al modelo (o en --outdir).
+Saves a per-episode CSV + JSON summary next to the model (or in --outdir).
 """
 from __future__ import annotations
 
@@ -27,10 +27,10 @@ def main() -> None:
     ap.add_argument("--episodes", type=int, default=100)
     ap.add_argument("--seed", type=int, default=1000)
     ap.add_argument("--config", default="configs/train_A.yaml",
-                    help="config de entrenamiento: mismo entorno que vio la politica")
-    ap.add_argument("--dr-mode", default=None, help="por defecto el de la config")
+                    help="training config: same environment the policy saw")
+    ap.add_argument("--dr-mode", default=None, help="defaults to the one in the config")
     ap.add_argument("--stochastic", action="store_true",
-                    help="acciones estocasticas (por defecto: deterministicas)")
+                    help="stochastic actions (default: deterministic)")
     ap.add_argument("--outdir", default=None)
     args = ap.parse_args()
 
@@ -43,8 +43,8 @@ def main() -> None:
     outdir.mkdir(parents=True, exist_ok=True)
 
     rows = []
-    for ep in range(args.episodes):
-        obs, _ = env.reset(seed=args.seed + ep)
+    for episode in range(args.episodes):
+        obs, _ = env.reset(seed=args.seed + episode)
         done, path_len = False, 0.0
         prev_xy = obs[0:2].astype(float)
         while not done:
@@ -55,7 +55,7 @@ def main() -> None:
             done = bool(term or trunc)
         p = env.unwrapped.get_params()
         rows.append({
-            "ep": ep, "success": int(info["success"]),
+            "ep": episode, "success": int(info["success"]),
             "collided": int(info["collided"]), "reason": info["collision_reason"],
             "dpos": info["dpos"], "dtheta_deg": info["dtheta_deg"],
             "steps": info["steps"], "path_len": path_len,
@@ -71,7 +71,6 @@ def main() -> None:
         w.writeheader()
         w.writerows(rows)
 
-    a = np.array
     succ = [r for r in rows if r["success"]]
     summary = {
         "model": str(args.model), "dr_mode": env.unwrapped.dr_mode.value,

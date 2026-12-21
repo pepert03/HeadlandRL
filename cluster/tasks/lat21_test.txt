@@ -1,0 +1,1 @@
+$UVRUN python experiments/21_latent/train_latent.py --seed 9 --hours 0.12 --cores $W --root runs/latent21_test --seed-steps 5000

@@ -1,4 +1,4 @@
-"""Wrappers del entorno para el entrenamiento con SB3."""
+"""Environment wrappers for training with SB3."""
 from __future__ import annotations
 
 import math
@@ -11,11 +11,11 @@ from .headland_env import DEFAULT_DELTA_ABS_DEG
 
 
 class NormalizedActions(gym.ActionWrapper):
-    """Acciones de la politica en [-1, 1]^2 -> ordenes fisicas del entorno.
+    """Policy actions in [-1, 1]^2 -> physical commands for the environment.
 
-    v:     a0 >= 0 -> a0 * v_max ; a0 < 0 -> a0 * v_rev_max (0 sigue siendo parar)
-    delta: a1 * 35 deg (el entorno lo recorta al delta_max del episodio)
-    El entorno base sigue aceptando unidades fisicas (controladores clasicos).
+    v:     a0 >= 0 -> a0 * v_max ; a0 < 0 -> a0 * v_rev_max (0 still means stop)
+    delta: a1 * 35 deg (the environment clips it to the episode's delta_max)
+    The base environment still accepts physical units (classical controllers).
     """
 
     def __init__(self, env: gym.Env):

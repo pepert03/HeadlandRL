@@ -1,335 +1,335 @@
-# 10 · Rollout: imaginar antes de actuar
+# 10 · Rollout: imagine before acting
 
-**Idea.** F_pert decide cada orden mirando solo el presente. Aquí, cada 0,5 s, el vehículo imagina en un **simulador interno** cómo acabaría la maniobra con varias políticas candidatas, y conduce con la que mejor acaba. El simulador interno solo usa lo que el vehículo conoce de verdad:
-- el mapa del viñedo;
-- el vehículo que estima el alumno de F_pert.
+**Idea.** F_pert decides each command by looking only at the present. Here, every 0.5 s, the vehicle imagines in an **internal simulator** how the manoeuvre would end with several candidate policies, and drives with the one that ends best. The internal simulator only uses what the vehicle truly knows:
+- the vineyard map;
+- the vehicle estimated by the F_pert student.
 
-No conoce la dinámica no modelada.
+It does not know the unmodelled dynamics.
 
-**Por qué (11 nov 2026).**
-- Estimar mejor el vehículo no sube el éxito: el límite está en la política (8 de noviembre).
-- Las 10 repeticiones de F_pert fallan en escenarios distintos. Si en cada escenario se usara la que acierta, se completaría el 85 % de las maniobras posibles sin perturbaciones (83 % con las medias y 79 % con las máximas), frente al 58 % de una sola. Eligiendo entre 3 repeticiones, el 76 %.
-- El modelo del mundo latente (experimento 04) prevé bien los choques, pero no sirvió para planificar: MPPI, con 2 s de horizonte, no ve el final de la maniobra. Aquí se imagina hasta el final con el modelo físico nominal, el mismo que usa la solución clásica.
-- Es el **rollout** de Bertsekas (*Lessons from AlphaZero for Optimal, Model Predictive, and Adaptive Control*, 2022): una política entrenada fuera de línea se mejora en línea simulando. Con varias políticas base y un modelo exacto, el resultado nunca es peor que el de la mejor de ellas sola (propiedad de mejora del coste).
+**Why (11 Nov 2026).**
+- Estimating the vehicle better does not raise success: the limit is in the policy (8 November).
+- The 10 repetitions of F_pert fail on different scenarios. If the one that succeeds were used in each scenario, 85 % of the feasible manoeuvres would be completed without perturbations (83 % with medium and 79 % with maximum perturbations), against 58 % for a single one. Choosing among 3 repetitions, 76 %.
+- The latent world model (experiment 04) predicts collisions well, but was of no use for planning: MPPI, with a 2 s horizon, does not see the end of the manoeuvre. Here the manoeuvre is imagined to the end with the nominal physical model, the same one the classical solution uses.
+- This is Bertsekas's **rollout** (*Lessons from AlphaZero for Optimal, Model Predictive, and Adaptive Control*, 2022): a policy trained offline is improved online by simulation. With several base policies and an exact model, the result is never worse than that of the best of them alone (cost improvement property).
 
-## Cómo funciona
+## How it works
 
-Código: `rollout.py` y `simulador.py`.
+Code: `rollout.py` and `simulator.py`.
 
-1. Cada `cada` = 5 pasos (0,5 s), el simulador interno copia el estado del vehículo: posición, velocidad, volante y marcha.
-2. Simula a la vez cada candidata hasta el final de la maniobra (como mucho 30 s):
-   - las políticas E_pert de la reserva, la de la propia repetición primero, todas con la estimación del alumno;
-   - (opcional) la propia con perturbaciones de la orden durante los 2 s siguientes;
-   - parar y quedarse parado.
-3. Puntúa cada final, en este orden:
-   - éxito (gana el de más holgura a los límites);
-   - tiempo agotado (gana el que acaba más cerca del objetivo);
-   - choque (gana el que choca más tarde).
+1. Every `every` = 5 steps (0.5 s), the internal simulator copies the vehicle state: position, speed, steering and gear.
+2. It simulates every candidate at once until the end of the manoeuvre (at most 30 s):
+   - the E_pert policies of the pool, the repetition's own one first, all with the student's estimate;
+   - (optional) its own policy with command perturbations over the next 2 s;
+   - stopping and staying stopped.
+3. It scores each ending, in this order:
+   - success (the one with the most clearance to the limits wins);
+   - time-out (the one that ends closest to the goal wins);
+   - collision (the one that collides latest wins).
 
-   Mantiene la candidata actual si no es peor que la mejor en más de 0,05.
-4. Conduce con la elegida hasta la siguiente decisión, con la estimación del alumno actualizada en cada paso.
+   It keeps the current candidate if it is not worse than the best by more than 0.05.
+4. It drives with the chosen one until the next decision, with the student's estimate updated at every step.
 
-**Exactitud del simulador interno.** Sin dinámica no modelada, reproduce paso a paso el del examen (`tests/test_rollout.py`). Según la variante, el modelo es:
-- **exacto**, con el vehículo real (oráculo) y nivel 0;
-- **aproximado**, con la estimación del alumno;
-- **erróneo**, con dinámica no modelada. Replanificar cada 0,5 s lo corrige en parte.
+**Accuracy of the internal simulator.** Without unmodelled dynamics, it reproduces the exam's simulator step by step (`tests/test_rollout.py`). Depending on the variant, the model is:
+- **exact**, with the true vehicle (oracle) and level 0;
+- **approximate**, with the student's estimate;
+- **wrong**, with unmodelled dynamics. Replanning every 0.5 s partly corrects it.
 
-## Variantes
+## Variants
 
-| Nombre | Reserva | Otras candidatas | Modelo interno |
+| Name | Pool | Other candidates | Internal model |
 |---|---|---|---|
-| `todos` | las 10 E_pert | parar | vehículo estimado (desplegable) |
-| `propio_ruido` | solo la propia | 8 perturbaciones + parar | vehículo estimado (desplegable) |
-| `oraculo_todos` | las 10 E_pert | parar | vehículo real (techo) |
+| `all` | the 10 E_pert | stop | estimated vehicle (deployable) |
+| `own_noise` | its own only | 8 perturbations + stop | estimated vehicle (deployable) |
+| `oracle_all` | the 10 E_pert | stop | true vehicle (ceiling) |
 
 ```bash
-sbatch --array=0-9 --export=ALL,NAME=todos,SPEC="maestros=todos" cluster/rollout.sbatch
-sbatch --array=0-9 --export=ALL,NAME=propio_ruido,SPEC="maestros=propio:ruido=8" cluster/rollout.sbatch
-sbatch --array=0-9 --export=ALL,NAME=oraculo_todos,SPEC="maestros=todos:oraculo=1" cluster/rollout.sbatch
-uv run python experiments/10_rollout/analizar.py todos
+sbatch --array=0-9 --export=ALL,NAME=all,SPEC="pool=all" cluster/rollout.sbatch
+sbatch --array=0-9 --export=ALL,NAME=own_noise,SPEC="pool=own:noise=8" cluster/rollout.sbatch
+sbatch --array=0-9 --export=ALL,NAME=oracle_all,SPEC="pool=all:oracle=1" cluster/rollout.sbatch
+uv run python experiments/10_rollout/analyse.py all
 ```
 
-## Criterio (fijado antes de examinar)
+## Criterion (fixed before the exam)
 
-- **Mejora** si supera a F_pert en éxito sobre factibles (Welch, p < 0,05) en algún nivel de dinámica no modelada sin empeorar en ninguno. La variante oráculo se compara con E_pert.
-- **Secundarios:** choques, escenarios imposibles reconocidos (no chocar) y tiempo de cálculo por decisión, que debe caber en los 0,5 s entre decisiones.
+- **Improves** if it beats F_pert in success on feasible scenarios (Welch, p < 0.05) at some level of unmodelled dynamics without getting worse at any. The oracle variant is compared with E_pert.
+- **Secondary:** collisions, infeasible scenarios recognised (not colliding) and computation time per decision, which must fit within the 0.5 s between decisions.
 
-## Segunda ronda (fijada el 11 nov, antes de ver la calibración)
+## Second round (fixed on 11 Nov, before seeing the calibration)
 
-Dos ideas para pasar del techo de la primera ronda:
+Two ideas to get past the ceiling of the first round:
 
-1. **Una reserva mayor.** Además de las 10 E_pert, se añaden otros oráculos ya entrenados con la misma observación y la misma red: A-RMA (`E_pert_arma`), entrenamiento largo (`E_pert_largo`), los suaves reajustados (`E_pert_suave_ft`, `E_pert_suave2_ft`), el del camino con margen (`E_pert_margen`) y E sin perturbaciones. Si en cada escenario se usara la que acierta, con las 10 E_pert se completaría el 84 % del examen sin perturbaciones; con 70 políticas, el 90 %.
-2. **Imaginar varios vehículos** (`hipotesis=4`). Cada candidata se simula con el vehículo nominal y con 4 dinámicas no modeladas sorteadas al empezar el episodio, del nivel de entrenamiento (0,5). Se puntúa con la media. Busca maniobras que salgan bien aunque el vehículo no sea exactamente el estimado.
+1. **A larger pool.** Besides the 10 E_pert, other already-trained oracles with the same observation and the same network are added: A-RMA (`E_pert_arma`), long training (`E_pert_extended`), the re-fitted smooth ones (`E_pert_smooth_ft`, `E_pert_smooth2_ft`), the one with the margin path (`E_pert_margin`) and E without perturbations. If the one that succeeds were used in each scenario, with the 10 E_pert 84 % of the exam would be completed without perturbations; with 70 policies, 90 %.
+2. **Imagining several vehicles** (`hypotheses=4`). Each candidate is simulated with the nominal vehicle and with 4 unmodelled dynamics drawn at the start of the episode, at the training level (0.5). It is scored with the mean. It looks for manoeuvres that work even if the vehicle is not exactly the estimated one.
 
-| Nombre | Reserva | Hipótesis |
+| Name | Pool | Hypotheses |
 |---|---|---|
-| `todos` (referencia) | 10 E_pert | no |
-| `todos_hip` | 10 E_pert | 4 + la nominal |
-| `grande` | 10 E_pert + A-RMA + largo + suave_ft (40) | no |
-| `enorme` | las 40 + suave2_ft + margen + E (70) | no |
+| `all` (reference) | 10 E_pert | no |
+| `all_hyp` | 10 E_pert | 4 + the nominal |
+| `large` | 10 E_pert + A-RMA + long + smooth_ft (40) | no |
+| `huge` | the 40 + smooth2_ft + margin + E (70) | no |
 
-- **Regla de elección.** Se elige en la biblioteca de entrenamiento (400 escenarios, nivel 0,5, semillas 0–2; `RAIZ=runs/rollout_calib`). Entre las variantes con una decisión media de 500 ms o menos, gana la de más éxito. Si alguna más barata queda a menos de 1 punto de ella, se elige la más barata. Si gana `todos`, no hay examen nuevo.
-- **Criterio en el examen:** la elegida mejora si supera a `todos` en éxito sobre factibles (Welch, p < 0,05) en algún nivel sin empeorar en ninguno.
+- **Selection rule.** Chosen on the training library (400 scenarios, level 0.5, seeds 0–2; `ROOT=runs/rollout_calib`). Among the variants with a mean decision time of 500 ms or less, the one with the highest success wins. If a cheaper one is within 1 point of it, the cheaper one is chosen. If `all` wins, there is no new exam.
+- **Exam criterion:** the chosen one improves if it beats `all` in success on feasible scenarios (Welch, p < 0.05) at some level without getting worse at any.
 
-**Calibración (11 nov; biblioteca, nivel 0,5, semillas 0–2).** F_pert solo completa el 70,2 %.
+**Calibration (11 Nov; library, level 0.5, seeds 0–2).** F_pert alone completes 70.2 %.
 
-| Variante | Éxito | Choques | ms por decisión |
+| Variant | Success | Collisions | ms per decision |
 |---|---|---|---|
-| `todos` | 76,4 % | 5,2 % | 96 |
-| `todos_hip` | 77,7 % | 2,6 % | 257 |
-| `grande` | 80,6 % | 4,2 % | 171 |
-| **`enorme`** | **82,5 %** | 3,8 % | 271 |
+| `all` | 76.4 % | 5.2 % | 96 |
+| `all_hyp` | 77.7 % | 2.6 % | 257 |
+| `large` | 80.6 % | 4.2 % | 171 |
+| **`huge`** | **82.5 %** | 3.8 % | 271 |
 
-La regla elige `enorme`.
+The rule chooses `huge`.
 
-**Examen de `enorme` (10 semillas): cumple el criterio.** Supera a `todos` en los tres niveles.
+**Exam of `huge` (10 seeds): meets the criterion.** It beats `all` at all three levels.
 
-| Nivel | F_pert | `todos` | `enorme` | p (frente a `todos`) | Choques de `enorme` |
+| Level | F_pert | `all` | `huge` | p (against `all`) | Collisions of `huge` |
 |---|---|---|---|---|---|
-| 0 | 58,1 % | 80,4 % | **84,9 %** | 2e-7 | 6,1 % |
-| 0,5 | 57,9 % | 76,8 % | **79,9 %** | 4e-5 | 7,6 % |
-| 1 | 53,2 % | 71,7 % | **74,7 %** | 2e-5 | 8,2 % |
+| 0 | 58.1 % | 80.4 % | **84.9 %** | 2e-7 | 6.1 % |
+| 0.5 | 57.9 % | 76.8 % | **79.9 %** | 4e-5 | 7.6 % |
+| 1 | 53.2 % | 71.7 % | **74.7 %** | 2e-5 | 8.2 % |
 
-Cada decisión tarda unos 270 ms.
+Each decision takes about 270 ms.
 
-## Tercera ronda: 70 políticas imaginando varios vehículos (fijada el 12 nov, antes de lanzar)
+## Third round: 70 policies imagining several vehicles (fixed on 12 Nov, before launching)
 
-`enorme_hip` combina la reserva de 70 políticas con `hipotesis=4`. Simular las 70 con 5 vehículos cada una no cabe en 500 ms, así que se hace en dos pasos (`filtro=8`):
-1. Las 70 políticas y parar, con el vehículo estimado (como `enorme`).
-2. Las 8 mejores, la actual y parar, también con 4 dinámicas no modeladas sorteadas al empezar el episodio (nivel 0,5). Solo esas son elegibles, y su nota es la media de las 5 simulaciones.
+`huge_hyp` combines the 70-policy pool with `hypotheses=4`. Simulating all 70 with 5 vehicles each does not fit in 500 ms, so it is done in two stages (`filt=8`):
+1. The 70 policies and stop, with the estimated vehicle (like `huge`).
+2. The best 8, the current one and stop, also with 4 unmodelled dynamics drawn at the start of the episode (level 0.5). Only those are eligible, and their score is the mean of the 5 simulations.
 
-- **Ajustes fijados de antemano:** 8 finalistas y 4 hipótesis. Si la decisión media pasa de 500 ms, solo se reduce el número de finalistas, sin mirar resultados.
-- **Criterio:** mejora si supera a `enorme` en éxito sobre factibles (Welch, p < 0,05) en algún nivel sin empeorar en ninguno. Secundario: choques.
-- Se mide también en la biblioteca (nivel 0,5, semillas 0–2), para compararla con la calibración de la segunda ronda.
+- **Settings fixed in advance:** 8 finalists and 4 hypotheses. If the mean decision time exceeds 500 ms, only the number of finalists is reduced, without looking at results.
+- **Criterion:** it improves if it beats `huge` in success on feasible scenarios (Welch, p < 0.05) at some level without getting worse at any. Secondary: collisions.
+- It is also measured on the library (level 0.5, seeds 0–2), to compare it with the second-round calibration.
 
 ```bash
-sbatch --array=0-9 --export=ALL,NAME=enorme_hip,SPEC="maestros=todos+E_pert_arma+E_pert_largo+E_pert_suave_ft+E_pert_suave2_ft+E_pert_margen+E:hipotesis=4:filtro=8" cluster/rollout.sbatch
+sbatch --array=0-9 --export=ALL,NAME=huge_hyp,SPEC="pool=all+E_pert_arma+E_pert_extended+E_pert_smooth_ft+E_pert_smooth2_ft+E_pert_margin+E:hypotheses=4:filt=8" cluster/rollout.sbatch
 ```
 
-**Resultado (12 nov, 10 semillas): cumple el criterio.** Supera a `enorme` con perturbaciones medias y máximas, y sin ellas no empeora de forma significativa. Cada decisión tarda unos 420 ms.
+**Result (12 Nov, 10 seeds): meets the criterion.** It beats `huge` with medium and maximum perturbations, and without them it does not get significantly worse. Each decision takes about 420 ms.
 
-| Nivel | `enorme` | `enorme_hip` | p | Choques: `enorme` → `enorme_hip` | Imposibles reconocidos |
+| Level | `huge` | `huge_hyp` | p | Collisions: `huge` → `huge_hyp` | Infeasible recognised |
 |---|---|---|---|---|---|
-| 0 | 84,9 % | 84,4 % | 0,38 | 6,1 % → 5,2 % | 87,6 % → 91,4 % |
-| 0,5 | 79,9 % | **81,1 %** | 0,047 | 7,6 % → **5,1 %** (p = 0,010) | 84,8 % → **91,0 %** |
-| 1 | 74,7 % | **76,7 %** | 0,0006 | 8,2 % → **6,2 %** (p = 0,029) | 85,9 % → **93,1 %** |
+| 0 | 84.9 % | 84.4 % | 0.38 | 6.1 % → 5.2 % | 87.6 % → 91.4 % |
+| 0.5 | 79.9 % | **81.1 %** | 0.047 | 7.6 % → **5.1 %** (p = 0.010) | 84.8 % → **91.0 %** |
+| 1 | 74.7 % | **76.7 %** | 0.0006 | 8.2 % → **6.2 %** (p = 0.029) | 85.9 % → **93.1 %** |
 
-- En la biblioteca había salido medio punto por debajo de `enorme` (82,0 % frente a 82,5 %), con menos choques (2,9 % frente a 3,8 %). La ventaja en el examen está sobre todo en el nivel 1, más allá del entrenamiento.
-- Tres tareas del examen fallaron por un error de disco del CESGA ("Permission denied" al lanzar `uv`) y se relanzaron sin cambios.
+- On the library it had come out half a point below `huge` (82.0 % against 82.5 %), with fewer collisions (2.9 % against 3.8 %). The advantage in the exam is mostly at level 1, beyond training.
+- Three exam tasks failed because of a CESGA disk error ("Permission denied" when launching `uv`) and were relaunched unchanged.
 
-## Cuarta ronda: identificar el vehículo mientras conduce (fijada el 12 nov, antes de calibrar)
+## Fourth round: identifying the vehicle while driving (fixed on 12 Nov, before calibrating)
 
-**Diagnóstico** (biblioteca, 10 políticas, 3 semillas). ¿Cuánto vale imaginar con el vehículo correcto? Opción `modelo`, que cambia solo el simulador interno:
+**Diagnosis** (library, 10 policies, 3 seeds). How much is imagining with the right vehicle worth? Option `model`, which changes only the internal simulator:
 
-| Simulador interno | Las políticas reciben | Nivel 0 | Choques | Nivel 0,5 | Choques |
+| Internal simulator | Policies receive | Level 0 | Collisions | Level 0.5 | Collisions |
 |---|---|---|---|---|---|
-| vehículo del alumno (`todos`) | estimación del alumno | 80,7 % | 3,9 % | 76,4 % | 5,2 % |
-| vehículo real (`modelo=real`) | estimación del alumno | 82,2 % | 0,1 % | 79,6 % | 1,5 % |
-| vehículo real y su dinámica no modelada (`modelo=real_un`) | estimación del alumno | – | – | 79,8 % | 0,1 % |
-| vehículo real (`oraculo=1`) | vehículo real | 83,8 % | 0,0 % | 79,8 % | 1,3 % |
+| student's vehicle (`all`) | student's estimate | 80.7 % | 3.9 % | 76.4 % | 5.2 % |
+| true vehicle (`model=real`) | student's estimate | 82.2 % | 0.1 % | 79.6 % | 1.5 % |
+| true vehicle and its unmodelled dynamics (`model=real_unmodelled`) | student's estimate | – | – | 79.8 % | 0.1 % |
+| true vehicle (`oracle=1`) | true vehicle | 83.8 % | 0.0 % | 79.8 % | 1.3 % |
 
-Imaginar con el vehículo correcto vale de 1,5 a 3,2 puntos y casi elimina los choques. Que también lo reciban las políticas solo ayuda sin perturbaciones (+1,6).
+Imagining with the right vehicle is worth 1.5 to 3.2 points and almost eliminates collisions. Also giving it to the policies only helps without perturbations (+1.6).
 
-**Identificación** (`identificador.py`). Un filtro de partículas: cada partícula es un vehículo posible, con 4 parámetros del vehículo y 6 de la dinámica no modelada.
-- En cada paso compara lo que habría hecho cada partícula con lo que hizo el vehículo, con las mismas ecuaciones que el entorno. Con el vehículo real, la predicción es exacta: `tests/test_rollout.py`.
-- Antes de cada decisión mueve las partículas con Metropolis-Hastings sobre todo lo visto (resample-move).
-- El subviraje no se distingue de la batalla con el movimiento, así que se estima la batalla efectiva, L / (1 − subviraje).
-- La tolerancia del modelo se eligió con F_pert conduciendo 30 escenarios de la biblioteca: con la 3 veces menor acierta más tarde.
+**Identification** (`identifier.py`). A particle filter: each particle is a possible vehicle, with 4 vehicle parameters and 6 of the unmodelled dynamics.
+- At each step it compares what each particle would have done with what the vehicle did, using the same equations as the environment. With the true vehicle, the prediction is exact: `tests/test_rollout.py`.
+- Before each decision it moves the particles with Metropolis-Hastings over everything seen (resample-move).
+- Understeer cannot be distinguished from the wheelbase from the motion, so the effective wheelbase, L / (1 − understeer), is estimated.
+- The model tolerance was chosen with F_pert driving 30 library scenarios: with one 3 times smaller it gets it right later.
 
-Error de la estimación (0 = exacto, 1 = todo el rango de entrenamiento), alumno → filtro:
+Estimation error (0 = exact, 1 = the whole training range), student → filter:
 
-| Nivel | Retardos y giro máximo, a los 3 s | A los 10 s | Batalla efectiva, a los 3 s | A los 10 s |
+| Level | Delays and max steering, at 3 s | At 10 s | Effective wheelbase, at 3 s | At 10 s |
 |---|---|---|---|---|
-| 0 | 0,05 → 0,04 | 0,11 → **0,02** | 0,14 → 0,06 | 0,13 → **0,03** |
-| 0,5 | 0,06 → 0,07 | 0,10 → **0,04** | 0,15 → 0,11 | 0,18 → **0,05** |
-| 1 | 0,08 → 0,07 | 0,11 → **0,04** | 0,26 → 0,15 | 0,28 → **0,09** |
+| 0 | 0.05 → 0.04 | 0.11 → **0.02** | 0.14 → 0.06 | 0.13 → **0.03** |
+| 0.5 | 0.06 → 0.07 | 0.10 → **0.04** | 0.15 → 0.11 | 0.18 → **0.05** |
+| 1 | 0.08 → 0.07 | 0.11 → **0.04** | 0.26 → 0.15 | 0.28 → **0.09** |
 
-- El alumno solo ve los últimos 3,2 s y su error sube con el tiempo. El filtro acumula todo lo visto y su error baja.
-- El alumno es mejor estimando el giro máximo durante los primeros segundos.
+- The student only sees the last 3.2 s and its error grows over time. The filter accumulates everything seen and its error goes down.
+- The student is better at estimating the maximum steering angle during the first seconds.
 
-**Variantes** (reserva de 70 políticas, como `enorme`):
+**Variants** (70-policy pool, like `huge`):
 
-| Nombre | Simulador interno | Las políticas reciben |
+| Name | Internal simulator | Policies receive |
 |---|---|---|
-| `enorme_mapa` | el vehículo más probable según el filtro | estimación del alumno |
-| `enorme_filtro` | el más probable y 4 muestras del filtro (dos pasos, 8 finalistas, como `enorme_hip`) | estimación del alumno |
-| `enorme_filtro_mu` | como `enorme_filtro` | media del filtro |
+| `huge_map` | the most probable vehicle according to the filter | student's estimate |
+| `huge_filter` | the most probable one and 4 filter samples (two stages, 8 finalists, like `huge_hyp`) | student's estimate |
+| `huge_filter_mu` | like `huge_filter` | filter mean |
 
-- **Regla de elección** (biblioteca, semillas 0–2, niveles 0 y 0,5): se usa la media de los dos niveles, porque según el diagnóstico la identificación vale distinto en cada uno. Entre las variantes con una decisión media de 500 ms o menos, gana la de más éxito; si una más barata queda a menos de 1 punto, se elige la más barata. Si ninguna supera a `enorme_hip`, no hay examen nuevo. Si una pasa de 500 ms, se repite con 256 partículas sin mirar su éxito.
-- **Criterio en el examen:** la elegida mejora si supera a `enorme_hip` en éxito sobre factibles (Welch, p < 0,05) en algún nivel sin empeorar en ninguno. Secundarios: choques y error de la estimación del vehículo (`err_filtro`, `err_alumno` en `episodes.csv`).
-- Antes de lanzar se aceleró el simulador interno (mismas operaciones con menos llamadas a numpy). Reproduce bit a bit la versión anterior y la calibración de `todos_hip`.
+- **Selection rule** (library, seeds 0–2, levels 0 and 0.5): the mean of the two levels is used, because according to the diagnosis identification is worth a different amount at each. Among the variants with a mean decision time of 500 ms or less, the one with the highest success wins; if a cheaper one is within 1 point, the cheaper one is chosen. If none beats `huge_hyp`, there is no new exam. If one exceeds 500 ms, it is repeated with 256 particles without looking at its success.
+- **Exam criterion:** the chosen one improves if it beats `huge_hyp` in success on feasible scenarios (Welch, p < 0.05) at some level without getting worse at any. Secondary: collisions and vehicle-estimate error (`filter_err`, `err_student` in `episodes.csv`).
+- Before launching, the internal simulator was sped up (same operations with fewer numpy calls). It reproduces the previous version bit for bit, and the calibration of `all_hyp`.
 
 ```bash
-R=todos+E_pert_arma+E_pert_largo+E_pert_suave_ft+E_pert_suave2_ft+E_pert_margen+E
-sbatch --array=0-2 --export=ALL,NAME=enorme_filtro,SPEC="maestros=$R:modelo=filtro:hipotesis=4:filtro=8",RAIZ=runs/rollout_calib,EVAL=data/eval/selector_lib_v1.json,LEVELS="0 0.5" cluster/rollout.sbatch
+R=all+E_pert_arma+E_pert_extended+E_pert_smooth_ft+E_pert_smooth2_ft+E_pert_margin+E
+sbatch --array=0-2 --export=ALL,NAME=huge_filter,SPEC="pool=$R:model=filt:hypotheses=4:filt=8",ROOT=runs/rollout_calib,EVAL=data/eval/selector_lib_v1.json,LEVELS="0 0.5" cluster/rollout.sbatch
 ```
 
-**Calibración (12 nov; biblioteca, semillas 0–2).** Las tres variantes caben en 500 ms.
+**Calibration (12 Nov; library, seeds 0–2).** All three variants fit within 500 ms.
 
-| Variante | Nivel 0 | Nivel 0,5 | Media | Choques (0 / 0,5) | ms por decisión |
+| Variant | Level 0 | Level 0.5 | Mean | Collisions (0 / 0.5) | ms per decision |
 |---|---|---|---|---|---|
-| `enorme_hip` (referencia) | 85,0 % | 82,0 % | 83,5 % | 2,1 % / 2,9 % | 418 |
-| `enorme_mapa` | 85,8 % | 82,8 % | 84,3 % | 0,6 % / 0,8 % | 285 |
-| `enorme_filtro` | 86,8 % | 84,1 % | **85,4 %** | 0,9 % / 0,5 % | 478 |
-| `enorme_filtro_mu` | 86,4 % | 83,5 % | 85,0 % | 1,0 % / 0,3 % | 413 |
+| `huge_hyp` (reference) | 85.0 % | 82.0 % | 83.5 % | 2.1 % / 2.9 % | 418 |
+| `huge_map` | 85.8 % | 82.8 % | 84.3 % | 0.6 % / 0.8 % | 285 |
+| `huge_filter` | 86.8 % | 84.1 % | **85.4 %** | 0.9 % / 0.5 % | 478 |
+| `huge_filter_mu` | 86.4 % | 83.5 % | 85.0 % | 1.0 % / 0.3 % | 413 |
 
-- La de más éxito es `enorme_filtro`. `enorme_filtro_mu` queda a 0,46 puntos y es más barata, así que **la regla elige `enorme_filtro_mu`**. Las dos hacen el mismo cálculo; la diferencia de tiempo seguramente se debe a la velocidad de los nodos del CESGA. Se aplica la regla tal como se escribió.
-- Supera a `enorme_hip` (85,0 % frente a 83,5 %): pasa al examen.
-- Al final del episodio, el error de la estimación del filtro es 0,03, frente a 0,19–0,20 del alumno.
-- Antes de la calibración hubo una prueba local con 10 políticas en 100 escenarios de la biblioteca (semilla 0, nivel 0,5), solo para buscar fallos. Resultados: `todos` 78 %, filtro con muestras 82 %, solo el más probable 79 %, vehículo real 83 %. No se cambió nada tras verla.
+- The most successful is `huge_filter`. `huge_filter_mu` is 0.46 points behind and cheaper, so **the rule chooses `huge_filter_mu`**. Both perform the same computation; the time difference is probably due to the speed of the CESGA nodes. The rule is applied as written.
+- It beats `huge_hyp` (85.0 % against 83.5 %): it goes on to the exam.
+- At the end of the episode, the filter's estimation error is 0.03, against 0.19–0.20 for the student.
+- Before the calibration there was a local test with 10 policies on 100 library scenarios (seed 0, level 0.5), only to look for bugs. Results: `all` 78 %, filter with samples 82 %, most probable only 79 %, true vehicle 83 %. Nothing was changed after seeing it.
 
 ```bash
-sbatch --array=0-9 --export=ALL,NAME=enorme_filtro_mu,SPEC="maestros=$R:modelo=filtro:hipotesis=4:filtro=8:mu_pol=filtro" cluster/rollout.sbatch
-uv run python experiments/10_rollout/analizar.py enorme_filtro_mu --contra enorme_hip
+sbatch --array=0-9 --export=ALL,NAME=huge_filter_mu,SPEC="pool=$R:model=filt:hypotheses=4:filt=8:mu_pol=filt" cluster/rollout.sbatch
+uv run python experiments/10_rollout/analyse.py huge_filter_mu --against huge_hyp
 ```
 
-**Examen de `enorme_filtro_mu` (12 nov, 10 semillas): cumple el criterio en los tres niveles.**
+**Exam of `huge_filter_mu` (12 Nov, 10 seeds): meets the criterion at all three levels.**
 
-| Nivel | F_pert | `enorme_hip` | **`enorme_filtro_mu`** | p | Choques: `enorme_hip` → filtro | Imposibles reconocidos |
+| Level | F_pert | `huge_hyp` | **`huge_filter_mu`** | p | Collisions: `huge_hyp` → filter | Infeasible recognised |
 |---|---|---|---|---|---|---|
-| 0 | 58,1 % | 84,4 % | **89,0 %** | 1·10⁻⁷ | 5,2 % → **0,7 %** | 91,4 % → 100 % |
-| 0,5 | 57,9 % | 81,1 % | **84,8 %** | 4·10⁻⁷ | 5,1 % → **0,3 %** | 91,0 % → 97,2 % |
-| 1 | 53,2 % | 76,7 % | **80,5 %** | 6·10⁻⁷ | 6,2 % → **0,3 %** | 93,1 % → 96,6 % |
+| 0 | 58.1 % | 84.4 % | **89.0 %** | 1·10⁻⁷ | 5.2 % → **0.7 %** | 91.4 % → 100 % |
+| 0.5 | 57.9 % | 81.1 % | **84.8 %** | 4·10⁻⁷ | 5.1 % → **0.3 %** | 91.0 % → 97.2 % |
+| 1 | 53.2 % | 76.7 % | **80.5 %** | 6·10⁻⁷ | 6.2 % → **0.3 %** | 93.1 % → 96.6 % |
 
-- **Gana sobre todo con vehículos nuevos**, donde el alumno estima peor:
-  - éxito con dinámica fuera de distribución: 69 % → 79 % sin perturbaciones y 61 % → 74 % con las máximas;
-  - error final de la estimación ahí: 0,39–0,42 del alumno frente a 0,06–0,08 del filtro.
-- **También gana en los casos límite** sin perturbaciones (67 % → 76 %; solo 17 escenarios). Con perturbaciones máximas no mejora ni dentro de distribución ni en los casos límite.
-- **Coste:**
-  - más tiempo agotado con perturbaciones máximas (17,2 % → 19,5 %, p = 0,0009): para más a menudo en vez de arriesgarse;
-  - 450–465 ms por decisión, dentro de los 500 ms.
-- Al final del episodio, el error de la estimación del vehículo en todo el examen es 0,05–0,06 con el filtro, frente a 0,30–0,32 del alumno.
-- Misma advertencia que en las rondas anteriores: las 10 semillas comparten las 70 políticas, así que su dispersión subestima la variabilidad real.
+- **It gains mostly with new vehicles**, where the student estimates worse:
+  - success with out-of-distribution dynamics: 69 % → 79 % without perturbations and 61 % → 74 % with the maximum ones;
+  - final estimation error there: 0.39–0.42 for the student against 0.06–0.08 for the filter.
+- **It also gains in the boundary cases** without perturbations (67 % → 76 %; only 17 scenarios). With maximum perturbations it improves neither in-distribution nor in the boundary cases.
+- **Cost:**
+  - more time-outs with maximum perturbations (17.2 % → 19.5 %, p = 0.0009): it stops more often instead of taking risks;
+  - 450–465 ms per decision, within the 500 ms.
+- At the end of the episode, the vehicle-estimate error over the whole exam is 0.05–0.06 with the filter, against 0.30–0.32 for the student.
+- Same caveat as in the previous rounds: the 10 seeds share the 70 policies, so their spread underestimates the real variability.
 
-## Resultados de la primera ronda (10 semillas)
+## First-round results (10 seeds)
 
-| Variante | Nivel 0 | Nivel 0,5 | Nivel 1 | Choques (nivel 0) |
+| Variant | Level 0 | Level 0.5 | Level 1 | Collisions (level 0) |
 |---|---|---|---|---|
-| F_pert | 58,1 % | 57,9 % | 53,2 % | 39,5 % |
-| `propio_ruido` | 57,9 % | 56,3 % | 51,8 % | 5,6 % |
-| `todos` | 80,4 % | 76,8 % | 71,7 % | 5,4 % |
-| `todos_sin_parar` | 82,6 % | 78,9 % | 74,0 % | 21,1 % |
-| `oraculo_todos` (frente a E_pert: 57,1 / 57,6 / 53,8 %) | 84,4 % | 82,0 % | 75,7 % | 0,0 % |
+| F_pert | 58.1 % | 57.9 % | 53.2 % | 39.5 % |
+| `own_noise` | 57.9 % | 56.3 % | 51.8 % | 5.6 % |
+| `all` | 80.4 % | 76.8 % | 71.7 % | 5.4 % |
+| `all_no_stopping` | 82.6 % | 78.9 % | 74.0 % | 21.1 % |
+| `oracle_all` (against E_pert: 57.1 / 57.6 / 53.8 %) | 84.4 % | 82.0 % | 75.7 % | 0.0 % |
 
-`todos` cumple el criterio en los tres niveles (Welch frente a F_pert, p < 0,0003).
+`all` meets the criterion at all three levels (Welch against F_pert, p < 0.0003).
 
-## Advertencias
+## Caveats
 
-- `todos` usa las 10 políticas en todas sus repeticiones. Sus 10 repeticiones solo cambian el alumno que estima y la política por defecto, así que su dispersión subestima la variabilidad real. Las repeticiones de `propio_ruido` sí son independientes.
-- Antes del examen completo se hizo una prueba local de `todos` (semilla 0, nivel 0, en el examen) con los ajustes ya fijados: decisión cada 5 pasos, horizonte de 300 y histéresis de 0,05. No se cambió nada tras verla.
+- `all` uses the 10 policies in all its repetitions. Its 10 repetitions only change the estimating student and the default policy, so their spread underestimates the real variability. The repetitions of `own_noise` are independent.
+- Before the full exam, a local test of `all` was run (seed 0, level 0, on the exam) with the settings already fixed: a decision every 5 steps, a horizon of 300 and a hysteresis of 0.05. Nothing was changed after seeing it.
 
-## Quinta ronda: maniobras de recuperación en vez de quedarse parado (fijada el 12 nov, antes de calibrar)
+## Fifth round: recovery manoeuvres instead of staying stopped (fixed on 12 Nov, before calibrating)
 
-**Por qué.** Con `enorme_filtro_mu`, casi todos los fallos en escenarios posibles son tiempo agotado: en la biblioteca, 151 de 163 sin perturbaciones. En 135 de ellos el vehículo está parado más del 90 % del episodio, porque al empezar prevé que las 70 políticas fallarían.
+**Why.** With `huge_filter_mu`, almost all failures in feasible scenarios are time-outs: on the library, 151 of 163 without perturbations. In 135 of them the vehicle is stopped for more than 90 % of the episode, because at the start it predicts that all 70 policies would fail.
 
-**Techo** (biblioteca, semilla 0; escenarios atascados así; vehículo real en el simulador). Desde el estado inicial se imaginaron 18 maniobras: velocidad adelante o atrás, volante a un lado, recto o al otro, durante 1, 2 o 3 s. Cada una iba seguida de cada política. Escenarios resueltos:
+**Ceiling** (library, seed 0; scenarios stuck in this way; true vehicle in the simulator). From the initial state, 18 manoeuvres were imagined: speed forwards or backwards, steering to one side, straight or to the other side, for 1, 2 or 3 s. Each was followed by each policy. Scenarios solved:
 
-| Nivel | Atascados | Sin maniobra | Las 18, 8 mejores políticas | Marcha atrás de 2–3 s (6), 8 mejores | Las 18, las 70 políticas |
+| Level | Stuck | No manoeuvre | All 18, best 8 policies | Reversing for 2–3 s (6), best 8 | All 18, all 70 policies |
 |---|---|---|---|---|---|
 | 0 | 45 | 3 | 30 | 28 | 35 |
-| 0,5 | 58 | 4 | 41 | 38 | 46 |
+| 0.5 | 58 | 4 | 41 | 38 | 46 |
 
-Casi siempre basta retroceder 2–3 s y relanzar una política. Avanzar casi nunca ayuda. Retroceder 1 s se va casi entero en el cambio de marcha.
+Reversing for 2–3 s and relaunching a policy is almost always enough. Moving forwards almost never helps. Reversing for 1 s is almost entirely spent on the gear change.
 
-**Cómo** (`recup=1`). Si lo elegido sería parar, se imaginan además las maniobras, cada una seguida de las `recup_k` = 8 políticas con mejor nota desde el estado actual. La evaluación es la de siempre: el vehículo más probable y después 4 muestras del filtro para las finalistas. Si alguna supera a parar (con la histéresis de siempre), se ejecuta la maniobra y después su política, replanificando cada 0,5 s como siempre. Lo imaginado coincide con lo ejecutado: `test_recuperacion_imaginada_igual_que_ejecutada`.
+**How** (`recup=1`). If the choice would be to stop, the manoeuvres are also imagined, each followed by the `recovery_k` = 8 policies with the best score from the current state. The evaluation is the usual one: the most probable vehicle and then 4 filter samples for the finalists. If any beats stopping (with the usual hysteresis), the manoeuvre is executed and then its policy, replanning every 0.5 s as usual. What is imagined matches what is executed: `test_imagined_recovery_matches_executed`.
 
-| Nombre | Base | Maniobras |
+| Name | Base | Manoeuvres |
 |---|---|---|
-| `recup_todas` | `enorme_filtro_mu` | las 18 (`maniobras=todas`) |
-| `recup_atras` | `enorme_filtro_mu` | marcha atrás de 2 o 3 s, 6 (`maniobras=atras23`) |
+| `recovery_all` | `huge_filter_mu` | all 18 (`manoeuvres=all`) |
+| `recovery_reverse` | `huge_filter_mu` | reversing for 2 or 3 s, 6 (`manoeuvres=reverse23`) |
 
-- **Regla de elección** (como en la cuarta ronda): biblioteca, semillas 0–2, media de los niveles 0 y 0,5. Entre las de 500 ms o menos, la de más éxito; si una más barata queda a menos de 1 punto, la más barata. Si ninguna supera a `enorme_filtro_mu` (85,0 %), no hay examen. Si alguna pasa de 500 ms, se repite con `recup_cada=2` (buscar recuperaciones como mucho cada 1 s mientras siga parado) sin mirar su éxito.
-- **Criterio en el examen:** mejora si supera a `enorme_filtro_mu` en éxito sobre factibles (Welch, p < 0,05) en algún nivel sin empeorar en ninguno. Secundarios: choques y tiempo agotado.
+- **Selection rule** (as in the fourth round): library, seeds 0–2, mean of levels 0 and 0.5. Among those at 500 ms or less, the one with the highest success; if a cheaper one is within 1 point, the cheaper one. If none beats `huge_filter_mu` (85.0 %), there is no exam. If any exceeds 500 ms, it is repeated with `recovery_every=2` (look for recoveries at most every 1 s while still stopped) without looking at its success.
+- **Exam criterion:** it improves if it beats `huge_filter_mu` in success on feasible scenarios (Welch, p < 0.05) at some level without getting worse at any. Secondary: collisions and time-outs.
 
-**Calibración (12 nov; biblioteca, semillas 0–2):**
+**Calibration (12 Nov; library, seeds 0–2):**
 
-| Variante | Nivel 0 | Nivel 0,5 | Media | Choques | Parado | ms por decisión |
+| Variant | Level 0 | Level 0.5 | Mean | Collisions | Stopped | ms per decision |
 |---|---|---|---|---|---|---|
-| `enorme_filtro_mu` (referencia) | 86,4 % | 83,5 % | 85,0 % | 1,0 % / 0,3 % | 13–15 % | 413 |
-| `recup_todas` | 95,8 % | 93,5 % | **94,6 %** | 0 % | 3–4 % | 475 |
-| `recup_atras` | 94,8 % | 92,8 % | 93,8 % | 0 % | 4–5 % | 475 |
+| `huge_filter_mu` (reference) | 86.4 % | 83.5 % | 85.0 % | 1.0 % / 0.3 % | 13–15 % | 413 |
+| `recovery_all` | 95.8 % | 93.5 % | **94.6 %** | 0 % | 3–4 % | 475 |
+| `recovery_reverse` | 94.8 % | 92.8 % | 93.8 % | 0 % | 4–5 % | 475 |
 
-- La regla elige **`recup_atras`**: queda a 0,87 puntos de la mejor y es algo más barata (tiempos casi iguales). Supera a la referencia por casi 9 puntos y pasa al examen.
-- **Advertencia:** desde que las políticas reciben la estimación del filtro (`mu_pol=filtro`), las semillas apenas difieren. Solo cambian el orden de la reserva y la política con la que se empieza, así que dan resultados casi idénticos. Las p del examen entre semillas hay que leerlas con eso en mente: miden poco más que la variación entre escenarios de un mismo sistema.
+- The rule chooses **`recovery_reverse`**: it is 0.87 points behind the best and somewhat cheaper (almost equal times). It beats the reference by almost 9 points and goes on to the exam.
+- **Caveat:** since the policies receive the filter's estimate (`mu_pol=filt`), the seeds barely differ. Only the order of the pool and the starting policy change, so they give almost identical results. The exam p-values across seeds must be read with that in mind: they measure little more than the variation across scenarios of a single system.
 
 ```bash
-sbatch --array=0-9 --export=ALL,NAME=recup_atras,SPEC="maestros=$R:modelo=filtro:hipotesis=4:filtro=8:mu_pol=filtro:recup=1:maniobras=atras23" cluster/rollout.sbatch
+sbatch --array=0-9 --export=ALL,NAME=recovery_reverse,SPEC="pool=$R:model=filt:hypotheses=4:filt=8:mu_pol=filt:recup=1:manoeuvres=reverse23" cluster/rollout.sbatch
 ```
 
-**Examen de `recup_atras` (12 nov, 10 semillas): cumple el criterio en los tres niveles.**
+**Exam of `recovery_reverse` (12 Nov, 10 seeds): meets the criterion at all three levels.**
 
-| Nivel | `enorme_filtro_mu` | **`recup_atras`** | Escenarios, semilla 0: gana / pierde (McNemar) | Choques | Tiempo agotado | Imposibles reconocidos |
+| Level | `huge_filter_mu` | **`recovery_reverse`** | Scenarios, seed 0: wins / losses (McNemar) | Collisions | Time-out | Infeasible recognised |
 |---|---|---|---|---|---|---|
-| 0 | 89,0 % | **95,2 %** | 18 / 1 (p = 8·10⁻⁵) | 0,7 % → 0,3 % | 10,3 % → 4,4 % | 100 % → 100 % |
-| 0,5 | 84,8 % | **92,0 %** | 20 / 1 (p = 2·10⁻⁵) | 0,3 % → 0,6 % | 15,2 % → 8,0 % | 97,2 % → 93,8 % |
-| 1 | 80,5 % | **87,5 %** | 19 / 0 (p = 4·10⁻⁶) | 0,3 % → 0,3 % | 19,5 % → 12,5 % | 96,6 % → 96,6 % |
+| 0 | 89.0 % | **95.2 %** | 18 / 1 (p = 8·10⁻⁵) | 0.7 % → 0.3 % | 10.3 % → 4.4 % | 100 % → 100 % |
+| 0.5 | 84.8 % | **92.0 %** | 20 / 1 (p = 2·10⁻⁵) | 0.3 % → 0.6 % | 15.2 % → 8.0 % | 97.2 % → 93.8 % |
+| 1 | 80.5 % | **87.5 %** | 19 / 0 (p = 4·10⁻⁶) | 0.3 % → 0.3 % | 19.5 % → 12.5 % | 96.6 % → 96.6 % |
 
-- Las p de Welch entre semillas (10⁻²¹–10⁻²⁷) no son informativas, porque las semillas son casi idénticas (ver la advertencia de la calibración). Por eso se da la prueba por pares sobre los escenarios.
-- **Coste:** con perturbaciones medias, en 2 escenarios imposibles la maniobra de recuperación acabó en choque. Cada decisión tarda unos 465 ms.
-- La tarea de la semilla 4 falló por el error de disco del CESGA ("Permission denied" al lanzar `uv`) y se relanzó sin cambios para los niveles 0,5 y 1.
+- The Welch p-values across seeds (10⁻²¹–10⁻²⁷) are not informative, because the seeds are almost identical (see the calibration caveat). That is why the paired test over scenarios is given.
+- **Cost:** with medium perturbations, in 2 infeasible scenarios the recovery manoeuvre ended in a collision. Each decision takes about 465 ms.
+- The seed-4 task failed because of the CESGA disk error ("Permission denied" when launching `uv`) and was relaunched unchanged for levels 0.5 and 1.
 
-## Sexta ronda: abaratar y afinar el planificador (fijada el 17 nov, antes de lanzar)
+## Sixth round: making the planner cheaper and finer (fixed on 17 Nov, before launching)
 
-El examen de robustez (experimento 11) dejó tres puntos débiles medidos: cada decisión tarda 495–520 ms (el límite es 500), con dinámica desconocida vuelven los choques (3,8 %) y unos 6 puntos del resultado son maniobras de más de 5 tramos. Las opciones nuevas están todas apagadas por defecto: el planificador de la quinta ronda no cambia.
+The robustness exam (experiment 11) left three measured weak points: each decision takes 495–520 ms (the limit is 500), with unknown dynamics collisions come back (3.8 %), and about 6 points of the result are manoeuvres with more than 5 segments. The new options are all off by default: the fifth-round planner does not change.
 
-| Variante | Opciones | Qué hace |
+| Variant | Options | What it does |
 |---|---|---|
-| `perezoso05`, `perezoso10` | `perezoso=0.05` / `0.1` | Si lo que se está haciendo sigue acabando bien con **todos** los vehículos imaginados y con esa holgura, no se imagina ninguna otra candidata. |
-| `guardia05`, `guardia10` | `propia=<red destilada de 64>:perezoso=…` | Conduce la red destilada (experimento 12); el planificador solo interviene cuando la maniobra imaginada de la red no acaba bien. |
-| `prudente` | `prudente=1` | Cada candidata se puntúa con su peor vehículo imaginado, no con la media. |
-| `tramos` | `tramos=5` | Un éxito con más de 5 tramos vale 0,5 menos (sigue valiendo más que no llegar). |
-| `tramos_w` | `tramos=5:w_cambio=0.03` | Además, cada cambio de marcha resta 0,03: a igualdad gana la maniobra más corta. |
-| `bombilla` | `tramos=5:w_cambio=0.03:inicio=1` | Además, en la primera decisión se prueba abrirse hacia el lado contrario (1,5, 2,5 o 3,5 s) y seguir con cada una de las 8 mejores políticas. |
+| `lazy05`, `lazy10` | `lazy=0.05` / `0.1` | (lazy) If what is being done still ends well with **all** the imagined vehicles and with that margin, no other candidate is imagined. |
+| `guard05`, `guard10` | `own=<distilled 64 network>:lazy=…` | (guard) The distilled network (experiment 12) drives; the planner only intervenes when the network's imagined manoeuvre does not end well. |
+| `cautious` | `cautious=1` | (cautious) Each candidate is scored with its worst imagined vehicle, not with the mean. |
+| `segments` | `segments=5` | A success with more than 5 segments is worth 0.5 less (still worth more than not arriving). |
+| `segments_w` | `segments=5:w_switch=0.03` | In addition, each gear change subtracts 0.03: other things being equal, the shorter manoeuvre wins. |
+| `bulb` | `segments=5:w_switch=0.03:begin=1` | (bulb) In addition, at the first decision, swinging out towards the opposite side (1.5, 2.5 or 3.5 s) is tried, followed by each of the best 8 policies. |
 
-**Calibración:** los 400 escenarios de la biblioteca de entrenamiento (`selector_lib_v1.json`), con dinámica no modelada de nivel 0,5 y 1, alumno de la repetición 0. Referencia: la quinta ronda en esos mismos escenarios.
+**Calibration:** the 400 scenarios of the training library (`selector_lib_v1.json`), with unmodelled dynamics at levels 0.5 and 1, student of repetition 0. Reference: the fifth round on those same scenarios.
 
-**Reglas de elección** (con la media de los dos niveles):
-- **Abaratar** (`perezoso`, `guardia`): vale la variante que completa como mucho 1 punto menos que la referencia y no choca más de 0,5 puntos más. Entre las que valen, la de menos tiempo por decisión.
-- **Prudente:** se adopta si completa como mucho 1 punto menos que la referencia.
-- **Tramos:** entre `tramos`, `tramos_w` y `bombilla`, la que más maniobras completa con 5 tramos o menos, siempre que el total no baje más de 1 punto.
+**Selection rules** (with the mean of the two levels):
+- **Cheaper** (`lazy`, `guard`): a variant qualifies if it completes at most 1 point less than the reference and collides no more than 0.5 points more. Among those that qualify, the one with the least time per decision.
+- **Cautious:** adopted if it completes at most 1 point less than the reference.
+- **Segments:** among `segments`, `segments_w` and `bulb`, the one that completes the most manoeuvres with 5 segments or fewer, provided the total does not drop by more than 1 point.
 
-**Examen** (solo de las elegidas, en `eval_set_v2`: sin perturbaciones, medias, máximas y medias con ruido y dinámica desconocida). Criterios:
-- **Abaratar:** mismo éxito que la quinta ronda (±1 punto) con menos de la mitad de tiempo por decisión; para `guardia`, menos de 100 ms de media.
-- **Prudente:** choques con ruido y dinámica desconocida a la mitad o menos (hoy 3,8 %) sin perder más de 1 punto.
-- **Tramos:** sube el éxito con 5 tramos o menos (hoy 87,4 % con perturbaciones medias) sin que baje el total.
-
-```bash
-sbatch --array=0-8 --export=ALL,TAREAS=cluster/tareas/calib2.txt cluster/lote.sbatch
-```
-
-### Residuo autosupervisado (17 nov, fijado antes de examinar)
-
-El filtro solo identifica los efectos que conoce. Con `residuo=1`, el simulador interno añade además lo que el mejor vehículo del filtro **no** explica del movimiento. Se aprende sin etiquetas, del error de predicción a un paso durante el propio episodio (`FiltroVehiculo.residuo`): una corrección cinemática de primer orden con 7 coeficientes (avanzar más o menos de lo que marcan las ruedas, deslizarse de lado, derivar en una dirección fija, girar con el volante recto, girar más o menos de lo que toca y desviarse siempre al mismo lado). Es una regresión lineal bayesiana que parte de cero: con pocos datos o mucho ruido, la corrección se queda cerca de cero. Las anchuras a priori se fijaron de antemano y no se han ajustado a nada.
-
-Comprobación en campo abierto (`tests/test_tanda3.py`): con el vehículo avanzando un 12 % más de lo que marcan las ruedas, el error al predecir 6 s en lazo abierto baja de 0,39 m a 0,01 m; con todos los efectos reservados a la vez, de 0,55 m a 0,13 m; sin ninguno, la corrección es cero.
-
-- **Calibración** (biblioteca, niveles 0,5 y 1): no debe estropear lo que ya funciona. Vale si completa como mucho 1 punto menos que la quinta ronda.
-- **Examen** (`eval_set_v2`). Criterio: recuperar al menos la mitad de lo que se pierde con dinámica desconocida (hoy 93,7 % → 90,2 %, y 89,1 % con ruido además) y que los choques bajen del 1 %.
+**Exam** (only of the chosen ones, on `eval_set_v2`: no perturbations, medium, maximum, and medium with noise and unknown dynamics). Criteria:
+- **Cheaper:** same success as the fifth round (±1 point) with less than half the time per decision; for `guard`, less than 100 ms on average.
+- **Cautious:** collisions with noise and unknown dynamics halved or better (currently 3.8 %) without losing more than 1 point.
+- **Segments:** success with 5 segments or fewer goes up (currently 87.4 % with medium perturbations) without the total going down.
 
 ```bash
-sbatch --array=0-1 --export=ALL,TAREAS=cluster/tareas/tanda3.txt cluster/lote.sbatch
+sbatch --array=0-8 --export=ALL,TASKS=cluster/tasks/calib2.txt cluster/task_batch.sbatch
 ```
 
-### Séptima ronda: juntar lo que ha funcionado (fijada el 17 nov, antes de lanzar)
+### Self-supervised residual (17 Nov, fixed before the exam)
 
-De la sexta ronda y del residuo han pasado sus reglas tres cosas: el planificador perezoso (mismo éxito en un tercio del tiempo), preferir maniobras cortas con apertura (+2 puntos con 5 tramos o menos) y la corrección aprendida mientras conduce (+3,3 puntos con ruido y dinámica desconocida). Aquí se prueban juntas:
+The filter only identifies the effects it knows. With `residual=1`, the internal simulator also adds what the filter's best vehicle does **not** explain about the motion. It is learned without labels, from the one-step prediction error during the episode itself (`VehicleFilter.residual`): a first-order kinematic correction with 7 coefficients (moving more or less than the wheels dictate, sliding sideways, drifting in a fixed direction, turning with the steering straight, turning more or less than expected, and always deviating to the same side). It is a Bayesian linear regression that starts from zero: with little data or a lot of noise, the correction stays close to zero. The prior widths were fixed in advance and have not been tuned to anything.
 
-- `septima`: `perezoso=0.05:tramos=5:w_cambio=0.03:inicio=1:residuo=1`, con las 70 políticas.
-- `septima35`: lo mismo con 35 políticas al azar (`sub=s1n35`), porque con 35 la quinta ronda daba lo mismo que con 70.
+Check in open field (`tests/test_kinematic_residual.py`): with the vehicle moving 12 % more than the wheels dictate, the error when predicting 6 s in open loop drops from 0.39 m to 0.01 m; with all the held-out effects at once, from 0.55 m to 0.13 m; with none, the correction is zero.
 
-**Calibración** (biblioteca, niveles 0,5 y 1): vale si completa como mucho 1 punto menos que la quinta ronda y no choca más de 0,5 puntos más.
-**Examen** (`eval_set_v2`, las seis condiciones). Criterio para adoptarla como mejor modelo: no perder más de 1 punto en ninguna condición frente a la quinta ronda, ganar con ruido y dinámica desconocida, y tardar menos de la mitad.
+- **Calibration** (library, levels 0.5 and 1): it must not spoil what already works. It qualifies if it completes at most 1 point less than the fifth round.
+- **Exam** (`eval_set_v2`). Criterion: recover at least half of what is lost with unknown dynamics (currently 93.7 % → 90.2 %, and 89.1 % with noise as well) and bring collisions below 1 %.
 
 ```bash
-sbatch --array=0-3 --export=ALL,TAREAS=cluster/tareas/septima.txt cluster/lote.sbatch
+sbatch --array=0-1 --export=ALL,TASKS=cluster/tasks/batch3.txt cluster/task_batch.sbatch
 ```
 
-**Resultado y decisión (17 nov).** La calibración se cumplió (91,4 % frente al 90,9 % de la quinta ronda, sin choques, 251 ms). En el examen, media de las seis condiciones, quinta → séptima: completadas 92,0 % → 92,5 %; con 5 tramos o menos 85,6 % → 88,9 %; choques 1,1 % → 0,7 %; tiempo por decisión 497 → 260 ms. Del criterio se cumplen dos de tres puntos: no pierde más de 1 punto en ninguna condición (la peor, 0,9) y gana con ruido y dinámica desconocida (+2,0, p = 0,09); el tiempo queda en el 52 % y no por debajo del 50 %. `septima35` no vale (pierde 1,7 puntos sin perturbaciones, p = 0,004).
+### Seventh round: putting together what has worked (fixed on 17 Nov, before launching)
 
-**Se adopta como mejor modelo**, por decisión del autor y sabiendo que el punto del tiempo no se cumple del todo. Su especificación completa:
+From the sixth round and the residual, three things passed their rules: the lazy planner (same success in a third of the time), preferring short manoeuvres with a swing-out (+2 points with 5 segments or fewer) and the correction learned while driving (+3.3 points with noise and unknown dynamics). Here they are tested together:
+
+- `seventh`: `lazy=0.05:segments=5:w_switch=0.03:begin=1:residual=1`, with the 70 policies.
+- `septima35`: the same with 35 random policies (`sub=s1n35`), because with 35 the fifth round gave the same as with 70.
+
+**Calibration** (library, levels 0.5 and 1): it qualifies if it completes at most 1 point less than the fifth round and collides no more than 0.5 points more.
+**Exam** (`eval_set_v2`, the six conditions). Criterion for adopting it as the best model: lose no more than 1 point in any condition against the fifth round, gain with noise and unknown dynamics, and take less than half the time.
+
+```bash
+sbatch --array=0-3 --export=ALL,TASKS=cluster/tasks/seventh.txt cluster/task_batch.sbatch
+```
+
+**Result and decision (17 Nov).** The calibration was met (91.4 % against 90.9 % for the fifth round, no collisions, 251 ms). In the exam, mean of the six conditions, fifth → seventh: completed 92.0 % → 92.5 %; with 5 segments or fewer 85.6 % → 88.9 %; collisions 1.1 % → 0.7 %; time per decision 497 → 260 ms. Two of the three points of the criterion are met: it loses no more than 1 point in any condition (the worst, 0.9) and gains with noise and unknown dynamics (+2.0, p = 0.09); the time is at 52 % rather than below 50 %. `septima35` does not qualify (it loses 1.7 points without perturbations, p = 0.004).
+
+**It is adopted as the best model**, by the author's decision and knowing that the time point is not fully met. Its full specification:
 
 ```
-maestros=todos+E_pert_arma+E_pert_largo+E_pert_suave_ft+E_pert_suave2_ft+E_pert_margen+E:modelo=filtro:hipotesis=4:filtro=8:mu_pol=filtro:recup=1:maniobras=atras23:perezoso=0.05:tramos=5:w_cambio=0.03:inicio=1:residuo=1
+pool=all+E_pert_arma+E_pert_extended+E_pert_smooth_ft+E_pert_smooth2_ft+E_pert_margin+E:model=filt:hypotheses=4:filt=8:mu_pol=filt:recup=1:manoeuvres=reverse23:lazy=0.05:segments=5:w_switch=0.03:begin=1:residual=1
 ```
 
-En `experiments/11_robustez/examen.sh` es el modelo `septima`; `mejor` sigue siendo la quinta ronda, para poder reproducir los resultados anteriores. Con un vehículo de otra velocidad hay que escalar `horizonte` (pasos que se imaginan): con la mitad de velocidad, `horizonte=600`.
+In `experiments/11_robustness/exam.sh` it is the model `seventh`; `best` is still the fifth round, so that earlier results can be reproduced. With a vehicle of a different speed, `horizon` (steps imagined) must be scaled: at half the speed, `horizon=600`.

@@ -1,5 +1,5 @@
-# Config por defecto del entorno (fase 2-3 del plan).
-# Rangos de DR tomados del report; el resto son decisiones v0 documentadas.
+# Default environment config (phases 2-3 of the plan).
+# DR ranges taken from the report; the rest are documented v0 decisions.
 env_id: HeadlandTurn-v0
 dr_mode: joint        # fixed | geometry | dynamics | joint
 privileged: false
@@ -24,7 +24,7 @@ fixed_crop:
   x_margin: 2.0
   y_margin_top: 1.0
 
-ranges:  # entrenamiento (dentro de distribucion)
+ranges:  # training (in distribution)
   row_spacing: [1.8, 3.2]
   headland_width: [3.0, 10.0]
   n_lanes: [1, 4]
@@ -38,7 +38,7 @@ init_noise:
   y_std: 0.15
   theta_std_deg: 5.0
 
-reward:  # v3: progreso euclideo + terminales (ver headland_env.py)
+reward:  # v3: Euclidean progress + terminal terms (see headland_env.py)
   w_progress: 1.0
   w_angle: 0.0
   w_time: 0.01

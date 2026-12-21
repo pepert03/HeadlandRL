@@ -1,29 +1,29 @@
-# 07 · Benchmark público HeadlandTurn
+# 07 · Public HeadlandTurn benchmark
 
-**Idea.** Publicar el entorno, el protocolo de examen y todas las líneas base como benchmark, para que otros puedan comparar métodos de adaptación en maniobras agrícolas con marcha atrás.
+**Idea.** Publish the environment, the exam protocol and all the baselines as a benchmark, so that others can compare adaptation methods on agricultural manoeuvres with reversing.
 
-## Qué incluye
+## What it includes
 
-- **Entorno** `HeadlandTurn-v0`: bicicleta con retardos de primer orden, cambio de marcha con latencia, huella completa y dinámica no modelada opcional.
-- **Protocolo:** 300 escenarios fijos en cinco situaciones (dentro de distribución, OOD de geometría, de dinámica y conjunta, frontera de factibilidad) más el diagnóstico nominal. Intervalos de Wilson. Reconocer un caso imposible = no chocar en él.
-- **Pista extra:** "dinámica no modelada" (experimento 01), niveles 0,5 y 1.
-- **Líneas base:**
-  - A–F, D con memoria y F-JEPA;
-  - **clásica:** Hybrid A* (con los parámetros reales, o con los nominales del Twizy) + pure pursuit con lógica de marcha ([clasico.py](clasico.py)).
+- **Environment** `HeadlandTurn-v0`: bicycle model with first-order delays, gear change with latency, full footprint and optional unmodelled dynamics.
+- **Protocol:** 300 fixed scenarios in five situations (in-distribution, OOD in geometry, in dynamics and joint, feasibility boundary) plus the nominal diagnostic. Wilson intervals. Recognising an infeasible case = not colliding in it.
+- **Extra track:** "unmodelled dynamics" (experiment 01), levels 0.5 and 1.
+- **Baselines:**
+  - A–F, D with memory and F-JEPA;
+  - **classical:** Hybrid A* (with the true parameters, or with the Twizy's nominal ones) + pure pursuit with gear logic ([classical.py](classical.py)).
 
-## Uso
+## Usage
 
 ```bash
-# evaluar todas las entradas de benchmark.yaml y escribir la clasificación
-uv run python experiments/07_benchmark/ejecutar_benchmark.py --entries experiments/07_benchmark/benchmark.yaml
-# solo la línea base clásica
-uv run python experiments/07_benchmark/ejecutar_benchmark.py --only clasico_real clasico_nominal
-# paquete de datos para publicar (escenarios de examen, bibliotecas, configuraciones)
-uv run python experiments/07_benchmark/exportar_paquete.py --out dist/headlandturn_benchmark.zip
+# evaluate all the entries of benchmark.yaml and write the leaderboard
+uv run python experiments/07_benchmark/run_benchmark.py --entries experiments/07_benchmark/benchmark.yaml
+# classical baseline only
+uv run python experiments/07_benchmark/run_benchmark.py --only classical_true classical_nominal
+# data package for publication (exam scenarios, libraries, configurations)
+uv run python experiments/07_benchmark/export_package.py --out dist/headlandturn_benchmark.zip
 ```
 
-**Salida:** `experiments/07_benchmark/resultados/clasificacion.md`, con el éxito en los factibles por situación, los choques, el tiempo, los tramos, la suavidad y el reconocimiento de imposibles.
+**Output:** `experiments/07_benchmark/results/clasificacion.md`, with success on the feasible scenarios per situation, collisions, time, segments, smoothness and recognition of infeasible cases.
 
-## Cómo añadir un método
+## How to add a method
 
-Una entrada en `benchmark.yaml` con `type: sb3` (modelo .zip), `type: student` (alumno .pt del paso F) o `type: python` (`modulo:funcion` que recibe el entorno y devuelve la política).
+An entry in `benchmark.yaml` with `type: sb3` (.zip model), `type: student` (step F student .pt) or `type: python` (`module:function` that receives the environment and returns the policy).

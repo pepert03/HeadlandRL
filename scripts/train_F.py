@@ -1,12 +1,12 @@
-"""Paso F: entrena el alumno (codificador del historial) imitando al oraculo E.
+"""Step F: trains the student (history encoder) by imitating the oracle E.
 
-DAgger (como la fase 2 de RMA): en cada iteracion se recogen episodios
-completos con el alumno conduciendo (la primera, con el profesor y la mu real),
-se anaden al conjunto de datos y se entrena el codificador para que estime la
-mu real (regresion) y, si jepa_weight > 0, con el objetivo autosupervisado JEPA
-(ver headland_rl/adaptation.py). La politica de E no se modifica.
+DAgger (as in phase 2 of RMA): at each iteration, complete episodes are
+collected with the student driving (the first one with the teacher and the true mu),
+added to the dataset, and the encoder is trained to estimate the true mu
+(regression) and, if jepa_weight > 0, with the self-supervised JEPA objective
+(see headland_rl/adaptation.py). The policy of E is not modified.
 
-Uso:
+Usage:
   uv run python scripts/train_F.py --config configs/train_F.yaml --seed 0
   -> runs/F/seed_0/{student.pt, student_best.pt, log.csv}
 """
@@ -31,21 +31,21 @@ from headland_rl.config import build_env, load_config
 
 
 class Dataset:
-    """Episodios como filas (obs base, accion) + mu real; ventanas bajo demanda."""
+    """Episodes as rows (base obs, action) + true mu; windows on demand."""
 
     def __init__(self, length: int, horizon: int, cap: int, priv_dim: int = PRIV_DIM):
         self.length, self.horizon, self.cap = length, horizon, cap
         self.rows = np.zeros((0, ROW_DIM), np.float32)
-        self.mu = np.zeros((0, priv_dim), np.float32)  # vector privilegiado real completo
-        self.t = np.zeros(0, np.int64)  # paso dentro del episodio
-        self.left = np.zeros(0, np.int64)  # pasos que quedan del episodio tras este
+        self.mu = np.zeros((0, priv_dim), np.float32)  # full true privileged vector
+        self.t = np.zeros(0, np.int64)  # step within the episode
+        self.left = np.zeros(0, np.int64)  # steps left in the episode after this one
         self._pending: list[tuple[np.ndarray, np.ndarray]] = []
 
     def add_episode(self, rows: np.ndarray, mu: np.ndarray) -> None:
         self._pending.append((rows, mu))
 
     def flush(self) -> None:
-        """Incorpora los episodios pendientes (una concatenacion por iteracion)."""
+        """Adds the pending episodes (one concatenation per iteration)."""
         if not self._pending:
             return
         lens = [len(r) for r, _ in self._pending]
@@ -54,25 +54,25 @@ class Dataset:
         self.t = np.concatenate([self.t] + [np.arange(n) for n in lens])
         self.left = np.concatenate([self.left] + [np.arange(n)[::-1] for n in lens])
         self._pending = []
-        if len(self.rows) > self.cap:  # descarta los episodios mas antiguos
+        if len(self.rows) > self.cap:  # drop the oldest episodes
             cut = len(self.rows) - self.cap
             cut += int(self.t[cut:].argmin()) if self.t[cut] != 0 else 0
             self.rows, self.mu = self.rows[cut:], self.mu[cut:]
             self.t, self.left = self.t[cut:], self.left[cut:]
 
     def windows(self, idx: np.ndarray) -> np.ndarray:
-        """Historial que veia la politica en el paso idx: filas idx-H..idx-1 del episodio."""
-        off = np.arange(-self.length, 0)
-        src = idx[:, None] + off[None]
-        valid = off[None] >= -self.t[idx][:, None]
+        """History the policy saw at step idx: rows idx-H..idx-1 of the episode."""
+        offsets = np.arange(-self.length, 0)
+        src = idx[:, None] + offsets[None]
+        valid = offsets[None] >= -self.t[idx][:, None]
         out = self.rows[np.where(valid, src, 0)]
         out[~valid] = 0.0
         return out
 
     def future_only(self, idx: np.ndarray) -> np.ndarray:
-        """Solo las K filas siguientes (t+1..t+K), al final de una ventana de ceros: lo nuevo,
-        sin solaparse con el historial (parece el principio de un episodio, que el
-        codificador ya conoce)."""
+        """Only the next K rows (t+1..t+K), at the end of a window of zeros: the new part,
+        without overlapping the history (it looks like the start of an episode, which the
+        encoder already knows)."""
         K = self.horizon
         out = np.zeros((len(idx), self.length, ROW_DIM), np.float32)
         out[:, -K:] = self.rows[idx[:, None] + np.arange(1, K + 1)[None]]
@@ -95,7 +95,7 @@ class Dataset:
 
 
 def collect(venv, policy: StudentPolicy, n_steps: int, use_teacher: bool, data: Dataset):
-    """Recoge >= n_steps pasos en episodios completos; devuelve metricas."""
+    """Collects >= n_steps steps in complete episodes; returns metrics."""
     n = venv.num_envs
     obs = venv.reset()
     rows = [[] for _ in range(n)]
@@ -103,12 +103,12 @@ def collect(venv, policy: StudentPolicy, n_steps: int, use_teacher: bool, data: 
     errs, outcomes, steps = [], [], 0
     while steps < n_steps or any(rows):
         base, mu, _ = policy.split(obs)
-        est = policy.estimate(obs)
-        errs.append(np.abs(est - policy.target(mu).numpy()))
-        if use_teacher:  # profesor con el vector privilegiado real
+        estimate = policy.estimate(obs)
+        errs.append(np.abs(estimate - policy.target(mu).numpy()))
+        if use_teacher:  # teacher with the true privileged vector
             act = policy.teacher.predict(np.concatenate([base, mu], 1), deterministic=True)[0]
         else:
-            act = policy.act_with(base, est)
+            act = policy.act_with(base, estimate)
         for i in range(n):
             if steps < n_steps or rows[i]:
                 rows[i].append(np.concatenate([base[i], np.clip(act[i], -1, 1)]))
@@ -134,14 +134,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/train_F.yaml")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--teacher", default=None, help="pisa adaptation.teacher")
+    ap.add_argument("--teacher", default=None, help="overrides adaptation.teacher")
     ap.add_argument("--iterations", type=int, default=None)
     ap.add_argument("--steps-per-iter", type=int, default=None)
     ap.add_argument("--init-encoder", default=None,
-                    help="codificador preentrenado (experiments/05_preentrenamiento_real)")
+                    help="pretrained encoder (experiments/archive/05_real_data_pretraining)")
     ap.add_argument("--freeze-encoder", action="store_true",
-                    help="no entrenar el codificador: solo la cabeza que estima mu")
-    ap.add_argument("--condition", default=None, help="pisa la condicion (carpeta de runs/)")
+                    help="do not train the encoder: only the head that estimates mu")
+    ap.add_argument("--condition", default=None, help="overrides the condition (folder in runs/)")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
@@ -181,8 +181,8 @@ def main() -> None:
             "jepa_weight": jw, "geometry_from_map": gfm, "teacher": teacher_path, "mode": mode,
             "jepa_mode": jmode,
             "config": args.config, "seed": args.seed}
-    # en la estimacion de la geometria no hay nada que aprender si viene del mapa
-    # (en el modo latente la geometria entra como condicionante y se regresa z entero)
+    # there is nothing to learn in the geometry estimate if it comes from the map
+    # (in latent mode the geometry enters as conditioning and the whole z is regressed)
     w = torch.ones(priv_dim if mode == "mu" else teacher.policy.features_extractor.z_dim)
     if gfm and mode == "mu":
         w[GEOM] = 0.0
@@ -190,8 +190,8 @@ def main() -> None:
     n_envs = int(cfg.get("n_envs", 8))
     vec_cls = SubprocVecEnv if cfg.get("vec_env", "subproc") == "subproc" else DummyVecEnv
     venv = vec_cls([lambda r=r: build_env(cfg, args.seed + 2000 + r) for r in range(n_envs)])
-    print(f"[F] profesor={teacher_path} modo={mode} H={H} jepa={jw} geometria_del_mapa={gfm} "
-          f"{iters}x{steps_it} pasos, {n_envs} entornos", flush=True)
+    print(f"[F] teacher={teacher_path} mode={mode} H={H} jepa={jw} geometry_from_map={gfm} "
+          f"{iters}x{steps_it} steps, {n_envs} envs", flush=True)
 
     log_f = open(outdir / "log.csv", "w", newline="")
     log = None
@@ -205,12 +205,12 @@ def main() -> None:
         for _ in range(int(ad.get("grad_steps", 2000))):
             b = data.batch(rng, int(ad.get("batch_size", 512)), jepa=jw > 0, jepa_mode=jmode)
             c = policy.cond(b["mu"].numpy())
-            z, est = student(b["hist"], None if c is None else torch.as_tensor(c))
-            reg = (((est - policy.target(b["mu"])) ** 2) * w).sum(1).mean() / w.sum()
+            z, estimate = student(b["hist"], None if c is None else torch.as_tensor(c))
+            reg = (((estimate - policy.target(b["mu"])) ** 2) * w).sum(1).mean() / w.sum()
             loss, parts = reg, {"reg": reg.item()}
             if jw > 0 and jmode == "bottleneck":
-                # la geometria viene del mapa: la estimacion que ve el predictor la lleva real
-                est_in = torch.where(w.bool(), est, b["mu"]) if gfm else est
+                # the geometry comes from the map: the estimate the predictor sees carries the true one
+                est_in = torch.where(w.bool(), estimate, b["mu"]) if gfm else estimate
                 jl, jp = jepa_loss_bottleneck(student, tgt, z, est_in, b, mu_true=b["mu"])
                 loss = loss + jw * jl
                 parts.update(jp)
@@ -234,16 +234,16 @@ def main() -> None:
         log_f.flush()
         errs = (f"err L {m['err_L']:.3f} dmax {m['err_delta_max']:.3f} tv {m['err_tau_v']:.3f} "
                 f"td {m['err_tau_delta']:.3f}") if mode == "mu" else f"err z {m['err_mean']:.3f}"
-        print(f"[F] it {it}: exito {m['success']:.2f} ({m['episodes']} ep) | {errs} | reg {row['reg']:.4f}"
+        print(f"[F] it {it}: success {m['success']:.2f} ({m['episodes']} ep) | {errs} | reg {row['reg']:.4f}"
               + (f" jepa {row['jepa_pred']:.3f}" if jw > 0 else "") + f" | {row['time_s']} s",
               flush=True)
         save_student(outdir / "student.pt", student, {**meta, "iter": it})
-        # el exito de la iteracion 0 es el del profesor con la mu real, no cuenta
+        # the success of iteration 0 is the teacher's with the true mu; it does not count
         if it > 0 and m["success"] >= best:
             best = m["success"]
             save_student(outdir / "student_best.pt", student, {**meta, "iter": it})
     venv.close()
-    print(f"[F] OK: {outdir / 'student_best.pt'} (exito en recogida {best:.2f})")
+    print(f"[F] OK: {outdir / 'student_best.pt'} (collection success {best:.2f})")
 
 
 if __name__ == "__main__":

@@ -1,14 +1,14 @@
-"""Hybrid A* cinematico con la huella completa del vehiculo.
+"""Kinematic Hybrid A* with the full vehicle footprint.
 
-Busca sobre primitivas de arco (adelante/atras, 5 angulos de direccion)
-comprobando colision con toda la huella, y penaliza marcha atras y cambios de
-sentido. Es cinematico: no modela tau_v / tau_delta ni el tiempo de cambio de
-marcha. Usos: referencia de backplay (scripts/plan_reference.py) y etiqueta
-de factibilidad de los escenarios de evaluacion (scripts/build_eval_set.py).
+Searches over arc primitives (forward/reverse, 5 steering angles), checking
+collision with the whole footprint, and penalises reversing and direction
+changes. It is kinematic: it does not model tau_v / tau_delta or the gear-change
+time. Uses: backplay reference (scripts/plan_reference.py) and feasibility label
+of the evaluation scenarios (scripts/build_eval_set.py).
 
-Si agota la busqueda sin llegar, el escenario se considera inviable "a la
-resolucion del planificador": con primitivas mas finas podria existir una
-maniobra, asi que la etiqueta es una aproximacion conservadora.
+If the search is exhausted without reaching the goal, the scenario is deemed
+infeasible "at the planner's resolution": a manoeuvre might exist with finer
+primitives, so the label is a conservative approximation.
 """
 from __future__ import annotations
 
@@ -27,14 +27,14 @@ from ..envs.geometry import (
 )
 from ..envs.params import EpisodeParams
 
-STEP = 0.4  # longitud de cada primitiva [m]
-SUB = 0.1  # paso de comprobacion de colision (y de la referencia) [m]
+STEP = 0.4  # length of each primitive [m]
+SUB = 0.1  # collision-check step (and reference spacing) [m]
 XY_RES = 0.15
 TH_RES = math.radians(7.5)
-REV_PEN = 1.5  # coste relativo de un metro marcha atras
-SWITCH_PEN = 3.0  # coste de un cambio de sentido [m equivalentes]
-GOAL_POS, GOAL_ANG = 0.2, math.radians(8.0)  # mas estricto que el exito del env
-FOOTPRINT_DS = 0.1  # muestreo del perimetro; < row_width para no saltarse filas
+REV_PEN = 1.5  # relative cost of one metre in reverse
+SWITCH_PEN = 3.0  # cost of a direction change [equivalent m]
+GOAL_POS, GOAL_ANG = 0.2, math.radians(8.0)  # stricter than the env's success criterion
+FOOTPRINT_DS = 0.1  # perimeter sampling; < row_width so that no row is skipped
 
 
 def plan(
@@ -45,19 +45,19 @@ def plan(
     margin: float = 0.0,
     steer_pen: float = 0.0,
 ):
-    """Retorna (poses (N,3) cada SUB metros, n_expansiones) o (None, n).
+    """Returns (poses (N,3) every SUB metres, n_expansions) or (None, n).
 
-    `start` por defecto es la pose de salida nominal del escenario.
-    `max_segments` limita los tramos (cambios de sentido + 1). Sin limite,
-    con marcha atras casi cualquier cabecera admite una maniobra de muchos
-    tramos (p.ej. 10 con H=1.5 m), que no es aceptable en la practica.
-    `margin` > 0 exige esa holgura lateral minima a las filas (margen de
-    seguridad para seguir el camino con un controlador real); 0 = sin margen,
-    como en la etiqueta de factibilidad.
-    `steer_pen` > 0 penaliza cambiar de angulo de direccion entre primitivas
-    [m equivalentes por recorrido completo de -delta_max a +delta_max], como en
-    el Hybrid A* habitual: da caminos con menos saltos de curvatura, que un
-    vehiculo con direccion lenta puede seguir.
+    `start` defaults to the scenario's nominal start pose.
+    `max_segments` limits the number of segments (direction changes + 1). Without
+    a limit, with reversing almost any headland admits a manoeuvre with many
+    segments (e.g. 10 with H=1.5 m), which is not acceptable in practice.
+    `margin` > 0 requires that minimum lateral clearance to the rows (safety
+    margin for tracking the path with a real controller); 0 = no margin, as in
+    the feasibility label.
+    `steer_pen` > 0 penalises changing the steering angle between primitives
+    [equivalent m per full sweep from -delta_max to +delta_max], as in the
+    usual Hybrid A*: it gives paths with fewer curvature jumps, which a vehicle
+    with slow steering can follow.
     """
     max_switches = None if max_segments is None else max_segments - 1
     s0 = start_pose(p) if start is None else np.asarray(start, dtype=float)
@@ -66,8 +66,8 @@ def plan(
     deltas = [-dmax, -dmax / 2, 0.0, dmax / 2, dmax]
 
     def key(x, y, th, sw):
-        # con limite de tramos, el numero de cambios forma parte del estado:
-        # llegar al mismo sitio con menos cambios deja mas margen despues
+        # with a segment limit, the number of changes is part of the state:
+        # reaching the same place with fewer changes leaves more room afterwards
         k = (round(x / XY_RES), round(y / XY_RES), round(wrap_angle(th) / TH_RES))
         return k if max_switches is None else (*k, sw)
 
@@ -75,8 +75,8 @@ def plan(
         return math.hypot(g[0] - x, g[1] - y) + abs(wrap_angle(g[2] - th))
 
     if margin > 0:
-        # en calles estrechas la salida o la llegada ya tienen menos holgura: el
-        # margen no puede exigir mas de lo que permiten
+        # in narrow rows the start or goal already has less clearance: the
+        # margin cannot demand more than they allow
         clr = [footprint_min_row_distance(*q, p, footprint_points(*q, p, ds=FOOTPRINT_DS)) for q in (s0, g)]
         margin = min(margin, *(0.9 * c for c in clr))
 
@@ -89,7 +89,7 @@ def plan(
     start = (float(s0[0]), float(s0[1]), float(s0[2]))
     if collides(*start):
         return None, 0
-    # el vehiculo arranca con la marcha adelante engranada (gear=1, 0 cambios)
+    # the vehicle starts in forward gear (gear=1, 0 changes)
     openq = [(h(*start), 0.0, start, 1, 0, None, [start], 0.0)]
     closed: dict = {}
     n = 0
@@ -133,7 +133,7 @@ def plan(
 
 
 def count_segments(poses: np.ndarray) -> int:
-    """Numero de tramos (cambios de sentido + 1) de una trayectoria de poses."""
+    """Number of segments (direction changes + 1) of a pose trajectory."""
     step = np.diff(poses[:, :2], axis=0)
     fwd = np.sign(step[:, 0] * np.cos(poses[:-1, 2]) + step[:, 1] * np.sin(poses[:-1, 2]))
     return 1 + int(np.sum(fwd[1:] != fwd[:-1]))

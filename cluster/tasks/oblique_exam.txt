@@ -1,0 +1,6 @@
+EVAL=data/eval/eval_set_v2_oblique_m30.json ROOT=runs/zs/oblique_m30 DISTILLED=$(cat runs/distilled/d64/chosen.txt) bash experiments/11_robustness/exam.sh $W "base" "seventh best fpert classical distilled"
+EVAL=data/eval/eval_set_v2_oblique_m20.json ROOT=runs/zs/oblique_m20 DISTILLED=$(cat runs/distilled/d64/chosen.txt) bash experiments/11_robustness/exam.sh $W "base" "seventh best fpert classical distilled"
+EVAL=data/eval/eval_set_v2_oblique_m10.json ROOT=runs/zs/oblique_m10 DISTILLED=$(cat runs/distilled/d64/chosen.txt) bash experiments/11_robustness/exam.sh $W "base" "seventh best fpert classical distilled"
+EVAL=data/eval/eval_set_v2_oblique_p10.json ROOT=runs/zs/oblique_p10 DISTILLED=$(cat runs/distilled/d64/chosen.txt) bash experiments/11_robustness/exam.sh $W "base" "seventh best fpert classical distilled"
+EVAL=data/eval/eval_set_v2_oblique_p20.json ROOT=runs/zs/oblique_p20 DISTILLED=$(cat runs/distilled/d64/chosen.txt) bash experiments/11_robustness/exam.sh $W "base" "seventh best fpert classical distilled"
+EVAL=data/eval/eval_set_v2_oblique_p30.json ROOT=runs/zs/oblique_p30 DISTILLED=$(cat runs/distilled/d64/chosen.txt) bash experiments/11_robustness/exam.sh $W "base" "seventh best fpert classical distilled"

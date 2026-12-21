@@ -1,0 +1,1 @@
+$UVRUN python -u experiments/16_hybrid_model/train_basis.py --data runs/model16/data.npz --out runs/model16/base2.npz --iter 4000 --free-sigma > runs/model16/train_base2.log 2>&1 && $UVRUN python experiments/16_hybrid_model/predict.py --base runs/model16/base2.npz --level 2.0 > runs/model16/predict2_x2.txt 2>&1

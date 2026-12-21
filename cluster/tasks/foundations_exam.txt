@@ -1,0 +1,9 @@
+for K in 0 1 2 3 4 5 6 7 8 9; do SEED=$K bash experiments/11_robustness/exam.sh $W "base level0 level1" "oracle=E_pert_norm"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEED=$K bash experiments/11_robustness/exam.sh $W "base level0 level1" "oracle=E_pert_norm_ln"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEED=$K bash experiments/11_robustness/exam.sh $W "base level0 level1" "oracle=E_pert_batch"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEED=$K bash experiments/11_robustness/exam.sh $W "base level0 level1" "oracle=E_pert_batch_wide"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEED=$K bash experiments/11_robustness/exam.sh $W "base level0 level1" "oracle=E_pert_norm_kl"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEED=$K bash experiments/11_robustness/exam.sh $W "base level0 level1" "oracle=E_pert_norm_ln_kl"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEED=$K bash experiments/11_robustness/exam.sh $W "base level0 level1" "oracle=E_pert_batch_wide_kl"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEED=$K bash experiments/11_robustness/exam.sh $W "base level0 level1" "oracle=E_pert_win"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEED=$K bash experiments/11_robustness/exam.sh $W "base level0 level1" "oracle=E_pert_win_batch"; done

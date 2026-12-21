@@ -1,0 +1,2 @@
+EVAL=data/eval/selector_lib_v1.json ROOT=runs/calib2 bash experiments/11_robustness/exam.sh $W "base level1" "plan=residual@residual=1"
+bash experiments/11_robustness/exam.sh $W "base held_out both sensors level0 level1" "plan=residual@residual=1"

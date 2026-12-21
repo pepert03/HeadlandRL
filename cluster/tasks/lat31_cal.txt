@@ -1,0 +1,1 @@
+EVAL=data/eval/dev_set_v2.json ROOT=runs/ensemble31 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj0 mj1s mj1s2" "lat=ss10_cal@runs/latent31/seed_0/model.pt+runs/latent31/seed_1/model.pt+runs/latent31/seed_2/model.pt:plan=0:im=10:pick=min:veto=-6.54:abort=-26.62"

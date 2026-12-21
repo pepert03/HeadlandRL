@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "HeadlandRL: reinforcement learning with system-identifying world models for headland turns"
+type: software
+version: 1.0.0
+date-released: 2026-12-22
+license: MIT
+repository-code: "https://github.com/pepert03/HeadlandRL"
+authors:
+  - family-names: Ridruejo-Tuñón
+    given-names: José Andrés
+    orcid: "https://orcid.org/0009-0005-1102-7342"
+    affiliation: "ICAI School of Engineering, Universidad Pontificia Comillas"
+  - family-names: Altares-López
+    given-names: Sergio
+    orcid: "https://orcid.org/0000-0002-0847-6113"
+    affiliation: "Universidad Politécnica de Madrid"
+  - family-names: Bengochea-Guevara
+    given-names: José M.
+    orcid: "https://orcid.org/0000-0003-4081-7325"
+    affiliation: "Centre for Automation and Robotics (CAR CSIC-UPM)"
+keywords:
+  - reinforcement learning
+  - world models
+  - headland turns
+  - agricultural robotics
+  - vineyards
+preferred-citation:
+  type: article
+  title: "Reinforcement learning with system-identifying world models for robust headland turns of autonomous agricultural vehicles"
+  authors:
+    - family-names: Ridruejo-Tuñón
+      given-names: José Andrés
+    - family-names: Altares-López
+      given-names: Sergio
+    - family-names: Bengochea-Guevara
+      given-names: José M.
+  year: 2026

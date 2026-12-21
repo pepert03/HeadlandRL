@@ -1,0 +1,5 @@
+EVAL=data/eval/dev_set_v2.json ROOT=runs/ensemble28 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj0 mj1s" "lat=dq10@runs/latent28/seed_0/model.pt+runs/latent28/seed_1/model.pt+runs/latent28/seed_2/model.pt:plan=0:mu=filter:im=10:pick=min"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/ensemble28 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj0 mj1s" "lat=dq10_v4a@runs/latent28/seed_0/model.pt+runs/latent28/seed_1/model.pt+runs/latent28/seed_2/model.pt:plan=0:mu=filter:im=10:pick=min:veto=4:abort=-10"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/ensemble28 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj0 mj1s" "lat=lat6f_pi_s0@runs/latent28/seed_0/model.pt:plan=0:mu=filter"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/ensemble28 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj0 mj1s" "lat=lat6f_pi_s1@runs/latent28/seed_1/model.pt:plan=0:mu=filter"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/ensemble28 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj0 mj1s" "lat=lat6f_pi_s2@runs/latent28/seed_2/model.pt:plan=0:mu=filter"

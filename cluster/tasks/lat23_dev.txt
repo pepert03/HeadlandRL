@@ -1,0 +1,6 @@
+EVAL=data/eval/dev_set_v2.json ROOT=runs/latent21 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj0 mj1s" "lat=lat4_plan_s0@runs/latent23/seed_0/model.pt"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/latent21 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj0 mj1s" "lat=lat4_pi_s0@runs/latent23/seed_0/model.pt:plan=0"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/latent21 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj0 mj1s" "lat=lat4_plan_s1@runs/latent23/seed_1/model.pt"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/latent21 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj0 mj1s" "lat=lat4_pi_s1@runs/latent23/seed_1/model.pt:plan=0"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/latent21 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj0 mj1s" "lat=lat4_plan_s2@runs/latent23/seed_2/model.pt"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/latent21 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj0 mj1s" "lat=lat4_pi_s2@runs/latent23/seed_2/model.pt:plan=0"

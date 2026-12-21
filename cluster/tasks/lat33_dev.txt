@@ -1,0 +1,2 @@
+EVAL=data/eval/dev_set_v2.json ROOT=runs/ensemble33 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj1s mj0 mj1s2" "lat=ss10_r@runs/latent31/seed_0/model.pt+runs/latent31/seed_1/model.pt+runs/latent31/seed_2/model.pt:plan=0:im=10:pick=min:veto=-12:abort=-42:collision=2:crash_k=2:trace=1"
+EVAL=data/eval/dev_edge_v1.json ROOT=runs/ensemble33 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj1s" "lat=ss10_r@runs/latent31/seed_0/model.pt+runs/latent31/seed_1/model.pt+runs/latent31/seed_2/model.pt:plan=0:im=10:pick=min:veto=-12:abort=-42:collision=2:crash_k=2:trace=1"

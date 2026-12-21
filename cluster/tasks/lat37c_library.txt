@@ -1,0 +1,1 @@
+$UVRUN python scripts/build_scenario_library.py --mode joint --n 4000 --seed 3737 --lanes-max 6 --x-margin 6 --bulb always --bulb-only --workers $W --out data/libraries/bulb_solo_v1.npz && $UVRUN python scripts/build_scenario_library.py --merge data/libraries/joint_c6_bulb_v1.npz data/libraries/bulb_solo_v1.npz --out data/libraries/joint_c6_bulb_v2.npz

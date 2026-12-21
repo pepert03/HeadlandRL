@@ -36,13 +36,13 @@ def test_length_ge_euclidean_and_endpoint():
         assert math.hypot(ex - x1, ey - y1) < 0.08, (ex, ey, x1, y1)
         th_end = _heading_along(pts)
         dth = abs((th_end - th1 + math.pi) % (2 * math.pi) - math.pi)
-        # tolerancia Dominada por la discretizacion ds (cuerda vs arco)
+        # tolerance dominated by the ds discretisation (chord vs arc)
         assert dth < 0.12, dth
 
 
 def test_headland_case_uses_detour():
-    # Caso del paso A: el Dubins debe ser mas largo que el euclideo (detour)
+    # Step A case: Dubins must be longer than the Euclidean distance (detour)
     L = dubins_path_length(0, 0, math.pi / 2, 2.5, 0, -math.pi / 2, r_min=3.47)
     eu = 2.5
     assert L > eu + 1.0, (L, eu)
-    print(f"headland: euclideo={eu:.2f} dubins={L:.2f}")
+    print(f"headland: euclidean={eu:.2f} dubins={L:.2f}")

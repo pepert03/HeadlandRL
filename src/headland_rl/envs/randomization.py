@@ -1,21 +1,21 @@
-"""Muestreo de parametros por episodio segun la condicion experimental.
+"""Per-episode parameter sampling according to the experimental condition.
 
-Condiciones del report (entrenamiento):
-  A (fixed):    geometria y vehiculo fijos.
-  B (geometry): varia cultivo; vehiculo fijo.
-  C (dynamics): varia vehiculo (L, delta_max, tau_v, tau_delta); cultivo fijo.
-  D (joint):    varia todo a la vez.
-  E (privileged): como D, pero la politica recibe mu (se gestiona en el env
-      con el flag `privileged=True`, no aqui).
+Report conditions (training):
+  A (fixed):    fixed geometry and vehicle.
+  B (geometry): crop varies; vehicle fixed.
+  C (dynamics): vehicle varies (L, delta_max, tau_v, tau_delta); crop fixed.
+  D (joint):    everything varies at once.
+  E (privileged): like D, but the policy receives mu (handled in the env
+      with the `privileged=True` flag, not here).
 
-Evaluacion (5 regimenes del protocolo), ver `sample_eval_params`:
-  id:               todo dentro de los rangos de entrenamiento (los de D).
-  ood_geometry:     vehiculo dentro; al menos un parametro del cultivo fuera.
-  ood_dynamics:     cultivo dentro; al menos un parametro del vehiculo fuera.
-  ood_joint:        al menos uno fuera en cada eje.
-  feasibility_edge: radio de giro grande + cabecera estrecha, cerca del
-                    limite fisico (la factibilidad la etiqueta el planificador).
-Los rangos fuera de distribucion son decisiones v0 (no estan en el report).
+Evaluation (the protocol's 5 regimes), see `sample_eval_params`:
+  id:               everything within the training ranges (those of D).
+  ood_geometry:     vehicle inside; at least one crop parameter outside.
+  ood_dynamics:     crop inside; at least one vehicle parameter outside.
+  ood_joint:        at least one outside on each axis.
+  feasibility_edge: large turning radius + narrow headland, close to the
+                    physical limit (feasibility is labelled by the planner).
+The out-of-distribution ranges are v0 decisions (not in the report).
 """
 from __future__ import annotations
 
@@ -27,10 +27,10 @@ from .params import CropParams, DomainRanges, EpisodeParams, VehicleParams
 
 
 class DRMode(str, Enum):
-    FIXED = "fixed"  # condicion A
-    GEOMETRY = "geometry"  # condicion B
-    DYNAMICS = "dynamics"  # condicion C
-    JOINT = "joint"  # condicion D (y E, que anade obs privilegiada)
+    FIXED = "fixed"  # condition A
+    GEOMETRY = "geometry"  # condition B
+    DYNAMICS = "dynamics"  # condition C
+    JOINT = "joint"  # condition D (and E, which adds the privileged obs)
 
 
 class EvalRegime(str, Enum):
@@ -39,9 +39,9 @@ class EvalRegime(str, Enum):
     OOD_DYNAMICS = "ood_dynamics"
     OOD_JOINT = "ood_joint"
     FEASIBILITY_EDGE = "feasibility_edge"
-    # Diagnostico, no es del protocolo: el escenario fijo (el de A) solo con el
-    # ruido de la pose de salida. Separa "falla por el ruido" de "falla porque
-    # cambia el escenario". Va el ultimo para no alterar el muestreo de los demas.
+    # Diagnostic, not part of the protocol: the fixed scenario (that of A) with only
+    # the start-pose noise. Separates "fails because of the noise" from "fails because
+    # the scenario changes". It goes last so as not to alter the sampling of the others.
     NOMINAL = "nominal"
 
 
@@ -65,7 +65,7 @@ def sample_crop(
         n_lanes=int(rng.integers(n_lo, n_hi + 1)),
     )
     a_lo, a_hi = ranges.end_angle_deg
-    if a_hi > a_lo:  # fin de calle oblicuo; se sortea al final: con (0, 0) el sorteo de lo demas no cambia
+    if a_hi > a_lo:  # oblique row end; drawn last: with (0, 0) the draws for everything else are unchanged
         crop = replace(crop, end_angle_deg=_uniform(rng, a_lo, a_hi))
     return crop
 
@@ -94,7 +94,7 @@ def sample_episode_params(
     fixed_crop: CropParams,
     ranges: DomainRanges,
 ) -> EpisodeParams:
-    """Muestrea los parametros de un episodio segun el modo DR."""
+    """Samples the parameters of an episode according to the DR mode."""
     mode = DRMode(mode)
     rand_geom = mode in (DRMode.GEOMETRY, DRMode.JOINT)
     rand_dyn = mode in (DRMode.DYNAMICS, DRMode.JOINT)
@@ -103,10 +103,10 @@ def sample_episode_params(
     return EpisodeParams(vehicle=vehicle, crop=crop)
 
 
-# Rangos fuera de distribucion (decision v0): intervalos que rodean a los de
-# entrenamiento. Sin calles mas estrechas que 1.8 m: con la huella del Twizy
-# (1.23 m + filas de 0.5 m) el vehiculo no cabe, no seria un examen sino un
-# caso imposible.
+# Out-of-distribution ranges (v0 decision): intervals surrounding the training
+# ones. No rows narrower than 1.8 m: with the Twizy footprint (1.23 m + 0.5 m
+# rows) the vehicle does not fit, so it would not be a test but an impossible
+# case.
 OOD_RANGES: dict[str, list[tuple[float, float]]] = {
     "row_spacing": [(3.2, 3.8)],
     "headland_width": [(10.0, 13.0)],
@@ -119,8 +119,8 @@ OOD_RANGES: dict[str, list[tuple[float, float]]] = {
 GEOMETRY_KEYS = ("row_spacing", "headland_width", "n_lanes")
 DYNAMICS_KEYS = ("L", "delta_max_deg", "tau_v", "tau_delta")
 
-# Frontera de factibilidad (decision v0): vehiculo de giro amplio
-# (Rmin entre ~3.7 y ~5.5 m) y cabecera de 3 a 6 m, calle adyacente.
+# Feasibility edge (v0 decision): vehicle with a wide turning radius
+# (Rmin between ~3.7 and ~5.5 m) and 3 to 6 m headland, adjacent lane.
 EDGE_RANGES: dict[str, tuple[float, float]] = {
     "L": (1.8, 2.0),
     "delta_max_deg": (20.0, 26.0),
@@ -140,7 +140,7 @@ def _sample_value(rng: np.random.Generator, key: str, ranges: DomainRanges, ood:
 
 
 def _sample_axis(rng: np.random.Generator, keys, ranges: DomainRanges, ood: bool) -> dict:
-    """Valores de un eje; si `ood`, cada parametro sale fuera con p=0.5 y al menos uno."""
+    """Values for one axis; if `ood`, each parameter falls outside with p=0.5, at least one."""
     out_flags = [False] * len(keys)
     if ood:
         out_flags = [bool(rng.random() < 0.5) for _ in keys]
@@ -156,11 +156,11 @@ def sample_eval_params(
     fixed_crop: CropParams,
     ranges: DomainRanges,
 ) -> EpisodeParams:
-    """Parametros de un escenario de evaluacion para el regimen dado.
+    """Parameters of an evaluation scenario for the given regime.
 
-    Comun a todas las condiciones (A-F y el baseline clasico): el examen es el
-    mismo para todas. Las dimensiones fisicas del vehiculo (anchura, voladizos,
-    velocidades, tiempo de cambio de marcha) quedan las del vehiculo fijo.
+    Common to all conditions (A-F and the classical baseline): the evaluation is
+    the same for all of them. The vehicle's physical dimensions (width, overhangs,
+    speeds, gear-change time) remain those of the fixed vehicle.
     """
     regime = EvalRegime(regime)
     if regime == EvalRegime.NOMINAL:

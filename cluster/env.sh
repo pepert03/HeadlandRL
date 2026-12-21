@@ -1,5 +1,5 @@
-# Entorno del proyecto en el CESGA. Todo vive dentro de $STORE/HeadlandRL;
-# no se toca el .bashrc de la cuenta. Uso: source cluster/env.sh
+# Project environment on CESGA. Everything lives inside $STORE/HeadlandRL;
+# the account's .bashrc is not touched. Usage: source cluster/env.sh
 export PROJ=$STORE/HeadlandRL
 export PATH=$PROJ/.tools/bin:$PATH
 export UV_CACHE_DIR=$PROJ/.tools/uv-cache

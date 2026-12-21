@@ -1,0 +1,6 @@
+$UVRUN python scripts/derive_exam.py --end-angle -30 --relabel --workers $W --out data/eval/eval_set_v2_oblique_m30.json
+$UVRUN python scripts/derive_exam.py --end-angle -20 --relabel --workers $W --out data/eval/eval_set_v2_oblique_m20.json
+$UVRUN python scripts/derive_exam.py --end-angle -10 --relabel --workers $W --out data/eval/eval_set_v2_oblique_m10.json
+$UVRUN python scripts/derive_exam.py --end-angle 10 --relabel --workers $W --out data/eval/eval_set_v2_oblique_p10.json
+$UVRUN python scripts/derive_exam.py --end-angle 20 --relabel --workers $W --out data/eval/eval_set_v2_oblique_p20.json
+$UVRUN python scripts/derive_exam.py --end-angle 30 --relabel --workers $W --out data/eval/eval_set_v2_oblique_p30.json

@@ -1,0 +1,6 @@
+ROOT=runs/pool15 bash experiments/11_robustness/exam.sh $W base "solo=nov_peq@E_pert_win_batch+E_pert_obl"
+ROOT=runs/pool15 bash experiments/11_robustness/exam.sh $W both "solo=nov_peq@E_pert_win_batch+E_pert_obl"
+ROOT=runs/pool15 bash experiments/11_robustness/exam.sh $W level0 "solo=nov_peq@E_pert_win_batch+E_pert_obl"
+ROOT=runs/pool15 bash experiments/11_robustness/exam.sh $W level1 "solo=nov_peq@E_pert_win_batch+E_pert_obl"
+ROOT=runs/pool15 bash experiments/11_robustness/exam.sh $W sensors "solo=nov_peq@E_pert_win_batch+E_pert_obl"
+ROOT=runs/pool15 bash experiments/11_robustness/exam.sh $W held_out "solo=nov_peq@E_pert_win_batch+E_pert_obl"

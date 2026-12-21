@@ -1,0 +1,6 @@
+EVAL=data/eval/eval_set_v2_walls6.json ROOT=runs/zs/walls6 DISTILLED=$(cat runs/distilled/d64/chosen.txt) bash experiments/11_robustness/exam.sh $W "base" "best fpert distilled"
+EVAL=data/eval/eval_set_v2_width10.json ROOT=runs/zs/width10 DISTILLED=$(cat runs/distilled/d64/chosen.txt) bash experiments/11_robustness/exam.sh $W "base" "best fpert distilled"
+EVAL=data/eval/eval_set_v2_width14.json ROOT=runs/zs/width14 DISTILLED=$(cat runs/distilled/d64/chosen.txt) bash experiments/11_robustness/exam.sh $W "base" "best fpert distilled"
+EVAL=data/eval/eval_set_v2_long.json ROOT=runs/zs/long DISTILLED=$(cat runs/distilled/d64/chosen.txt) bash experiments/11_robustness/exam.sh $W "base" "best fpert distilled"
+EVAL=data/eval/eval_set_v2_slow.json ROOT=runs/zs/slow MAXSTEPS=1000 DISTILLED=$(cat runs/distilled/d64/chosen.txt) bash experiments/11_robustness/exam.sh $W "base" "best plan=best_h600@horizon=600 fpert distilled"
+EVAL=data/eval/eval_set_v2_fast.json ROOT=runs/zs/fast DISTILLED=$(cat runs/distilled/d64/chosen.txt) bash experiments/11_robustness/exam.sh $W "base" "best fpert distilled"

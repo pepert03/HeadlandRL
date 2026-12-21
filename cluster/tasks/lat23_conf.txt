@@ -1,0 +1,8 @@
+EVAL=data/eval/eval_set_v3.json ROOT=runs/latent21 bash experiments/11_robustness/exam.sh $W "mj1 mj2" "lat=lat4_pi_s0@runs/latent23/seed_0/model.pt:plan=0"
+EVAL=data/eval/eval_set_v3.json ROOT=runs/latent21 bash experiments/11_robustness/exam.sh $W "mj1 mj2" "lat=lat4_pi_s1@runs/latent23/seed_1/model.pt:plan=0"
+EVAL=data/eval/eval_set_v3.json ROOT=runs/latent21 bash experiments/11_robustness/exam.sh $W "mj1 mj2" "lat=lat4_pi_s2@runs/latent23/seed_2/model.pt:plan=0"
+EVAL=data/eval/eval_set_v3.json ROOT=runs/latent21 bash experiments/11_robustness/exam.sh $W "mj1 mj2" "lat=lat2_pi_s1@runs/latent21b/seed_1/model.pt:plan=0"
+EVAL=data/eval/eval_set_v3.json ROOT=runs/physics20 bash experiments/11_robustness/exam.sh $W mj1 "round8"
+EVAL=data/eval/eval_set_v3.json ROOT=runs/physics20 bash experiments/11_robustness/exam.sh $W mj1 "oct0=oct_nocorr@every=5"
+EVAL=data/eval/eval_set_v3.json ROOT=runs/physics20 bash experiments/11_robustness/exam.sh $W mj2 "round8"
+EVAL=data/eval/eval_set_v3.json ROOT=runs/physics20 bash experiments/11_robustness/exam.sh $W mj2 "oct0=oct_nocorr@every=5"

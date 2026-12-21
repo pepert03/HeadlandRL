@@ -1,19 +1,19 @@
-"""Construye el conjunto fijo de escenarios del examen (5 regimenes del protocolo).
+"""Builds the fixed set of exam scenarios (the 5 regimes of the protocol).
 
-Cada escenario guarda los parametros del cultivo y del vehiculo, la pose de
-salida (con su ruido ya muestreado) y si es factible segun el planificador
-Hybrid A*. Todas las condiciones (A-F y el baseline clasico) se examinan sobre
-este mismo archivo, asi que las diferencias se deben al metodo y no al azar.
+Each scenario stores the crop and vehicle parameters, the start pose (with its
+noise already sampled) and whether it is feasible according to the Hybrid A*
+planner. All conditions (A-F and the classical baseline) are examined on this
+same file, so differences are due to the method and not to chance.
 
-Se descartan (y se cuentan) los escenarios en los que el vehiculo ya empieza
-en colision: con calles estrechas la huella del Twizy no cabe en la calle.
+Scenarios in which the vehicle already starts in collision are discarded (and
+counted): with narrow alleys the Twizy footprint does not fit in the alley.
 
-Factible = el planificador encuentra una maniobra de como mucho
-`--max-segments` tramos (5 por defecto, decision v0). Sin limite casi todo es
-factible a base de maniobrar adelante y atras (10 tramos con una cabecera de
-1.5 m), lo que no es aceptable para un vehiculo agricola.
+Feasible = the planner finds a manoeuvre of at most `--max-segments` segments
+(5 by default, decision v0). Without a limit almost everything is feasible by
+shuttling back and forth (10 segments with a 1.5 m headland), which is not
+acceptable for an agricultural vehicle.
 
-Uso:
+Usage:
   uv run python scripts/build_eval_set.py                       # -> data/eval/eval_set_v1.json
   uv run python scripts/build_eval_set.py --n 10 --n-edge 6 --out data/eval/mini.json
 """
@@ -45,14 +45,14 @@ from headland_rl.envs.randomization import EvalRegime, sample_eval_params
 
 
 def _label(task: tuple[int, dict, list[float], int, int]) -> tuple[int, dict]:
-    """Etiqueta de factibilidad de un escenario (se ejecuta en un proceso aparte)."""
+    """Feasibility label of a scenario (runs in a separate process)."""
     i, params, start, max_exp, max_segments = task
     p = EpisodeParams(vehicle=VehicleParams(**params["vehicle"]), crop=CropParams(**params["crop"]))
     t0 = time.perf_counter()
     poses, n = plan(p, start=np.array(start), max_exp=max_exp, max_segments=max_segments)
     out = {
         "feasible": poses is not None,
-        # agotar el presupuesto sin cerrar la busqueda no es una prueba de inviabilidad
+        # exhausting the budget without closing the search is not a proof of infeasibility
         "label_exhaustive": poses is not None or n < max_exp,
         "planner_expansions": n,
         "planner_seconds": round(time.perf_counter() - t0, 1),
@@ -65,21 +65,21 @@ def _label(task: tuple[int, dict, list[float], int, int]) -> tuple[int, dict]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--n", type=int, default=60, help="escenarios por regimen ID/OOD")
-    ap.add_argument("--n-edge", type=int, default=40, help="escenarios de frontera de factibilidad")
-    ap.add_argument("--n-nominal", type=int, default=20, help="escenarios de diagnostico nominal")
+    ap.add_argument("--n", type=int, default=60, help="scenarios per ID/OOD regime")
+    ap.add_argument("--n-edge", type=int, default=40, help="feasibility-edge scenarios")
+    ap.add_argument("--n-nominal", type=int, default=20, help="nominal diagnostic scenarios")
     ap.add_argument("--seed", type=int, default=2026)
-    ap.add_argument("--max-exp", type=int, default=150_000, help="presupuesto del planificador")
+    ap.add_argument("--max-exp", type=int, default=150_000, help="planner budget (expansions)")
     ap.add_argument("--max-segments", type=int, default=5,
-                    help="tramos maximos de una maniobra aceptable (decision v0)")
+                    help="maximum segments of an acceptable manoeuvre (decision v0)")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--mirror-frac", type=float, default=0.0,
-                    help="fraccion de escenarios con giro a izquierdas (campo `mirror`; 0 = como eval_set_v1)")
+                    help="fraction of scenarios with a left turn (field `mirror`; 0 = as in eval_set_v1)")
     ap.add_argument("--out", default="data/eval/eval_set_v1.json")
     args = ap.parse_args()
 
     rng = np.random.default_rng(args.seed)
-    # azar aparte para el lado del giro: no altera el muestreo de los escenarios
+    # separate RNG for the turn side: it does not alter the scenario sampling
     rng_m = np.random.default_rng(args.seed + 10_000)
     fixed_v, fixed_c, ranges, noise = VehicleParams(), CropParams(), DomainRanges(), InitNoise()
     scenarios, rejected = [], {}
@@ -104,26 +104,26 @@ def main() -> None:
                 "start": [float(v) for v in s0],
                 "r_min": round(p.vehicle.r_min, 3),
                 "feasibility_margin": round(p.crop.headland_width / (2 * p.vehicle.r_min), 3),
-                # giro a izquierdas: el mundo real es el reflejo (x -> -x) de este escenario
+                # left turn: the real world is the mirror image (x -> -x) of this scenario
                 "mirror": bool(rng_m.random() < args.mirror_frac),
             })
 
-    print(f"{len(scenarios)} escenarios; descartados por empezar en colision: {rejected}")
+    print(f"{len(scenarios)} scenarios; discarded for starting in collision: {rejected}")
     t0 = time.time()
     tasks = [(s["id"], s["params"], s["start"], args.max_exp, args.max_segments) for s in scenarios]
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
         for k, (i, lab) in enumerate(ex.map(_label, tasks, chunksize=1), start=1):
             scenarios[i].update(lab)
             if k % 20 == 0 or k == len(tasks):
-                print(f"  etiquetados {k}/{len(tasks)} ({time.time() - t0:.0f} s)")
+                print(f"  labelled {k}/{len(tasks)} ({time.time() - t0:.0f} s)")
 
     summary = {}
     for regime in EvalRegime:
-        sub = [s for s in scenarios if s["regime"] == regime.value]
+        subset = [s for s in scenarios if s["regime"] == regime.value]
         summary[regime.value] = {
-            "n": len(sub),
-            "feasible": sum(s["feasible"] for s in sub),
-            "infeasible_exhaustive": sum((not s["feasible"]) and s["label_exhaustive"] for s in sub),
+            "n": len(subset),
+            "feasible": sum(s["feasible"] for s in subset),
+            "infeasible_exhaustive": sum((not s["feasible"]) and s["label_exhaustive"] for s in subset),
             "rejected_start_collision": rejected[regime.value],
         }
     out = Path(args.out)
@@ -136,7 +136,7 @@ def main() -> None:
     with open(out, "w", encoding="utf-8") as f:
         json.dump({"meta": meta, "scenarios": scenarios}, f, indent=1)
     print(json.dumps(summary, indent=1))
-    print(f"-> {out} ({time.time() - t0:.0f} s etiquetando)")
+    print(f"-> {out} ({time.time() - t0:.0f} s labelling)")
 
 
 if __name__ == "__main__":

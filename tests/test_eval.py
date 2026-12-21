@@ -45,8 +45,8 @@ def test_nominal_regime_is_the_fixed_scenario():
 
 
 def test_planner_segment_limit():
-    # cabecera de 1.5 m: con marcha atras ilimitada hay maniobra (muchos tramos),
-    # con un maximo de 5 tramos no
+    # 1.5 m headland: with unlimited reversing there is a manoeuvre (many segments),
+    # with at most 5 segments there is none
     p = EpisodeParams(vehicle=VehicleParams(L=2.0, delta_max_deg=21.8),
                       crop=CropParams(headland_width=1.5))
     poses, _ = plan(p, max_exp=20_000, max_segments=5)
@@ -61,11 +61,11 @@ def _tiny_library(tmp_path):
 
     ref = np.load(Path(__file__).resolve().parents[1] / "data/references/reference_A.npy")
     p = EpisodeParams(vehicle=VehicleParams(), crop=CropParams())
-    scen = [{"params": {"vehicle": asdict(p.vehicle), "crop": asdict(p.crop)},
+    scenario = [{"params": {"vehicle": asdict(p.vehicle), "crop": asdict(p.crop)},
              "start": [float(v) for v in start_pose(p)]}]
     path = tmp_path / "lib.npz"
     np.savez_compressed(path, poses=ref, offsets=np.array([0, len(ref)]),
-                        scenarios=np.array(json.dumps(scen)), meta=np.array(json.dumps({})))
+                        scenarios=np.array(json.dumps(scenario)), meta=np.array(json.dumps({})))
     return path, ref
 
 
@@ -76,14 +76,14 @@ def test_env_uses_scenario_library(tmp_path):
     env = HeadlandTurnEnv(dr_mode="geometry", scenario_library=str(path), w_ref_progress=1.0)
     env.reset(seed=0)
     assert env._ref_override is not None and np.allclose(env._ref_override, ref)
-    assert np.allclose(env._state[:3], ref[0], atol=1e-6)  # sale donde empieza la referencia
-    # backplay en mitad del tramo marcha atras: aparece sobre la referencia y con esa marcha
+    assert np.allclose(env._state[:3], ref[0], atol=1e-6)  # starts where the reference begins
+    # backplay in the middle of the reversing segment: spawns on the reference and in that gear
     env.set_curriculum(0.5, 1.0)
     env._frontier_p = 1.0
     env.reset(seed=1)
     i = env._ref_idx
     assert 0 < i < len(ref) - 1 and env._gear == env._ref_dir[i]
-    # en el examen (params forzados) la referencia de la biblioteca no vale
+    # in the evaluation (forced params) the library reference does not apply
     env.reset(seed=2, options={"params": EpisodeParams(vehicle=VehicleParams(L=1.5),
                                                        crop=CropParams())})
     assert env._ref_override is None

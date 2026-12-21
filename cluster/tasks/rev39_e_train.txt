@@ -1,0 +1,9 @@
+$UVRUN python experiments/21_latent/train_latent.py --round 2 --config configs/train_lat_mj_c6s_t20.yaml --mu real --mem 32 --segments --root runs/latent39t20 --seed 0 --hours 5.3 --cores $W
+$UVRUN python experiments/21_latent/train_latent.py --round 2 --config configs/train_lat_mj_c6s_t20.yaml --mu real --mem 32 --segments --root runs/latent39t20 --seed 1 --hours 5.3 --cores $W
+$UVRUN python experiments/21_latent/train_latent.py --round 2 --config configs/train_lat_mj_c6s_t20.yaml --mu real --mem 32 --segments --root runs/latent39t20 --seed 2 --hours 5.3 --cores $W
+$UVRUN python experiments/21_latent/train_latent.py --round 2 --config configs/train_lat_mj_c6s_t50.yaml --mu real --mem 32 --segments --root runs/latent39t50 --seed 0 --hours 5.3 --cores $W
+$UVRUN python experiments/21_latent/train_latent.py --round 2 --config configs/train_lat_mj_c6s_t50.yaml --mu real --mem 32 --segments --root runs/latent39t50 --seed 1 --hours 5.3 --cores $W
+$UVRUN python experiments/21_latent/train_latent.py --round 2 --config configs/train_lat_mj_c6s_t50.yaml --mu real --mem 32 --segments --root runs/latent39t50 --seed 2 --hours 5.3 --cores $W
+$UVRUN python experiments/21_latent/train_latent.py --round 2 --config configs/train_lat_mj_c6s_t20.yaml --mu real --mem 32 --segments --incl --root runs/latent39t20i --seed 0 --hours 5.3 --cores $W
+$UVRUN python experiments/21_latent/train_latent.py --round 2 --config configs/train_lat_mj_c6s_t20.yaml --mu real --mem 32 --segments --incl --root runs/latent39t20i --seed 1 --hours 5.3 --cores $W
+$UVRUN python experiments/21_latent/train_latent.py --round 2 --config configs/train_lat_mj_c6s_t20.yaml --mu real --mem 32 --segments --incl --root runs/latent39t20i --seed 2 --hours 5.3 --cores $W

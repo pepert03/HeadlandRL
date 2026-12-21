@@ -1,0 +1,5 @@
+$UVRUN python scripts/derive_exam.py --x-margin 6 --relabel --workers $W --out data/eval/eval_set_v2_walls6.json
+$UVRUN python scripts/derive_exam.py --width 1.0 --relabel --workers $W --out data/eval/eval_set_v2_width10.json
+$UVRUN python scripts/derive_exam.py --width 1.4 --relabel --workers $W --out data/eval/eval_set_v2_width14.json
+$UVRUN python scripts/derive_exam.py --overhang 0.515 --relabel --workers $W --out data/eval/eval_set_v2_long.json
+$UVRUN python scripts/derive_exam.py --v-scale 0.5 --out data/eval/eval_set_v2_slow.json && $UVRUN python scripts/derive_exam.py --v-scale 1.5 --out data/eval/eval_set_v2_fast.json

@@ -1,9 +1,9 @@
-"""Dibujo vectorial de la escena (estilo ilustracion plana, vista cenital).
+"""Vector drawing of the scene (flat illustration style, top-down view).
 
-Paleta y formas inspiradas en los esquemas de headland turn de tractor:
-cabecera gris, calles color tierra, bordes marron oscuro, trayectoria roja.
-El vehiculo se dibuja a la escala de su huella (eje trasero = origen local,
-x hacia delante) y las ruedas delanteras giran con el angulo de direccion.
+Palette and shapes inspired by tractor headland-turn diagrams: grey headland,
+earth-coloured rows, dark brown borders, red trajectory. The vehicle is drawn
+to the scale of its footprint (rear axle = local origin, x forward) and the
+front wheels turn with the steering angle.
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ PALETTE = {
 
 
 def draw_scene(ax, params: EpisodeParams, x_goal: float) -> None:
-    """Cabecera, calles, filas de vina y bordes (estaticos)."""
+    """Headland, alleys, vine rows and borders (static)."""
     crop = params.crop
     s, H = crop.row_spacing, crop.headland_width
     x0, x1 = -crop.x_margin, x_goal + crop.x_margin
@@ -43,7 +43,7 @@ def draw_scene(ax, params: EpisodeParams, x_goal: float) -> None:
     ax.add_patch(Rectangle((x0, 0), x1 - x0, y1, color=PALETTE["headland"], zorder=0, lw=0))
     ax.add_patch(Rectangle((x0, y0), x1 - x0, -y0, color=PALETTE["field"], zorder=0, lw=0))
 
-    # filas de vina entre calles: banda oscura + cepas
+    # vine rows between alleys: dark band + vines
     k0, k1 = math.floor(x0 / s), math.ceil(x1 / s)
     for k in range(k0, k1):
         xc = (k + 0.5) * s
@@ -71,38 +71,38 @@ def draw_scene(ax, params: EpisodeParams, x_goal: float) -> None:
         sp.set_visible(False)
 
 
-# Paletas de color del vehiculo (cuerpo, detalles oscuros, cabina, asiento,
-# acento y techo). "rojo" es la original.
+# Vehicle colour palettes (body, dark details, cabin, seat, accent and roof).
+# "red" is the original one.
 VEHICLE_PALETTES: dict[str, dict[str, str]] = {
-    "rojo": {"body": "#c0393b", "body_dark": "#8e2a2c", "cabin": "#2e3a78",
+    "red": {"body": "#c0393b", "body_dark": "#8e2a2c", "cabin": "#2e3a78",
              "seat": "#1a1a1a", "accent": "#f2c14e", "roof": "#ececec"},
-    "verde": {"body": "#3f7d3a", "body_dark": "#2c5a29", "cabin": "#1f2a20",
+    "green": {"body": "#3f7d3a", "body_dark": "#2c5a29", "cabin": "#1f2a20",
               "seat": "#1a1a1a", "accent": "#f2c230", "roof": "#ece6cc"},
-    "azul": {"body": "#2f6db5", "body_dark": "#1f4c82", "cabin": "#1b2a44",
+    "blue": {"body": "#2f6db5", "body_dark": "#1f4c82", "cabin": "#1b2a44",
              "seat": "#1a1a1a", "accent": "#ffffff", "roof": "#dfe7f2"},
-    "naranja": {"body": "#e07b24", "body_dark": "#a9561a", "cabin": "#2b2b2b",
+    "orange": {"body": "#e07b24", "body_dark": "#a9561a", "cabin": "#2b2b2b",
                 "seat": "#1a1a1a", "accent": "#3b3b3b", "roof": "#f4efe7"},
-    "amarillo": {"body": "#e3b22b", "body_dark": "#a9811c", "cabin": "#2b2b2b",
+    "yellow": {"body": "#e3b22b", "body_dark": "#a9811c", "cabin": "#2b2b2b",
                  "seat": "#1a1a1a", "accent": "#2b2b2b", "roof": "#f6f1df"},
-    "gris": {"body": "#8d949b", "body_dark": "#5f666c", "cabin": "#23282d",
+    "grey": {"body": "#8d949b", "body_dark": "#5f666c", "cabin": "#23282d",
              "seat": "#1a1a1a", "accent": "#d9443b", "roof": "#eef0f2"},
 }
-# Formas de dibujo: tractor clasico (cabina abierta), tractor con cabina
-# cerrada, tractor estrecho de vinedo (sin cabina, con arco de seguridad) y
-# vehiculo utilitario compacto tipo Twizy.
-VEHICLE_SHAPES = ("clasico", "cabina", "vinedo", "utilitario")
+# Drawing shapes: classic tractor ("classical", open cab), tractor with a closed
+# cab ("cab"), narrow vineyard tractor ("vineyard", no cab, with roll bar) and
+# compact Twizy-like utility vehicle ("utility").
+VEHICLE_SHAPES = ("classical", "cab", "vineyard", "utility")
 
 
 class VehicleArtist:
-    """Vehiculo vectorial desde arriba; `update(x, y, th, delta)` lo mueve.
+    """Top-down vector vehicle; `update(x, y, th, delta)` moves it.
 
-    `shape` elige el dibujo (VEHICLE_SHAPES) y `palette` el color
-    (VEHICLE_PALETTES). Todos respetan la huella del vehiculo (largo segun su
-    batalla) y giran las ruedas delanteras con la direccion.
+    `shape` selects the drawing (VEHICLE_SHAPES) and `palette` the colour
+    (VEHICLE_PALETTES). All of them respect the vehicle footprint (length
+    according to its wheelbase) and turn the front wheels with the steering.
     """
 
     def __init__(self, ax, veh: VehicleParams, zorder: int = 6, alpha: float = 1.0,
-                 ghost: bool = False, shape: str = "clasico", palette: str = "rojo"):
+                 ghost: bool = False, shape: str = "classical", palette: str = "red"):
         self.ax = ax
         L, W = veh.L, veh.width
         hw, xr, xf = W / 2, -veh.rear_overhang, veh.L + veh.front_overhang
@@ -120,61 +120,61 @@ class VehicleArtist:
             ax.add_patch(p)
             self._parts.append((p, steer))
 
-        if ghost:  # solo el contorno de la huella
+        if ghost:  # footprint outline only
             box(xr, -hw, xf - xr, W, None, zorder, r=0.12)
             return
-        if shape == "utilitario":
+        if shape == "utility":
             self._draw_utility(box, c, L, W, hw, xr, xf, zorder)
             return
 
-        rw_l, rw_w = min(0.66, 0.45 * L), 0.28  # rueda trasera
-        fw_l, fw_w = min(0.46, 0.30 * L), 0.19  # rueda delantera
+        rw_l, rw_w = min(0.66, 0.45 * L), 0.28  # rear wheel
+        fw_l, fw_w = min(0.46, 0.30 * L), 0.19  # front wheel
         ry, fy = hw - rw_w / 2, hw - fw_w / 2 - 0.06
-        # enganche trasero
+        # rear hitch
         box(xr, -0.12, 0.16, 0.24, c["metal"], zorder, r=0.03)
-        # eje delantero
+        # front axle
         box(L - 0.03, -fy, 0.06, 2 * fy, c["tyre"], zorder, r=0.02)
-        # ruedas
+        # wheels
         for sgn in (-1, 1):
             box(-rw_l / 2, sgn * ry - rw_w / 2, rw_l, rw_w, c["tyre"], zorder + 1, r=0.07)
             box(L - fw_l / 2, sgn * fy - fw_w / 2, fw_l, fw_w, c["tyre"], zorder + 1, r=0.06,
                 steer=(L, sgn * fy))
-        # capo (de la cabina al frontal); el de vinedo es mas estrecho
-        hood_w = (0.32 if shape == "vinedo" else 0.40) * W
+        # bonnet (from the cab to the front); the vineyard one is narrower
+        hood_w = (0.32 if shape == "vineyard" else 0.40) * W
         box(0.35, -hood_w / 2, xf - 0.38, hood_w, c["body"], zorder + 2, r=0.10)
         box(0.40, -hood_w * 0.68, 0.45 * L, hood_w * 1.36, c["body"], zorder + 2, r=0.08)
-        stripe = c["accent"] if shape in ("cabina", "vinedo") else c["body_dark"]
+        stripe = c["accent"] if shape in ("cab", "vineyard") else c["body_dark"]
         box(0.55, -0.025, xf - 0.75, 0.05, stripe, zorder + 3, r=0.02)
         box(xf - 0.16, -hood_w * 0.35, 0.12, hood_w * 0.7, c["body_dark"], zorder + 3, r=0.04)
-        # guardabarros traseros: mas cortos que la rueda y hacia dentro, para
-        # que el neumatico asome por delante y por detras
-        fender_w = 0.22 if shape == "cabina" else 0.18
+        # rear mudguards: shorter than the wheel and set inwards, so that
+        # the tyre shows in front and behind
+        fender_w = 0.22 if shape == "cab" else 0.18
         for sgn in (-1, 1):
             box(-rw_l * 0.36, sgn * (ry - 0.05) - fender_w / 2, rw_l * 0.72, fender_w, c["body"],
                 zorder + 2, r=0.07)
         cab_w = 0.62 * W
-        if shape == "cabina":
-            # cabina cerrada vista desde arriba: cristales oscuros y techo claro
+        if shape == "cab":
+            # closed cab seen from above: dark glass and light roof
             box(-0.30, -cab_w * 0.62, 0.86, cab_w * 1.24, c["cabin"], zorder + 3, r=0.10)
             box(-0.24, -cab_w * 0.52, 0.74, cab_w * 1.04, c["roof"], zorder + 4, r=0.08)
             box(0.38, -cab_w * 0.45, 0.06, cab_w * 0.9, c["body_dark"], zorder + 5, r=0.02)
-        elif shape == "vinedo":
-            # sin cabina: asiento, volante y arco de seguridad detras del asiento
+        elif shape == "vineyard":
+            # no cab: seat, steering wheel and roll bar behind the seat
             box(-0.14, -cab_w * 0.32, 0.36, cab_w * 0.64, c["seat"], zorder + 3, r=0.08)
             box(0.24, -0.09, 0.08, 0.18, c["seat"], zorder + 3, r=0.04)
             box(-0.26, -cab_w * 0.55, 0.07, cab_w * 1.10, c["body_dark"], zorder + 4, r=0.02)
         else:
-            # cabina abierta y asiento
+            # open cab and seat
             box(-0.22, -cab_w / 2, 0.72, cab_w, c["cabin"], zorder + 3, r=0.10)
             box(-0.12, -cab_w * 0.3, 0.42, cab_w * 0.6, c["seat"], zorder + 4, r=0.06)
             box(0.36, -cab_w * 0.42, 0.08, cab_w * 0.84, c["body"], zorder + 4, r=0.03)
 
     @staticmethod
     def _draw_utility(box, c, L, W, hw, xr, xf, zorder) -> None:
-        """Vehiculo utilitario compacto (tipo Twizy): carroceria completa y parabrisas."""
+        """Compact utility vehicle (Twizy-like): full body and windscreen."""
         wl, ww = min(0.42, 0.28 * L), 0.18
         wy = hw - ww / 2
-        for sgn in (-1, 1):  # ruedas en las esquinas, asomando por los lados
+        for sgn in (-1, 1):  # wheels at the corners, protruding at the sides
             box(-wl / 2, sgn * wy - ww / 2, wl, ww, c["tyre"], zorder, r=0.05)
             box(L - wl / 2, sgn * wy - ww / 2, wl, ww, c["tyre"], zorder, r=0.05,
                 steer=(L, sgn * wy))
@@ -197,7 +197,7 @@ class VehicleArtist:
 
 
 def split_by_direction(xy: np.ndarray, fwd: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Dos polilineas (adelante / atras) con NaN en los huecos, solapando el punto de cambio."""
+    """Two polylines (forward / reverse) with NaN in the gaps, overlapping at the switch point."""
     f, r = xy.astype(float).copy(), xy.astype(float).copy()
     f[~fwd] = np.nan
     r[fwd] = np.nan

@@ -1,4 +1,4 @@
-"""Biblioteca de escenarios de entrenamiento con su referencia (scripts/build_scenario_library.py)."""
+"""Library of training scenarios with their reference path (scripts/build_scenario_library.py)."""
 from __future__ import annotations
 
 import json
@@ -10,7 +10,7 @@ from .params import CropParams, EpisodeParams, VehicleParams
 
 
 class ScenarioLibrary:
-    """Escenarios factibles con pose de salida y camino guia Hybrid A*."""
+    """Feasible scenarios with start pose and Hybrid A* guide path."""
 
     def __init__(self, path: str | Path):
         data = np.load(path)
@@ -24,7 +24,7 @@ class ScenarioLibrary:
         return len(self._scen)
 
     def get(self, i: int) -> tuple[EpisodeParams, np.ndarray, np.ndarray]:
-        """(parametros, pose de salida, referencia (N,3)) del escenario i."""
+        """(parameters, start pose, reference (N,3)) of scenario i."""
         s = self._scen[i]
         p = EpisodeParams(vehicle=VehicleParams(**s["params"]["vehicle"]),
                           crop=CropParams(**s["params"]["crop"]))

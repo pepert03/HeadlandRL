@@ -1,0 +1,3 @@
+$UVRUN python experiments/21_latent/train_latent.py --round 2 --config configs/train_lat_mj_c6s.yaml --mu real --mem 32 --demo 0 --root runs/latent31 --seed 0 --hours 1.548 --cores $W
+$UVRUN python experiments/21_latent/train_latent.py --round 2 --config configs/train_lat_mj_c6s.yaml --mu real --mem 32 --demo 0 --root runs/latent31 --seed 1 --hours 1.549 --cores $W
+$UVRUN python experiments/21_latent/train_latent.py --round 2 --config configs/train_lat_mj_c6s.yaml --mu real --mem 32 --demo 0 --root runs/latent31 --seed 2 --hours 1.548 --cores $W

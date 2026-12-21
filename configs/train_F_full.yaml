@@ -1,6 +1,6 @@
-# Alumno RMA de E_full: estima los 7 parametros y los 7 valores de la dinamica no modelada.
-# F_jepa con profesor E_pert (entrenado con dinamica no modelada, nivel 0,5); el alumno tambien
-# se entrena con ella. Prueba decisiva del paso F: ¿recupera la ventaja de E_pert sobre D_pert?
+# RMA student of E_full: estimates the 7 parameters and the 7 unmodelled-dynamics values.
+# F_jepa with teacher E_pert (trained with unmodelled dynamics, level 0.5); the student is also
+# trained with them. Decisive test of step F: does it recover E_pert's advantage over D_pert?
 condition: F_full
 dr_mode: joint
 privileged: true
@@ -8,7 +8,7 @@ privileged_unmodeled: true
 unmodeled_level: 0.5
 history_len: 32
 adaptation:
-  teacher: runs/E_full/seed_{seed}/best_model.zip  # cada semilla de F imita a la misma semilla de E
+  teacher: runs/E_full/seed_{seed}/best_model.zip  # each F seed imitates the same E seed
   geometry_from_map: true
   jepa_weight: 0.0
   jepa_horizon: 8
@@ -34,7 +34,7 @@ env:
   pos_tol: 0.30
   ang_tol_deg: 10.0
   fixed_vehicle: {L: 1.69, delta_max_deg: 26.0, tau_v: 0.3, tau_delta: 0.5, v_max: 0.83}
-  # campos no aleatorizados del cultivo; vinedo y vehiculo vienen de la biblioteca
+  # non-randomised crop fields; vineyard and vehicle come from the library
   fixed_crop: {row_spacing: 2.5, headland_width: 6.0, n_lanes: 1, row_width: 0.5, crop_depth: 5.0, x_margin: 2.0, y_margin_top: 1.0}
   reward: {w_progress: 0.0, w_ref_progress: 3.0, w_gear_switch: 2.0, w_angle: 0.0, w_time: 0.1, w_smooth: 0.005, success_bonus: 100.0, collision_penalty: -10.0, zone_bonus: 10.0, zone_pos: 1.0, zone_ang_deg: 45.0}
 

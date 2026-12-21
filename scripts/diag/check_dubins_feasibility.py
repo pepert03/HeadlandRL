@@ -1,4 +1,4 @@
-"""Caja envolvente de los 6 tipos Dubins vs zona valida (factibilidad)."""
+"""Bounding box of the 6 Dubins path types vs the valid area (feasibility)."""
 import sys
 from pathlib import Path
 
@@ -15,13 +15,13 @@ s0, g = start_pose(p), goal_pose(p)
 alpha, beta, d = D._transform(*s0, *g, p.vehicle.r_min)
 print(f"Rmin={p.vehicle.r_min:.2f} H={p.crop.headland_width} x_goal={g[0]:.2f}")
 for name, fn in D._SOLVERS.items():
-    sol = fn(alpha, beta, d)
-    if sol is None:
-        print(f"{name}: sin solucion")
+    sun = fn(alpha, beta, d)
+    if sun is None:
+        print(f"{name}: no solution")
         continue
-    t, pp, q = sol
+    t, pp, q = sun
     L = (t + pp + q) * p.vehicle.r_min
-    # reconstruye con el tipo forzado
+    # rebuild with the path type forced
     import headland_rl.envs.dubins as DD
     orig = DD._SOLVERS
     DD._SOLVERS = {name: fn}
@@ -34,4 +34,4 @@ for name, fn in D._SOLVERS.items():
         c, _ = check_collision(float(x), float(y), p)
         bad += int(c)
     print(f"{name}: L={L:.2f}m x=[{pts[:,0].min():.2f},{pts[:,0].max():.2f}] "
-          f"y=[{pts[:,1].min():.2f},{pts[:,1].max():.2f}] pts_en_colision={bad}/{len(pts[::5])}")
+          f"y=[{pts[:,1].min():.2f},{pts[:,1].max():.2f}] pts_in_collision={bad}/{len(pts[::5])}")

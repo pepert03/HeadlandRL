@@ -1,0 +1,1 @@
+mkdir -p runs/model18 && $UVRUN python experiments/16_hybrid_model/family.py --limits --scenarios 400 --copies 64 --steps 250 --out runs/model18/data_t.npz > runs/model18/data_t.log 2>&1 && $UVRUN python -u experiments/16_hybrid_model/train_basis.py --data runs/model18/data_t.npz --out runs/model18/base_t.npz --iter 4000 > runs/model18/train_base_t.log

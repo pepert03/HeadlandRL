@@ -1,0 +1,6 @@
+EVAL=data/eval/eval_set_v7.json ROOT=runs/hybrid26 bash experiments/11_robustness/exam.sh $W mj1 "oct0=oct0_lat@every=5:lat=runs/latent25/seed_0/model.pt+runs/latent25/seed_1/model.pt+runs/latent25/seed_2/model.pt"
+EVAL=data/eval/eval_set_v7.json ROOT=runs/physics20 bash experiments/11_robustness/exam.sh $W mj1 "round8"
+EVAL=data/eval/eval_set_v7.json ROOT=runs/physics20 bash experiments/11_robustness/exam.sh $W mj1 "oct0=oct_nocorr@every=5"
+EVAL=data/eval/eval_set_v7.json ROOT=runs/hybrid26 bash experiments/11_robustness/exam.sh $W mj2 "oct0=oct0_lat@every=5:lat=runs/latent25/seed_0/model.pt+runs/latent25/seed_1/model.pt+runs/latent25/seed_2/model.pt"
+EVAL=data/eval/eval_set_v7.json ROOT=runs/physics20 bash experiments/11_robustness/exam.sh $W mj2 "round8"
+EVAL=data/eval/eval_set_v7.json ROOT=runs/physics20 bash experiments/11_robustness/exam.sh $W mj2 "oct0=oct_nocorr@every=5"

@@ -1,0 +1,5 @@
+bash experiments/11_robustness/exam.sh $W level0 round8
+bash experiments/11_robustness/exam.sh $W level1 round8
+bash experiments/11_robustness/exam.sh $W sensors round8
+bash experiments/11_robustness/exam.sh $W held_out round8
+bash experiments/11_robustness/exam.sh $W both round8

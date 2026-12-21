@@ -1,0 +1,4 @@
+EVAL=data/eval/eval_set_v12.json ROOT=runs/final36 bash experiments/11_robustness/exam.sh $W "base sensors held_out" "opt=opt@$(cat runs/rev39/chosen_opt.txt)"
+EVAL=data/eval/eval_set_v12.json ROOT=runs/final36 bash experiments/11_robustness/exam.sh $W "both mj1 mj2" "opt=opt@$(cat runs/rev39/chosen_opt.txt)"
+EVAL=data/eval/eval_set_v12.json ROOT=runs/final36 bash experiments/11_robustness/exam.sh $W "mj1s mjr mjb" "opt=opt@$(cat runs/rev39/chosen_opt.txt)"
+EVAL=data/eval/eval_set_v12.json ROOT=runs/final36 bash experiments/11_robustness/exam.sh $W "mjl mjlr" "opt=opt@$(cat runs/rev39/chosen_opt.txt)"

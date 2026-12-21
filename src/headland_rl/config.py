@@ -1,4 +1,4 @@
-"""Construccion del entorno a partir de una config YAML de entrenamiento."""
+"""Building the environment from a YAML training config."""
 from __future__ import annotations
 
 import gymnasium as gym
@@ -16,11 +16,11 @@ def load_config(path: str) -> dict:
 
 
 def build_env(cfg: dict, seed: int | None = None, **overrides) -> gym.Env:
-    """Entorno identico al de entrenamiento; `overrides` pisa argumentos del env.
+    """Environment identical to the training one; `overrides` replaces env arguments.
 
-    Con `normalize_actions: true` en la config se envuelve en NormalizedActions
-    (la politica actua en [-1, 1]); con `history_len: H`, ademas, en HistoryObs.
-    El entorno base queda en `env.unwrapped`.
+    With `normalize_actions: true` in the config it is wrapped in NormalizedActions
+    (the policy acts in [-1, 1]); with `history_len: H`, also in HistoryObs.
+    The base environment is available as `env.unwrapped`.
     """
     ec = cfg.get("env", {})
     ref = cfg.get("reference", None)
@@ -35,56 +35,56 @@ def build_env(cfg: dict, seed: int | None = None, **overrides) -> gym.Env:
         fixed_crop=CropParams(**ec["fixed_crop"]) if ec.get("fixed_crop") else None,
         reference_poses=np.load(ref) if ref else None,
         scenario_library=cfg.get("scenario_library"),
-        # camino guia con margen en lugar del de la biblioteca (planes de experiments/09_hibrido)
-        ref_planes=cfg.get("ref_planes"),
-        # dinamica no modelada muestreada en cada episodio (experimentos 01/05/06)
+        # guide path with clearance instead of the library one (plans from experiments/09_hybrid)
+        ref_plans=cfg.get("ref_plans"),
+        # unmodelled dynamics sampled each episode (experiments 01/05/06)
         unmodeled_level=float(cfg.get("unmodeled_level", 0.0)),
         privileged_unmodeled=bool(cfg.get("privileged_unmodeled", False)),
-        # ruido de sensores durante el entrenamiento (1 = NOMINAL_SENSOR de envs/reservada.py)
+        # sensor noise during training (1 = NOMINAL_SENSOR from envs/held_out.py)
         sensor_level=float(cfg.get("sensor_level", 0.0)),
-        # (lo, hi): nivel del ruido de sensores sorteado en cada episodio (experimento 31); solo al entrenar
-        sensor_rango=cfg.get("sensor_rango"),
-        # errores de localizacion que duran (1 = NOMINAL_GPS de envs/reservada.py); solo en examenes
+        # (lo, hi): sensor-noise level drawn each episode (experiment 31); training only
+        sensor_range=cfg.get("sensor_range"),
+        # persistent localisation errors (1 = NOMINAL_GPS from envs/held_out.py); evaluations only
         gps_level=float(cfg.get("gps_level", 0.0)),
-        # otra fisica (experimento 20); solo en examenes
-        fisica=cfg.get("fisica", "bicicleta"),
-        terreno_level=float(cfg.get("terreno_level", 0.0)),
-        terreno_rango=cfg.get("terreno_rango"),
-        # experimento 34: terrenos no vistos y dinamica reservada (solo en examenes, registros y el techo)
-        terreno_familia=cfg.get("terreno_familia", "campo"),
-        reservada_level=float(cfg.get("reservada_level", 0.0)),
+        # alternative physics (experiment 20); evaluations only
+        physics=cfg.get("physics", "bicycle"),
+        terrain_level=float(cfg.get("terrain_level", 0.0)),
+        terrain_range=cfg.get("terrain_range"),
+        # experiment 34: unseen terrains and held-out dynamics (only in evaluations, logs and the ceiling)
+        terrain_family=cfg.get("terrain_family", "field"),
+        held_out_level=float(cfg.get("held_out_level", 0.0)),
         min_gear_time=float(ec.get("min_gear_time", 0.0)),
         steer_rate_deg_s=float(ec.get("steer_rate_deg_s", 0.0)),
-        # False: el oraculo recibe los parametros sin recortar fuera de los rangos de entrenamiento
+        # False: the oracle receives the parameters unclipped outside the training ranges
         clip_privileged=bool(cfg.get("clip_privileged", True)),
-        # escenarios de la biblioteca reservados para validar (los fija scripts/train.py)
+        # library scenarios held out for validation (set by scripts/train.py)
         library_exclude=cfg.get("library_exclude"),
         **ec.get("reward", {}),
     )
     kwargs.update(overrides)
     env = HeadlandTurnEnv(**kwargs)
     if seed is not None:
-        # antes `seed` se ignoraba: el azar del entorno solo quedaba fijado si alguien llamaba a
-        # reset(seed=...), y ni la evaluacion durante el entrenamiento ni la recogida del paso F lo hacian
-        env.sembrar(int(seed))
+        # `seed` used to be ignored: the environment's randomness was only fixed if someone called
+        # reset(seed=...), and neither evaluation during training nor the step F data collection did
+        env.seed_rng(int(seed))
     if cfg.get("normalize_actions", False):
         env = NormalizedActions(env)
     if cfg.get("residual"):
-        # RL residual sobre el seguidor clasico (experiments/09_hibrido/residual.py)
+        # residual RL on top of the classical tracker (experiments/09_hybrid/residual.py)
         import sys
         from pathlib import Path
 
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "experiments/09_hibrido"))
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "experiments/09_hybrid"))
         from residual import ResidualTracker
 
         env = ResidualTracker(env, **cfg["residual"])
     if cfg.get("history_len"):
-        # historial (obs base, accion) para el paso F y la variante de D con memoria
+        # (base obs, action) history for step F and the memory variant of D
         from .adaptation import HistoryObs
 
         env = HistoryObs(env, int(cfg["history_len"]))
     if cfg.get("student_obs"):
-        # A-RMA: el oraculo ve la estimacion de un alumno congelado en vez de la verdad
+        # A-RMA: the oracle sees a frozen student's estimate instead of the ground truth
         from .adaptation import StudentEstimateObs
 
         env = StudentEstimateObs(env, str(cfg["student_obs"]))

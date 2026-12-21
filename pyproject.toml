@@ -4,8 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "headland-rl"
-version = "0.1.0"
-description = "Entorno parametrizable de cambio de calle (headland turn) para RL"
+version = "1.0.0"
+description = "Reinforcement learning with system-identifying world models for headland turns of agricultural vehicles"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [
+  { name = "José Andrés Ridruejo-Tuñón" },
+  { name = "Sergio Altares-López" },
+  { name = "José M. Bengochea-Guevara" },
+]
 requires-python = ">=3.10"
 dependencies = [
   "gymnasium>=0.29",
@@ -21,6 +28,7 @@ train = [
   "scipy>=1.10",
   "statsmodels>=0.14",
 ]
+physics = ["mujoco>=3.1"]
 dev = ["pytest>=7.0"]
 
 [dependency-groups]
@@ -33,17 +41,17 @@ train = [
   "tensorboard>=2.0",
 ]
 
-# otro motor de fisica para los examenes del experimento 20 (no hace falta para entrenar)
-fisica = ["mujoco>=3.1"]
+# MuJoCo physics: needed by the latent world model (experiments 20-39) and its tests
+physics = ["mujoco>=3.1"]
 
 [tool.uv]
-# Copiar en vez de hardlinks desde la cache de uv: en este equipo los
-# hardlinks fallaban (os error 396, "vinculos permanentes incompatibles").
-# El proyecto NO debe vivir en OneDrive: el antivirus cloud de la universidad
-# pone en cuarentena .py de paquetes dentro de .venv.
+# Copy instead of hard-linking from the uv cache: on some Windows machines hard links
+# fail (os error 396, "incompatible hard links").
+# Avoid cloud-synced folders such as OneDrive: some cloud antivirus tools
+# quarantine package .py files inside .venv.
 link-mode = "copy"
 
-# torch CPU en Windows y Linux (CESGA): evita la rueda CUDA de ~2GB que no se usa
+# CPU torch on Windows and Linux: avoids the ~2 GB CUDA wheel (remove for GPU training)
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"

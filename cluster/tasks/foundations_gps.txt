@@ -1,0 +1,3 @@
+bash experiments/11_robustness/exam.sh $W "gps gps_both gps2" "round8"
+bash experiments/11_robustness/exam.sh $W "gps gps_both gps2" "fpert classical"
+bash experiments/11_robustness/exam.sh $W "gps gps_both" "no_policies"

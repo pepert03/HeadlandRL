@@ -1,0 +1,1 @@
+$UVRUN python experiments/16_hybrid_model/family.py --scenarios 400 --copies 64 --steps 250 --out runs/model16/data.npz > runs/model16/data.log 2>&1 && $UVRUN python -u experiments/16_hybrid_model/train_basis.py --data runs/model16/data.npz --out runs/model16/base.npz --iter 4000 > runs/model16/train_basis.log 2>&1

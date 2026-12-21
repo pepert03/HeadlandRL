@@ -1,0 +1,5 @@
+EVAL=data/eval/dev_set_v2.json ROOT=runs/model18 bash experiments/11_robustness/exam.sh $W base "oct=hiba@base=runs/model16/base.npz:base_cin=0"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/model18 bash experiments/11_robustness/exam.sh $W held_out "oct=hiba@base=runs/model16/base.npz:base_cin=0"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/model18 bash experiments/11_robustness/exam.sh $W held_out15 "oct=hiba@base=runs/model16/base.npz:base_cin=0"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/model18 bash experiments/11_robustness/exam.sh $W held_out2 "oct=hiba@base=runs/model16/base.npz:base_cin=0"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/model18 bash experiments/11_robustness/exam.sh $W both "oct=hiba@base=runs/model16/base.npz:base_cin=0"

@@ -1,7 +1,7 @@
-"""Baseline clasico (fase 6): Dubins + Pure Pursuit.
+"""Classical baseline (phase 6): Dubins + Pure Pursuit.
 
-Tambien sirve como experto para el warm-start BC del paso A (idea de
-Pindl et al. 2024: Dubins como conocimiento experto).
+Also serves as the expert for the BC warm start of step A (idea from
+Pindl et al. 2024: Dubins as expert knowledge).
 """
 from __future__ import annotations
 
@@ -14,9 +14,9 @@ from ..envs.geometry import wrap_angle
 
 
 class DubinsPurePursuit:
-    """Sigue la referencia Dubins (recalculada por episodio) con Pure Pursuit.
+    """Tracks the Dubins reference (recomputed each episode) with Pure Pursuit.
 
-    Entrada: pose (x, y, th). Salida: (v_cmd, delta_cmd).
+    Input: pose (x, y, th). Output: (v_cmd, delta_cmd).
     """
 
     def __init__(
@@ -48,7 +48,7 @@ class DubinsPurePursuit:
         pts = np.array([(p[0], p[1]) for p in self._ref])
         d = np.hypot(pts[:, 0] - x, pts[:, 1] - y)
         i0 = int(np.argmin(d))
-        # punto lookahead: primer punto a >= Ld del vehiculo, por delante
+        # lookahead point: first point at >= Ld from the vehicle, ahead of it
         Ld = self.lookahead
         i = i0
         while i < len(pts) - 1 and math.hypot(pts[i][0] - x, pts[i][1] - y) < Ld:

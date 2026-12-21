@@ -1,0 +1,59 @@
+# Experiment 35, traces to calibrate the stop rule in the field (the usual family, levels 1 to 2 as in
+# mj1 and mj2), with nominal sensor noise. Used by experiments/34_latent_new_physics/record.py.
+# Experiment 31: as train_lat_mj_c6.yaml, with sensor noise during training. The level is drawn each
+# episode between 0 (no noise) and 2 (twice the nominal of envs/held_out.py). Nothing else changes.
+# Experiment 23: as train_lat_mj.yaml, with a training library that jumps 1 to 6 lanes
+# (joint_c6_v1; the usual one jumps 1 to 4). Nothing else changes; the exam still uses train_lat_mj.yaml.
+# Experiment 21: latent world model with a value function (small TD-MPC2) trained in MuJoCo.
+# The environment is that of E_pert (same library, reward and observation with the 7 true parameters), driven
+# by MuJoCo with the terrain drawn each episode between level 0 and level 2. Used by
+# experiments/21_latent/train_latent.py (not scripts/train.py) and by the lat_plan and lat_pi exams.
+condition: logs_field
+physics: mujoco
+terrain_level: 1.0
+terrain_range: [1.0, 2.0]
+dr_mode: joint
+privileged: true
+unmodeled_level: 0.5
+sensor_level: 1.0
+n_envs: 8
+vec_env: subproc
+# same steps as B, C and D
+total_timesteps: 10000000
+# Curriculum adaptive in both directions: if success from the frontier
+# stays < 10 % for 5 measurements, it steps back once (in A, 1 of 5
+# seeds got stuck mid-manoeuvre and forgot what it had learned).
+curriculum: {mode: adaptive, step: 0.025, threshold: 0.6, min_episodes: 100, back_threshold: 0.1, patience: 5}
+eval_freq: 10000
+n_eval_episodes: 20
+normalize_actions: true
+
+env:
+  dt: 0.1
+  max_steps: 500
+  pos_tol: 0.30
+  ang_tol_deg: 10.0
+  fixed_vehicle: {L: 1.69, delta_max_deg: 26.0, tau_v: 0.3, tau_delta: 0.5, v_max: 0.83}
+  # non-randomised crop fields; vineyard and vehicle come from the library
+  fixed_crop: {row_spacing: 2.5, headland_width: 6.0, n_lanes: 1, row_width: 0.5, crop_depth: 5.0, x_margin: 2.0, y_margin_top: 1.0}
+  reward: {w_progress: 0.0, w_ref_progress: 3.0, w_gear_switch: 2.0, w_angle: 0.0, w_time: 0.1, w_smooth: 0.005, success_bonus: 100.0, collision_penalty: -10.0, zone_bonus: 10.0, zone_pos: 1.0, zone_ang_deg: 45.0}
+
+# Training vineyards and vehicles with their guide path (scripts/build_scenario_library.py
+# --mode joint). One is picked each episode; D and E use the same one.
+scenario_library: data/libraries/joint_c6_v1.npz
+
+ppo:
+  learning_rate: 0.0003
+  n_steps: 1024
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.995
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.02
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  net_arch: [64, 64]
+  log_std_init: -1.0
+  use_sde: true
+  sde_sample_freq: 8

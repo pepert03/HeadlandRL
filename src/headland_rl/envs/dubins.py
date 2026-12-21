@@ -1,14 +1,14 @@
-"""Curvas de Dubins: longitud minima y reconstruccion de la trayectoria.
+"""Dubins curves: minimum length and trajectory reconstruction.
 
-Se usa para:
-  - shaping de la recompensa RL: el progreso se mide sobre la longitud de
-    Dubins al objetivo (que descuenta el detour necesario por la cabecera)
-    en lugar de sobre la distancia euclidea (que lo castiga).
-  - (fase 6) baseline clasico Dubins + Pure Pursuit: `dubins_solution`
-    devuelve tambien los parametros (t, p, q) para reconstruir el camino.
+Used for:
+  - RL reward shaping: progress is measured on the Dubins length to the
+    goal (which accounts for the detour required by the headland) rather
+    than on the Euclidean distance (which penalises it).
+  - (phase 6) classical Dubins + Pure Pursuit baseline: `dubins_solution`
+    also returns the parameters (t, p, q) to reconstruct the path.
 
-Formulacion normalizada estandar (Shkel-Lumelsky): se traslada el problema
-al marco del inicio y se escala por el radio minimo.
+Standard normalised formulation (Shkel-Lumelsky): the problem is moved to
+the start frame and scaled by the minimum radius.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ def _mod(a: float) -> float:
 
 
 def _transform(x0, y0, th0, x1, y1, th1, r_min):
-    """Traslada/rota el objetivo al marco del inicio y escala por r_min."""
+    """Translates/rotates the goal into the start frame and scales by r_min."""
     dx = x1 - x0
     dy = y1 - y0
     d = math.hypot(dx, dy) / r_min
@@ -34,9 +34,9 @@ def _transform(x0, y0, th0, x1, y1, th1, r_min):
 
 def _lsl(alpha, beta, d):
     sa, sb, ca, cb = math.sin(alpha), math.sin(beta), math.cos(alpha), math.cos(beta)
-    cab = math.cos(alpha - beta)
+    cos_ab = math.cos(alpha - beta)
     tmp0 = d + sa - sb
-    p_sq = 2.0 + d * d - 2.0 * cab + 2.0 * d * (sa - sb)
+    p_sq = 2.0 + d * d - 2.0 * cos_ab + 2.0 * d * (sa - sb)
     if p_sq < 0:
         return None
     tmp1 = math.atan2(cb - ca, tmp0)
@@ -48,9 +48,9 @@ def _lsl(alpha, beta, d):
 
 def _rsr(alpha, beta, d):
     sa, sb, ca, cb = math.sin(alpha), math.sin(beta), math.cos(alpha), math.cos(beta)
-    cab = math.cos(alpha - beta)
+    cos_ab = math.cos(alpha - beta)
     tmp0 = d - sa + sb
-    p_sq = 2.0 + d * d - 2.0 * cab + 2.0 * d * (sb - sa)
+    p_sq = 2.0 + d * d - 2.0 * cos_ab + 2.0 * d * (sb - sa)
     if p_sq < 0:
         return None
     tmp1 = math.atan2(ca - cb, tmp0)
@@ -62,8 +62,8 @@ def _rsr(alpha, beta, d):
 
 def _lsr(alpha, beta, d):
     sa, sb, ca, cb = math.sin(alpha), math.sin(beta), math.cos(alpha), math.cos(beta)
-    cab = math.cos(alpha - beta)
-    p_sq = -2.0 + d * d + 2.0 * cab + 2.0 * d * (sa + sb)
+    cos_ab = math.cos(alpha - beta)
+    p_sq = -2.0 + d * d + 2.0 * cos_ab + 2.0 * d * (sa + sb)
     if p_sq < 0:
         return None
     p = math.sqrt(p_sq)
@@ -75,8 +75,8 @@ def _lsr(alpha, beta, d):
 
 def _rsl(alpha, beta, d):
     sa, sb, ca, cb = math.sin(alpha), math.sin(beta), math.cos(alpha), math.cos(beta)
-    cab = math.cos(alpha - beta)
-    p_sq = -2.0 + d * d + 2.0 * cab - 2.0 * d * (sa + sb)
+    cos_ab = math.cos(alpha - beta)
+    p_sq = -2.0 + d * d + 2.0 * cos_ab - 2.0 * d * (sa + sb)
     if p_sq < 0:
         return None
     p = math.sqrt(p_sq)
@@ -88,8 +88,8 @@ def _rsl(alpha, beta, d):
 
 def _rlr(alpha, beta, d):
     sa, sb, ca, cb = math.sin(alpha), math.sin(beta), math.cos(alpha), math.cos(beta)
-    cab = math.cos(alpha - beta)
-    tmp = (6.0 - d * d + 2.0 * cab + 2.0 * d * (sa - sb)) / 8.0
+    cos_ab = math.cos(alpha - beta)
+    tmp = (6.0 - d * d + 2.0 * cos_ab + 2.0 * d * (sa - sb)) / 8.0
     if abs(tmp) > 1.0:
         return None
     p = _mod(TWO_PI - math.acos(tmp))
@@ -100,8 +100,8 @@ def _rlr(alpha, beta, d):
 
 def _lrl(alpha, beta, d):
     sa, sb, ca, cb = math.sin(alpha), math.sin(beta), math.cos(alpha), math.cos(beta)
-    cab = math.cos(alpha - beta)
-    tmp = (6.0 - d * d + 2.0 * cab + 2.0 * d * (sb - sa)) / 8.0
+    cos_ab = math.cos(alpha - beta)
+    tmp = (6.0 - d * d + 2.0 * cos_ab + 2.0 * d * (sb - sa)) / 8.0
     if abs(tmp) > 1.0:
         return None
     p = _mod(TWO_PI - math.acos(tmp))
@@ -114,36 +114,36 @@ _SOLVERS = {"LSL": _lsl, "RSR": _rsr, "LSR": _lsr, "RSL": _rsl, "RLR": _rlr, "LR
 
 
 def dubins_solution(x0, y0, th0, x1, y1, th1, r_min):
-    """Mejor solucion Dubins: (tipo, t, p, q, longitud [m]).
+    """Best Dubins solution: (type, t, p, q, length [m]).
 
-    t, q: giros (rad, en unidades normalizadas por r_min); p: tramo central
-    (recto en CSC, giro en CCC). Longitud = (t+p+q)*r_min.
+    t, q: turns (rad, in units normalised by r_min); p: middle segment
+    (straight in CSC, turn in CCC). Length = (t+p+q)*r_min.
     """
     alpha, beta, d = _transform(x0, y0, th0, x1, y1, th1, r_min)
     best = None
     for name, fn in _SOLVERS.items():
-        sol = fn(alpha, beta, d)
-        if sol is None:
+        sun = fn(alpha, beta, d)
+        if sun is None:
             continue
-        t, p, q = sol
+        t, p, q = sun
         length = (t + p + q) * r_min
         if best is None or length < best[4]:
             best = (name, t, p, q, length)
     if best is None:
-        raise RuntimeError("sin solucion Dubins (no deberia ocurrir en CSC)")
+        raise RuntimeError("no Dubins solution (should not happen for CSC)")
     return best
 
 
 def dubins_path_length(x0, y0, th0, x1, y1, th1, r_min) -> float:
-    """Longitud del camino Dubins mas corto [m]."""
+    """Length of the shortest Dubins path [m]."""
     return dubins_solution(x0, y0, th0, x1, y1, th1, r_min)[4]
 
 
 def dubins_reference_poses(x0, y0, th0, x1, y1, th1, r_min, ds=0.1):
-    """Poses (x, y, th) equiespaciadas ~ds a lo largo del mejor camino Dubins.
+    """Poses (x, y, th) spaced ~ds apart along the best Dubins path.
 
-    La ultima pose es exactamente el objetivo con su rumbo. Se usa para el
-    backplay (spawn a lo largo de la referencia) y para la fase 6.
+    The last pose is exactly the goal with its heading. Used for backplay
+    (spawning along the reference) and for phase 6.
     """
     pts = sample_dubins_path(x0, y0, th0, x1, y1, th1, r_min, ds=ds)
     poses = []
@@ -157,11 +157,11 @@ def dubins_reference_poses(x0, y0, th0, x1, y1, th1, r_min, ds=0.1):
 
 
 def sample_dubins_path(x0, y0, th0, x1, y1, th1, r_min, ds=0.1):
-    """Reconstruye puntos (x, y) del mejor camino Dubins cada `ds` metros."""
+    """Reconstructs (x, y) points of the best Dubins path every `ds` metres."""
     name, t, p, q, _ = dubins_solution(x0, y0, th0, x1, y1, th1, r_min)
     if name in ("LSL", "RSR", "LSR", "RSL"):
         segs = [(name[0], t), ("S", p), (name[2], q)]
-    else:  # RLR / LRL: tramo central curvo de sentido opuesto
+    else:  # RLR / LRL: curved middle segment in the opposite direction
         mid = "L" if name == "RLR" else "R"
         segs = [(name[0], t), (mid, p), (name[2], q)]
     pts = [(x0, y0)]
@@ -176,7 +176,7 @@ def sample_dubins_path(x0, y0, th0, x1, y1, th1, r_min, ds=0.1):
             else:
                 turn = 1.0 if kind == "L" else -1.0
                 dth = turn * step / r_min
-                # integracion exacta del arco
+                # exact arc integration
                 x += r_min * (math.sin(th + dth) - math.sin(th)) * turn
                 y += r_min * (-math.cos(th + dth) + math.cos(th)) * turn
                 th += dth

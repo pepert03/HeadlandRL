@@ -1,6 +1,6 @@
 #!/bin/bash
-# A-RMA: afina el oraculo con las estimaciones de su alumno y lo examina (nivel 0, 0.5 y 1 de
-# dinamica no modelada) con la configuracion resuelta de esa semilla.
+# A-RMA: fine-tunes the oracle on its student's estimates and runs the exam on it (unmodelled-dynamics
+# levels 0, 0.5 and 1) with that seed's resolved configuration.
 #   sbatch --array=0-9 --export=ALL,COND=E_pert_arma cluster/arma.sbatch
 #SBATCH --job-name=arma
 #SBATCH --partition=short
@@ -20,6 +20,6 @@ uv run --no-sync python scripts/evaluate_regimes.py --model "$OUT/best_model.zip
     --workers 8 > "$OUT/exam.log" 2>&1
 for L in 0.5 1; do
   uv run --no-sync python scripts/evaluate_regimes.py --model "$OUT/best_model.zip" --config "$OUT/config.yaml" \
-      --unmodeled-level $L --outdir "$OUT/niveles/nivel_$L" --workers 8 > "$OUT/niveles_$L.log" 2>&1
+      --unmodeled-level $L --outdir "$OUT/levels/level_$L" --workers 8 > "$OUT/levels_$L.log" 2>&1
 done
-echo "[$(date +%T)] terminado"
+echo "[$(date +%T)] done"

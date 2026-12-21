@@ -1,8 +1,8 @@
-"""Busqueda aleatoria de una maniobra en 4 segmentos (referencia open-loop).
+"""Random search for a 4-segment manoeuvre (open-loop reference).
 
-El entorno es determinista: basta UNA secuencia que complete la maniobra en
-estricto para usarla como referencia de backplay (+ demos de BC).
-Espacio: por segmento (v, delta_deg, duracion). Rapido (~miles de rollouts/s).
+The environment is deterministic: ONE sequence that completes the manoeuvre in
+strict mode is enough to use as the backplay reference (+ BC demos).
+Search space: per segment (v, delta_deg, duration). Fast (~thousands of rollouts/s).
 """
 import sys
 from pathlib import Path
@@ -23,7 +23,7 @@ DURS = (15, 90)
 
 
 def rollout_open(env, seq, seed=0, hist=None):
-    """Ejecuta segmentos open-loop. Retorna (info, termino_antes)."""
+    """Runs open-loop segments. Returns (info, ended_early)."""
     env.reset(seed=seed)
     for v, dd, n in seq:
         for _ in range(n):
@@ -37,7 +37,7 @@ def rollout_open(env, seq, seed=0, hist=None):
 
 
 def servo_finish(env, hist, max_steps=250):
-    """Aproximacion final en lazo cerrado (graba demos)."""
+    """Closed-loop final approach (records demos)."""
     p = env.get_params()
     gx, gy, gth = goal_pose(p)
     dmax = p.vehicle.delta_max
@@ -64,11 +64,11 @@ def main():
             (VS[rng.integers(2)], DELTAS[rng.integers(len(DELTAS))], int(rng.integers(*DURS)))
             for _ in range(N_SEG)
         ]
-        seq[0] = (0.8, seq[0][1], seq[0][2])  # primer segmento siempre avance
+        seq[0] = (0.8, seq[0][1], seq[0][2])  # first segment always forward
         hist = []
         info, early = rollout_open(env, seq, hist=hist)
         if early:
-            continue  # colisiono o exito prematuro sin servo (raro): descartar
+            continue  # collided or premature success without the servo (rare): discard
         info2 = servo_finish(env, hist)
         if t % 500 == 0:
             print(f"trial={t} dpos_open={info['dpos']:.2f} -> servo success={info2['success']} "
@@ -80,12 +80,12 @@ def main():
             np.save("data/demos/demo_A_act.npy", act_arr)
             th = np.arctan2(obs_arr[:, 3], obs_arr[:, 2])
             poses = np.column_stack([obs_arr[:, 0], obs_arr[:, 1], th])
-            poses = np.vstack([poses, env._state[:3]])  # estado final
+            poses = np.vstack([poses, env._state[:3]])  # final state
             np.save("data/references/reference_A.npy", poses)
-            print(f"EXITO trial={t} steps={info2['steps']} rev={info2['rev_steps']}")
-            print(f"demos: {len(hist)} pares (obs, act); referencia: {len(poses)} poses")
+            print(f"SUCCESS trial={t} steps={info2['steps']} rev={info2['rev_steps']}")
+            print(f"demos: {len(hist)} (obs, act) pairs; reference: {len(poses)} poses")
             return
-    print("sin exito: ampliar N_TRIALS")
+    print("no success: increase N_TRIALS")
 
 
 if __name__ == "__main__":

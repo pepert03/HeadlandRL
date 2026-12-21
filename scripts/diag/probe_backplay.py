@@ -1,4 +1,4 @@
-"""Sonda de backplay: tasa de exito desde cada fraccion de arco (diagnostico)."""
+"""Backplay probe: success rate from each arc fraction (diagnostic)."""
 import sys
 from pathlib import Path
 
@@ -16,11 +16,11 @@ for u in (1.0, 0.9, 0.7, 0.5, 0.3, 0.15, 0.0):
     env = HeadlandTurnEnv(dr_mode="fixed", max_steps=500)
     env._curr_on = True
     env._u_min = u
-    env._u_max = u  # punto (sin mezcla): diagnostico por tramo
+    env._u_max = u  # single point (no mixing): per-segment diagnostic
     env._v_cap = None
     ok, lens = 0, []
-    for ep in range(5):
-        obs, _ = env.reset(seed=ep)
+    for episode in range(5):
+        obs, _ = env.reset(seed=episode)
         done = False
         while not done:
             a, _ = m.predict(obs, deterministic=True)

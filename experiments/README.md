@@ -1,48 +1,51 @@
-# Experimentos de investigación (self-supervised, JEPA y modelos del mundo)
+# Research experiments (self-supervised learning, JEPA and world models)
 
-Cada carpeta es una línea de trabajo con su propio README, sus scripts y, si hace falta, sus configuraciones. Todos reutilizan el entorno (`src/headland_rl`), el alumno del paso F (`src/headland_rl/adaptation.py`) y el conjunto de examen (`data/eval/eval_set_v1.json`). Las utilidades comunes están en [comun.py](comun.py).
+Each folder is a line of work with its own README, its scripts and, where needed, its configurations. They all reuse the environment (`src/headland_rl`), the step F student (`src/headland_rl/adaptation.py`) and the evaluation set (`data/eval/eval_set_v1.json`). The shared utilities are in [common.py](common.py).
 
-> **Estado (12 nov 2026):** ejecutados con 10 semillas 01, 02 (`sorpresa.py` y `abortar.py`, con F_pert-JEPA), 08 (reajuste v2, identificabilidad e identificación mientras conduce) y la línea base clásica de 07 (`clasico.py`). Resultados en `docs/reporting.md` (8 de noviembre). El 04 se adaptó a E_pert/F_pert y está ejecutado (10–11 nov): el modelo del mundo funciona como alarma de parada, pero no como escudo ni con MPPI. El 09 (híbrido) y el 10 (rollout) están ejecutados; el 10 sube del 58 % al 80 % de maniobras completadas con 10 políticas (11 nov) y al 85 % con 70. Identificando además el vehículo mientras conduce con un filtro de partículas, llega al 89 / 85 / 80,5 % según las perturbaciones, y retrocediendo y volviendo a intentarlo en vez de quedarse parado, al 95 / 92 / 87,5 %, con choques por debajo del 1 % (12 nov). El resto (03, 05, 06 y los demás scripts de 07) es código generado sin ejecutar ni probar: antes de usarlo hay que pasar una prueba corta de cada script.
+> **Status (21 Dec 2026):** all experiments are closed. The paper's results come from 10, 13–17 (decision-time planner), 21–33 (latent world model), 36, 38 and 39 (final comparison); 01, 02, 04, 07–09, 16, 19, 34 and 35 are summarised in its appendix. Experiments not used in the paper are in [archive/](archive/): 03, 05 and 06 were written but never run, 18 and 37 were run without a result that the paper reports. Each folder's README states its question, the rules fixed before running it and the result.
 
-| Carpeta | Idea | Depende de |
+| Folder | Idea | Depends on |
 |---|---|---|
-| [01_adaptacion_sin_etiquetas](01_adaptacion_sin_etiquetas/) | Dinámica no modelada (pendiente, deslizamiento, holgura...) y reajuste del codificador JEPA **sin etiquetas** | F, F-JEPA |
-| [02_monitor_seguridad](02_monitor_seguridad/) | Error de predicción latente como alarma de "dinámica desconocida" y acción de abortar | F-JEPA |
-| [03_identificacion_activa](03_identificacion_activa/) | Sondas de identificabilidad y recompensa por "sondear" el vehículo | F |
-| [04_modelo_mundo_latente](04_modelo_mundo_latente/) | Modelo del mundo latente: escudo de seguridad, alarma de parada y planificación MPPI | E o F |
-| [05_preentrenamiento_real](05_preentrenamiento_real/) | Preentrenar el codificador con registros reales del Twizy | registros del CAR |
-| [06_real_a_sim](06_real_a_sim/) | Ajustar el simulador (y los rangos de aleatorización) a registros reales | registros del CAR |
-| [07_benchmark](07_benchmark/) | Benchmark público HeadlandTurn: protocolo, líneas base y clasificación | todo lo anterior |
-| [08_jepa_cuello_botella](08_jepa_cuello_botella/) | JEPA v2: reajuste sin etiquetas a través de la estimación del vehículo, con el oráculo E_full | E_full, F_pert |
-| [09_hibrido](09_hibrido/) | Solución híbrida clásica + aprendida: relevo, selector al empezar y RL residual | E_pert, F_pert, clásica |
-| [10_rollout](10_rollout/) | Imaginar antes de actuar: simular cada 0,5 s varias políticas con el mapa y el vehículo estimado, y seguir la mejor | E_pert, F_pert |
-| [11_robustez](11_robustez/) | Examen de robustez: giros a izquierdas, ruido de sensores, dinámica que nadie conoce y seguir por la calle, en un examen nuevo de 600 escenarios | 10 |
-| [12_destilado](12_destilado/) | Destilar el planificador del 10 en una sola red (DAgger con el planificador de experto) | 10 |
-| [13_oblicuo](13_oblicuo/) | Entrenar con el fin de calle oblicuo (parcelas que no son rectangulares) y añadir esas políticas a la reserva del planificador | 10, 11 |
-| [14_cimientos](14_cimientos/) | Cimientos de la fase siguiente: entrenar una política con las entradas y la recompensa normalizadas y más datos; el planificador con candidatas clásicas en lugar de políticas aprendidas; errores de GPS que duran | 10, 11 |
-| [15_reserva](15_reserva/) | Políticas entrenadas con la receta nueva del 14 en la reserva del planificador, eligiendo la composición con un conjunto de desarrollo y confirmando una vez en el examen | 10, 13, 14 |
-| [16_modelo_hibrido](16_modelo_hibrido/) | Vía 1: modelo del mundo híbrido (la física más una red que aprende sin etiquetas lo que la física no explica, con su incertidumbre). Primero, el techo: el planificador con un modelo interno perfecto | 10, 11, 14 |
-| [17_largas](17_largas/) | Vía 6: políticas entrenadas solo con maniobras de 4 o 5 tramos (dos de cada tres fallos del mejor modelo), añadidas a la reserva del planificador | 10, 14, 15 |
-| [18_seguridad](18_seguridad/) | El modelo aprendido como seguridad ante una dinámica más fuerte: la base aprendida del 16 solo en los actuadores, con y sin efectos de tipo tope en su entrenamiento | 10, 16 |
-| [19_posible](19_posible/) | Un modelo aprendido de qué maniobras son posibles, para que el planificador con especialistas solo sea prudente donde la maniobra parece imposible | 10, 17 |
-| [20_otra_fisica](20_otra_fisica/) | Fuera del simulador propio: el mismo vehículo en otro motor de física (MuJoCo, cuatro ruedas, agarre y pendiente), sin reentrenar nada | 10, 11, 16 |
-| [21_latente](21_latente/) | Un modelo del mundo latente con valor (al estilo TD-MPC2) entrenado en MuJoCo, frente al planificador con el modelo escrito a mano | 04, 10, 20 |
-| [22_latente_grande](22_latente_grande/) | El modelo latente del 21 a tamaño completo (capas de 512), entrenado con tarjeta gráfica | 21 |
-| [23_latente_calles](23_latente_calles/) | El modelo latente pequeño del 21 entrenado también con saltos de 5 y 6 calles, que era donde fallaba | 21, 22 |
-| [24_latente_estimado](24_latente_estimado/) | El modelo latente del 23 recibiendo el vehículo que estima el filtro de la octava ronda, en lugar del real | 10, 23 |
-| [25_latente_entrenado_estimado](25_latente_entrenado_estimado/) | El modelo latente entrenado ya con el vehículo estimado, para que aprenda a convivir con ese error | 23, 24 |
-| [26_hibrido_latente](26_hibrido_latente/) | Menos choques sin entrenar: margen en el filtro y las políticas latentes como candidatas del planificador de la octava ronda | 10, 25 |
-| [27_conjunto_mundo](27_conjunto_mundo/) | Que decida el modelo del mundo: los tres modelos latentes eligen entre sus propuestas imaginando en su propio latente, sin el simulador escrito a mano | 25, 26 |
-| [28_latente_imposibles](28_latente_imposibles/) | Los modelos del mundo entrenados viendo también maniobras imposibles (la esquina difícil de los rangos), para que las reconozcan y no choquen | 25, 27 |
-| [29_latente_memoria](29_latente_memoria/) | Un modelo del mundo con memoria: identifica el vehículo viendo cómo ha respondido en sus últimas decisiones, sin el filtro de partículas ni el modelo de bicicleta | 25, 27 |
-| [30_latente_mapa](30_latente_mapa/) | Un modelo del mundo que ve el viñedo: un mapa local de ocupación en lugar de los 3 números del viñedo, probado también en formas que los números no describen (paredes más cerca, cabecera en cuña) | 13, 23, 29 |
-| [31_latente_ruido](31_latente_ruido/) | La memoria del experimento 29, entrenada con ruido de sensores (nivel sorteado en cada episodio): ¿aguanta el ruido sin perder lo que hacía sin él? | 27, 29 |
-| [32_latente_sin_guia](32_latente_sin_guia/) | Entrenar el modelo del mundo sin el camino guía de Hybrid A*: premio por acercarse a la meta, salidas conduciendo al azar desde la meta y sin demostraciones, quitando una pieza cada vez | 4, 23, 28 |
-| [33_latente_parar](33_latente_parar/) | Que el modelo del experimento 31 sepa parar en las maniobras imposibles: una regla de parar mejor con los mismos modelos (que la nota baja dure, o que los modelos imaginen el choque), elegida con trazas grabadas y sin entrenar nada | 27, 28, 31 |
-| [34_latente_fisica_nueva](34_latente_fisica_nueva/) | Una física que el modelo del mundo no ha visto (actuadores con fallos, barro, ladera) como si fuera el vehículo real: cuánto pierde y cuánto recupera reajustándolo con unos minutos de conducción grabada, sin etiquetas del vehículo ni del terreno | 11, 20, 31, 33 |
-| [35_regla_fisica_nueva](35_regla_fisica_nueva/) | Recalibrar el aviso de choque de la regla de parar en una física nueva con unos minutos de maniobras grabadas (con o sin saber cómo acabaron), para recuperar en la ladera las maniobras que abandona sin estropear el campo; comprobado también en una física apartada (ladera con actuadores con fallos) | 33, 34 |
-| [36_examen_final](36_examen_final/) | Examen final para el paper: los seis sistemas del trabajo (clásico, política sola, octava ronda y tres modelos del mundo) en las once condiciones, una sola vez, en el examen que nadie ha tocado (`eval_set_v12`), con las afirmaciones del paper fijadas antes. **Se cumplen las seis**: el modelo del mundo supera a la octava ronda en MuJoCo (campo y físicas nuevas) y empata con ella en el simulador propio, chocando algo más | 11, 20, 27, 31, 33, 34, 35 |
+| [01_label_free_adaptation](01_label_free_adaptation/) | Unmodelled dynamics (slope, slip, backlash...) and re-fitting of the JEPA encoder **without labels** | F, F-JEPA |
+| [02_safety_monitor](02_safety_monitor/) | Latent prediction error as an "unknown dynamics" alarm and an abort action | F-JEPA |
+| [03_active_identification](archive/03_active_identification/) | Identifiability probes and a reward for "probing" the vehicle | F |
+| [04_latent_world_model](04_latent_world_model/) | Latent world model: safety shield, stop alarm and MPPI planning | E or F |
+| [05_real_data_pretraining](archive/05_real_data_pretraining/) | Pre-train the encoder on real Twizy logs | CAR logs |
+| [06_real_to_sim](archive/06_real_to_sim/) | Fit the simulator (and the randomisation ranges) to real logs | CAR logs |
+| [07_benchmark](07_benchmark/) | Public HeadlandTurn benchmark: protocol, baselines and leaderboard | all of the above |
+| [08_jepa_bottleneck](08_jepa_bottleneck/) | JEPA v2: label-free re-fitting through the vehicle estimate, with the E_full oracle | E_full, F_pert |
+| [09_hybrid](09_hybrid/) | Hybrid classical + learned solution: hand-over, selector at the start and residual RL | E_pert, F_pert, classical |
+| [10_rollout](10_rollout/) | Imagine before acting: every 0.5 s simulate several policies with the map and the estimated vehicle, and follow the best | E_pert, F_pert |
+| [11_robustness](11_robustness/) | Robustness exam: left turns, sensor noise, dynamics nobody knows and following the alley, on a new 600-scenario exam | 10 |
+| [12_distillation](12_distillation/) | Distil the planner of 10 into a single network (DAgger with the planner as expert) | 10 |
+| [13_oblique](13_oblique/) | Train with an oblique alley end (non-rectangular plots) and add those policies to the planner's pool | 10, 11 |
+| [14_foundations](14_foundations/) | Foundations of the next phase: train a policy with normalised inputs and reward and more data; the planner with classical candidates instead of learned policies; persistent GPS errors | 10, 11 |
+| [15_pool](15_pool/) | Policies trained with the new recipe of 14 in the planner's pool, choosing the composition with a development set and confirming once on the exam | 10, 13, 14 |
+| [16_hybrid_model](16_hybrid_model/) | Route 1: hybrid world model (the physics plus a network that learns without labels what the physics does not explain, with its uncertainty). First, the ceiling: the planner with a perfect internal model | 10, 11, 14 |
+| [17_long_manoeuvres](17_long_manoeuvres/) | Route 6: policies trained only on manoeuvres with 4 or 5 segments (two out of three failures of the best model), added to the planner's pool | 10, 14, 15 |
+| [18_safety](archive/18_safety/) | The learned model as a safeguard against stronger dynamics: the learned base of 16 on the actuators only, with and without end-stop-type effects in its training | 10, 16 |
+| [19_feasibility](19_feasibility/) | A learned model of which manoeuvres are feasible, so that the planner with specialists is cautious only where the manoeuvre looks infeasible | 10, 17 |
+| [20_other_physics](20_other_physics/) | Outside the in-house simulator: the same vehicle in another physics engine (MuJoCo, four wheels, grip and slope), without retraining anything | 10, 11, 16 |
+| [21_latent](21_latent/) | A latent world model with a value function (TD-MPC2 style) trained in MuJoCo, compared with the planner using the hand-written model | 04, 10, 20 |
+| [22_latent_large](22_latent_large/) | The latent model of 21 at full size (512-unit layers), trained on a GPU | 21 |
+| [23_latent_lanes](23_latent_lanes/) | The small latent model of 21 also trained with 5- and 6-alley skips, which is where it failed | 21, 22 |
+| [24_latent_estimated](24_latent_estimated/) | The latent model of 23 receiving the vehicle estimated by the eighth-round filter instead of the true one | 10, 23 |
+| [25_latent_trained_estimated](25_latent_trained_estimated/) | The latent model trained directly with the estimated vehicle, so that it learns to live with that error | 23, 24 |
+| [26_latent_hybrid](26_latent_hybrid/) | Fewer collisions without training: margin in the filter and the latent policies as candidates of the eighth-round planner | 10, 25 |
+| [27_world_ensemble](27_world_ensemble/) | Let the world model decide: the three latent models choose among their proposals by imagining in their own latent space, without the hand-written simulator | 25, 26 |
+| [28_latent_infeasible](28_latent_infeasible/) | World models trained also on infeasible manoeuvres (the hard corner of the ranges), so that they recognise them and do not collide | 25, 27 |
+| [29_latent_memory](29_latent_memory/) | A world model with memory: it identifies the vehicle by seeing how it responded to its latest decisions, without the particle filter or the bicycle model | 25, 27 |
+| [30_latent_map](30_latent_map/) | A world model that sees the vineyard: a local occupancy map instead of the 3 vineyard numbers, also tested on shapes the numbers do not describe (closer walls, wedge-shaped headland) | 13, 23, 29 |
+| [31_latent_noise](31_latent_noise/) | The memory of experiment 29, trained with sensor noise (level drawn in each episode): does it withstand the noise without losing what it did without it? | 27, 29 |
+| [32_latent_no_guide](32_latent_no_guide/) | Train the world model without the Hybrid A* guide path: reward for getting closer to the goal, starts driving randomly from the goal and no demonstrations, removing one piece at a time | 4, 23, 28 |
+| [33_latent_stop](33_latent_stop/) | Let the model of experiment 31 know when to stop in infeasible manoeuvres: a better stop rule with the same models (the low score persists, or the models imagine the collision), chosen with recorded traces and without training anything | 27, 28, 31 |
+| [34_latent_new_physics](34_latent_new_physics/) | Physics the world model has not seen (faulty actuators, mud, hillside) as if it were the real vehicle: how much it loses and how much it recovers by re-fitting it with a few minutes of recorded driving, without vehicle or terrain labels | 11, 20, 31, 33 |
+| [35_rule_new_physics](35_rule_new_physics/) | Recalibrate the collision warning of the stop rule in new physics with a few minutes of recorded manoeuvres (with or without knowing how they ended), to recover on the hillside the manoeuvres it abandons without spoiling the field; also checked on a held-out physics (hillside with faulty actuators) | 33, 34 |
+| [36_final_exam](36_final_exam/) | Final exam for the paper: the six systems of the work (classical, policy alone, eighth round and three world models) under the eleven conditions, once only, on the exam nobody has touched (`eval_set_v12`), with the paper's claims fixed beforehand. **All six hold**: the world model beats the eighth round in MuJoCo (field and new physics) and ties with it in the in-house simulator, colliding somewhat more | 11, 20, 27, 31, 33, 34, 35 |
+| [37_bulb_turn](archive/37_bulb_turn/) | Teach the world model to make a bulb turn (forward only) where it fits. It learns it, but with this vehicle the bulb turn is slower and it loses manoeuvres: closed without a candidate | 31, 33, 36 |
+| [38_mppi](38_mppi/) | Stronger baselines for the paper: Hybrid A* + MPPI with the identified vehicle, and the planner without its learned kinematic correction. The world model beats both | 10, 36 |
+| [39_revision](39_revision/) | What an external review asked for: ten seeds of F_pert, trajectory optimisation, PPO fine-tuned in MuJoCo with the same budget, and the final world model `t20` (charged for long turns), examined as ten ensembles on `eval_set_v13` | 36, 38 |
 
-La dinámica reservada y el ruido de sensores del examen de robustez están en `src/headland_rl/envs/reservada.py` (`--reservada-level` y `--sensor-level` en `scripts/evaluate_regimes.py`).
+The held-out dynamics and sensor noise of the robustness exam are in `src/headland_rl/envs/held_out.py` (`--held-out-level` and `--sensor-level` in `scripts/evaluate_regimes.py`).
 
-La dinámica no modelada está en `src/headland_rl/envs/unmodeled.py`. Se activa con `unmodeled_level` en la configuración, o por episodio con `reset(options={"unmodeled": UnmodeledDynamics(...)})`. Con nivel 0, el simulador es exactamente el de siempre.
+The unmodelled dynamics are in `src/headland_rl/envs/unmodeled.py`. They are enabled with `unmodeled_level` in the configuration, or per episode with `reset(options={"unmodeled": UnmodeledDynamics(...)})`. At level 0 the simulator is exactly the usual one.

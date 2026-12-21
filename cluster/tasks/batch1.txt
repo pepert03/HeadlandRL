@@ -1,0 +1,8 @@
+bash experiments/11_robustness/exam.sh $W "held_out15 held_out2" "best fpert"
+bash experiments/11_robustness/exam.sh $W "sensors2b sensors3 sensors4" "best fpert"
+bash experiments/11_robustness/exam.sh $W "level0" "round1 round2 round3 round4"
+bash experiments/11_robustness/exam.sh $W "base" "round1 round2 round3 round4"
+bash experiments/11_robustness/exam.sh $W "level1" "round1 round2 round3 round4"
+bash experiments/11_robustness/exam.sh $W "base" "sub=1 sub=2 sub=3"
+bash experiments/11_robustness/exam.sh $W "base" "sub=4 sub=5"
+DISTILLED=$(cat runs/distilled/d64/chosen.txt) bash experiments/11_robustness/exam.sh $W "level0 base level1" "best71"

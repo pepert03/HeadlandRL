@@ -1,0 +1,6 @@
+bash experiments/11_robustness/exam.sh $W "base" "no_policies"
+bash experiments/11_robustness/exam.sh $W "both" "no_policies"
+bash experiments/11_robustness/exam.sh $W "level0" "no_policies"
+bash experiments/11_robustness/exam.sh $W "level1" "no_policies"
+bash experiments/11_robustness/exam.sh $W "sensors" "no_policies"
+bash experiments/11_robustness/exam.sh $W "held_out" "no_policies"

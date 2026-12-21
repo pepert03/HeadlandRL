@@ -1,0 +1,1 @@
+$UVRUN python scripts/build_scenario_library.py --hard-corner --keep-infeasible --n 1000 --seed 28 --workers $W --out data/libraries/edge_v1.npz && $UVRUN python scripts/build_scenario_library.py --merge data/libraries/joint_c6_v1.npz data/libraries/edge_v1.npz --out data/libraries/joint_c6_edge_v1.npz

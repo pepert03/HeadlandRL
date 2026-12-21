@@ -1,0 +1,56 @@
+# Experiment 17 (long manoeuvres): fine-tunes the E_pert_win_batch policies, practising only scenarios whose
+# reference manoeuvre has 4 or 5 segments (data/libraries/long_v1.npz). 20 million steps with 32
+# simulators; launch with N_ENVS=32 and --cpus-per-task=33, as for E_pert_win_batch.
+condition: E_pert_long
+norm_reward: true
+kl_adaptive: 0.03
+std_min: 0.2
+dr_mode: joint
+privileged: true
+unmodeled_level: 0.5
+n_envs: 32
+vec_env: subproc
+# same steps as B, C and D
+total_timesteps: 20000000
+# fine-tunes the policies of the new recipe; the curriculum starts from the full manoeuvre
+init_model: runs/E_pert_win_batch/seed_{seed}/best_model.zip
+# Curriculum adaptive in both directions: if success from the frontier
+# stays < 10 % for 5 measurements, it steps back once (in A, 1 of 5
+# seeds got stuck mid-manoeuvre and forgot what it had learned).
+# extend_if_stuck: if the curriculum has not reached the end when training finishes, train half as many steps again
+curriculum: {frac0: 1.0, mode: adaptive, step: 0.025, threshold: 0.6, min_episodes: 100, back_threshold: 0.1, patience: 5, extend_if_stuck: 0.5}
+eval_freq: 10000
+n_eval_episodes: 20
+# validation every 1.28 M steps: the same 31 validations as E_pert_val with 4 times more steps
+validation: {every: 1280000}
+normalize_actions: true
+
+env:
+  dt: 0.1
+  max_steps: 500
+  pos_tol: 0.30
+  ang_tol_deg: 10.0
+  fixed_vehicle: {L: 1.69, delta_max_deg: 26.0, tau_v: 0.3, tau_delta: 0.5, v_max: 0.83}
+  # non-randomised crop fields; vineyard and vehicle come from the library
+  fixed_crop: {row_spacing: 2.5, headland_width: 6.0, n_lanes: 1, row_width: 0.5, crop_depth: 5.0, x_margin: 2.0, y_margin_top: 1.0}
+  reward: {w_progress: 0.0, w_ref_progress: 3.0, w_gear_switch: 2.0, w_angle: 0.0, w_time: 0.1, w_smooth: 0.005, success_bonus: 100.0, collision_penalty: -10.0, zone_bonus: 10.0, zone_pos: 1.0, zone_ang_deg: 45.0}
+
+# Training vineyards and vehicles with their guide path (scripts/build_scenario_library.py
+# --mode joint). One is picked each episode; D and E use the same one.
+scenario_library: data/libraries/long_v1.npz
+
+ppo:
+  learning_rate: 0.0003
+  n_steps: 1024
+  batch_size: 1024
+  n_epochs: 10
+  gamma: 0.995
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.02
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  net_arch: [64, 64]
+  log_std_init: -1.0
+  use_sde: true
+  sde_sample_freq: 8

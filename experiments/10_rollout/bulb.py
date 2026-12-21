@@ -1,8 +1,8 @@
-"""Bulb turn frente a fishtail en el mismo escenario del examen (sin perturbaciones).
+"""Bulb turn against fishtail on the same exam scenario (no perturbations).
 
-Izquierda: lo que hace el mejor modelo (simulado). Derecha: el bulb turn que planifica Hybrid A* solo hacia delante,
-recorrido sobre el camino planificado a velocidad maxima (radio de giro real, sin el retardo de los actuadores). El
-seguidor clasico no consigue seguir estos bulbs: se sale por el lateral o no entra en la calle.
+Left: what the best model does (simulated). Right: the bulb turn that Hybrid A* plans forwards only,
+driven along the planned path at maximum speed (true turning radius, without actuator delay). The
+classical tracker cannot follow these bulbs: it leaves through the side or does not enter the alley.
 
   uv run python experiments/10_rollout/bulb.py --ids 182,134 --out docs/media/bulb_vs_fishtail.gif
 """
@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 
 
-def episodio(env, pol, s, p):
+def run_episode(env, pol, s, p):
     b = env.unwrapped
     obs, _ = env.reset(seed=s["id"], options={"params": p, "start": s["start"]})
     st, done = [b._state.copy()], False
@@ -29,11 +29,11 @@ def episodio(env, pol, s, p):
         done = term or trunc
         st.append(b._state.copy())
     ok = info["success"] and not info["collided"]
-    return np.array(st), ("completa" if ok else ("choca" if info["collided"] else "sin tiempo")), b.get_goal()
+    return np.array(st), ("completes" if ok else ("collides" if info["collided"] else "time-out")), b.get_goal()
 
 
 def bulb(p, start):
-    """Camino solo hacia delante de Hybrid A* recorrido a 0,83 m/s; volante segun la curvatura."""
+    """Forwards-only Hybrid A* path driven at 0.83 m/s; steering from the curvature."""
     from headland_rl.classical.hybrid_astar import plan
 
     for m in (0.2, 0.1, 0.0):
@@ -63,43 +63,43 @@ def main() -> None:
     from headland_rl.config import build_env, load_config
     from headland_rl.envs.params import CropParams, EpisodeParams, VehicleParams
     from headland_rl.viz import PALETTE, VehicleArtist, draw_scene, split_by_direction
-    from visualizar import ALUMNO, ETAPAS
+    from visualise import STUDENT, STAGES
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--ids", default="182,134")
     ap.add_argument("--out", default="docs/media/bulb_vs_fishtail.gif")
     a = ap.parse_args()
     ids = [int(x) for x in a.ids.split(",")]
-    esc = {s["id"]: s for s in json.load(open(ROOT / "data/eval/eval_set_v1.json"))["scenarios"]}
+    scen_by_id = {s["id"]: s for s in json.load(open(ROOT / "data/eval/eval_set_v1.json"))["scenarios"]}
     env = build_env(load_config(str(ROOT / "configs/train_F_pert.yaml")), unmodeled_level=0.0)
-    mejor = rollout.make_policy(env, f"{ALUMNO}:{ETAPAS[-1][1]}")
-    filas = []
+    best = rollout.make_policy(env, f"{STUDENT}:{STAGES[-1][1]}")
+    rows = []
     for sid in ids:
-        s = esc[sid]
+        s = scen_by_id[sid]
         p = EpisodeParams(vehicle=VehicleParams(**s["params"]["vehicle"]), crop=CropParams(**s["params"]["crop"]))
-        st, res, goal = episodio(env, mejor, s, p)
-        print(f"id {sid} fishtail: {res}, {len(st) * 0.1:.0f} s", flush=True)
-        filas.append((sid, "Mejor modelo: fishtail", st, f"{res} en {len(st) * 0.1:.0f} s", goal, p))
+        st, outcome, goal = run_episode(env, best, s, p)
+        print(f"id {sid} fishtail: {outcome}, {len(st) * 0.1:.0f} s", flush=True)
+        rows.append((sid, "Best model: fishtail", st, f"{outcome} in {len(st) * 0.1:.0f} s", goal, p))
         st0 = env.unwrapped._state[:3].copy() * 0 + np.asarray(st[0, :3])
-        sb, lon = bulb(p, st0)
-        print(f"id {sid} bulb: {lon:.1f} m, ~{len(sb) * 0.1:.0f} s", flush=True)
-        filas.append((sid, "Bulb turn planificado (solo adelante)", sb,
-                      f"{lon:.1f} m: unos {len(sb) * 0.1:.0f} s a velocidad máxima", goal, p))
+        sb, length = bulb(p, st0)
+        print(f"id {sid} bulb: {length:.1f} m, ~{len(sb) * 0.1:.0f} s", flush=True)
+        rows.append((sid, "Planned bulb turn (forwards only)", sb,
+                      f"{length:.1f} m: about {len(sb) * 0.1:.0f} s at maximum speed", goal, p))
     fig, axes = plt.subplots(len(ids), 2, figsize=(7.6, 4.6 * len(ids)), facecolor="white")
     pan = []
-    for ax, (sid, nombre, st, res, goal, p) in zip(np.atleast_2d(axes).ravel(), filas):
+    for ax, (sid, name, st, outcome, goal, p) in zip(np.atleast_2d(axes).ravel(), rows):
         draw_scene(ax, p, float(goal[0]))
         VehicleArtist(ax, p.vehicle, zorder=4, alpha=0.9, ghost=True).update(*goal, 0.0)
         c, v = p.crop, p.vehicle
         ax.set_ylim(-3.0, c.headland_width + c.y_margin_top + 0.15)
         ax.set_xticks([]), ax.set_yticks([])
-        ax.set_title(f"{nombre}\nesc. {sid}: cabecera {c.headland_width:.1f} m, salto {c.n_lanes} x {c.row_spacing:.1f} m,"
-                     f" radio {v.r_min:.1f} m\n{res}", fontsize=8, color="#333")
+        ax.set_title(f"{name}\nscen. {sid}: headland {c.headland_width:.1f} m, skip {c.n_lanes} x {c.row_spacing:.1f} m,"
+                     f" radius {v.r_min:.1f} m\n{outcome}", fontsize=8, color="#333")
         pf, pr = split_by_direction(st[:, :2], st[:, 3] >= -0.01)
         tf, = ax.plot([], [], color=PALETTE["path"], lw=2.4, zorder=5)
         tr, = ax.plot([], [], color=PALETTE["path"], lw=2.4, ls=(0, (2, 1.5)), zorder=5)
         pan.append((st, pf, pr, tf, tr, VehicleArtist(ax, v, zorder=6)))
-    fig.suptitle("Fishtail (con marcha atrás, discontinua) frente a bulb turn (solo adelante)", fontsize=10,
+    fig.suptitle("Fishtail (with reversing, dashed) against bulb turn (forwards only)", fontsize=10,
                  color="#222")
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     n = max(len(x[0]) for x in pan)

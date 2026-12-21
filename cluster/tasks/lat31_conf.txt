@@ -1,0 +1,5 @@
+EVAL=data/eval/eval_set_v10.json ROOT=runs/ensemble31 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj1s" "lat=ss10_cal@runs/latent31/seed_0/model.pt+runs/latent31/seed_1/model.pt+runs/latent31/seed_2/model.pt:plan=0:im=10:pick=min:veto=-6.54:abort=-26.62"
+EVAL=data/eval/eval_set_v10.json ROOT=runs/ensemble27 bash experiments/11_robustness/exam.sh $W "mj1 mj2 mj1s" "lat=cp10_v4a@runs/latent25/seed_0/model.pt+runs/latent25/seed_1/model.pt+runs/latent25/seed_2/model.pt:plan=0:mu=filter:im=10:pick=min:veto=4:abort=-10"
+EVAL=data/eval/eval_set_v10.json ROOT=runs/physics20 bash experiments/11_robustness/exam.sh $W mj1 "round8"
+EVAL=data/eval/eval_set_v10.json ROOT=runs/physics20 bash experiments/11_robustness/exam.sh $W mj2 "round8"
+EVAL=data/eval/eval_set_v10.json ROOT=runs/physics20 bash experiments/11_robustness/exam.sh $W mj1s "round8"

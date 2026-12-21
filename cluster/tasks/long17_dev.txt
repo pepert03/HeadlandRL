@@ -1,0 +1,8 @@
+EVAL=data/eval/dev_set_v2.json ROOT=runs/pool17 bash experiments/11_robustness/exam.sh $W base "obl=lar_oct@E_pert_obl+E_pert_long"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/pool17 bash experiments/11_robustness/exam.sh $W base "obl=long_batch@E_pert_obl+E_pert_win_batch+E_pert_long"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/pool17 bash experiments/11_robustness/exam.sh $W base "solo=lar_peq@E_pert_win_batch+E_pert_obl+E_pert_long"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/pool17 bash experiments/11_robustness/exam.sh $W both "obl=lar_oct@E_pert_obl+E_pert_long"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/pool17 bash experiments/11_robustness/exam.sh $W both "obl=long_batch@E_pert_obl+E_pert_win_batch+E_pert_long"
+EVAL=data/eval/dev_set_v2.json ROOT=runs/pool17 bash experiments/11_robustness/exam.sh $W both "solo=lar_peq@E_pert_win_batch+E_pert_obl+E_pert_long"
+for K in 0 1 2 3 4 5 6 7 8 9; do SEED=$K EVAL=data/eval/dev_set_v2.json ROOT=runs/pool17 bash experiments/11_robustness/exam.sh $W base "oracle=E_pert_long"; done
+for K in 0 1 2 3 4 5 6 7 8 9; do SEED=$K EVAL=data/eval/dev_set_v2.json ROOT=runs/pool17 bash experiments/11_robustness/exam.sh $W base "oracle=E_pert_win_batch"; done

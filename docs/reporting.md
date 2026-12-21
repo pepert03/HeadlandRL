@@ -58,7 +58,7 @@ Este documento explica el proyecto a alguien que no lo conoce y recoge, en orden
 | **Lo siguiente** | Por decidir con los directores: si el criterio de seguridad con el que se adopta un modelo nuevo debe exigirse en la condición más dura por separado con 1 200 escenarios, porque dos candidatos seguidos (experimentos 17 y 19) completan 3–5 puntos más y se quedan fuera por 4 choques que no se distinguen del azar. En lo técnico: entender por qué la corrección aprendida perjudica en la otra física, y construir ahí el modelo aprendido, que es donde por fin tiene margen (hasta 20 puntos y 12 de choques en terreno difícil). |
 
 <p align="center">
-  <img src="media/paso_A_escena.gif" alt="El vehículo sale de una calle, maniobra en la cabecera en tres tramos y entra en la calle siguiente" width="260">
+  <img src="media/step_A_scene.gif" alt="El vehículo sale de una calle, maniobra en la cabecera en tres tramos y entra en la calle siguiente" width="260">
 </p>
 <p align="center"><sub>Lo que hace hoy la política aprendida. Línea continua: hacia delante; discontinua: marcha atrás.</sub></p>
 
@@ -155,7 +155,7 @@ La política decide **10 veces por segundo**.
 Con el tamaño real del Twizy y una cabecera de 6 m, **no existe ninguna forma de cambiar de calle yendo solo hacia delante**: el coche no cabe en la cabecera en un solo giro. La maniobra tiene que hacerse en **tres tramos** (adelante, atrás, adelante), como un cambio de sentido en una calle estrecha. Esto la hace mucho más difícil de aprender.
 
 <p align="center">
-  <img src="media/escenarios_dr.png" alt="Cuatro escenarios distintos de viñedo y vehículo" width="760">
+  <img src="media/dr_scenarios.png" alt="Cuatro escenarios distintos de viñedo y vehículo" width="760">
 </p>
 <p align="center"><sub>Ejemplos de escenarios que verán los pasos B–F: cambian la cabecera, la separación entre calles, la calle de destino y el vehículo.</sub></p>
 
@@ -214,7 +214,7 @@ Es como aprender una pieza de piano empezando por los últimos compases. El cami
 | Duración | 21,5 s, 11,2 m recorridos, 2 cambios de marcha |
 
 <p align="center">
-  <img src="media/paso_A.gif" alt="Maniobra con gráficas de velocidad, volante y marcha" width="720">
+  <img src="media/step_A.gif" alt="Maniobra con gráficas de velocidad, volante y marcha" width="720">
 </p>
 <p align="center"><sub>A la derecha, la orden (gris) y la respuesta real del vehículo (rojo) en velocidad y volante, y la marcha engranada.</sub></p>
 
@@ -260,9 +260,9 @@ En la frontera no reconoce ninguno de los 23 casos imposibles: los intenta y cho
 - Los dos únicos aciertos fuera de su escenario son casos casi idénticos a él.
 
 <p align="center">
-  <img src="media/examen_A_nominal_fallo.gif" alt="Escenario de entrenamiento con un pequeño desvío inicial: entra torcido en la calle de destino y choca" width="250">
+  <img src="media/exam_A_nominal_failure.gif" alt="Escenario de entrenamiento con un pequeño desvío inicial: entra torcido en la calle de destino y choca" width="250">
   &nbsp;&nbsp;
-  <img src="media/examen_A_id_fallo.gif" alt="Destino a dos calles: repite la maniobra del entrenamiento y acaba frente a la calle equivocada" width="250">
+  <img src="media/exam_A_id_failure.gif" alt="Destino a dos calles: repite la maniobra del entrenamiento y acaba frente a la calle equivocada" width="250">
 </p>
 <p align="center"><sub>Izquierda: su escenario de entrenamiento con un pequeño desvío inicial; choca al entrar. Derecha: destino a dos calles; repite el giro aprendido y acaba en la calle equivocada. El rectángulo discontinuo marca dónde debía terminar.</sub></p>
 
@@ -325,16 +325,16 @@ Esto es **lo esperado y lo deseable para el paso A**: es la referencia inferior,
 - **Conduce más suave en velocidad que A**, pero mueve más el volante.
 
 <p align="center">
-  <img src="media/examen_B_id_exito.gif" alt="Paso B: destino a dos calles, adapta el giro y entra recto" width="250">
+  <img src="media/exam_B_id_success.gif" alt="Paso B: destino a dos calles, adapta el giro y entra recto" width="250">
   &nbsp;&nbsp;
-  <img src="media/examen_B_calle_estrecha_fallo.gif" alt="Paso B: calle estrecha de 2,05 m, llega torcido y toca la fila" width="250">
+  <img src="media/exam_B_narrow_alley_failure.gif" alt="Paso B: calle estrecha de 2,05 m, llega torcido y toca la fila" width="250">
 </p>
 <p align="center"><sub>Izquierda: destino a dos calles; B adapta el giro (A repetía siempre el mismo). Derecha: calle de 2,05 m; llega en ángulo y toca la fila al entrar.</sub></p>
 
 **Qué maniobras hace.** La misma política elige maniobras muy distintas según el viñedo, sin que nadie le diga cómo es:
 
 <p align="center">
-  <img src="media/galeria_B.gif" alt="Seis maniobras distintas del paso B según la cabecera, la separación y la calle de destino" width="760">
+  <img src="media/gallery_B.gif" alt="Seis maniobras distintas del paso B según la cabecera, la separación y la calle de destino" width="760">
 </p>
 <p align="center"><sub>Seis viñedos del examen elegidos automáticamente para que las maniobras sean lo más distintas posible. Con cabecera ancha y destino lejano, un solo arco; con cabecera estrecha o destino cercano, maniobra de varios tramos con marcha atrás.</sub></p>
 
@@ -375,7 +375,7 @@ Esto es **lo esperado y lo deseable para el paso A**: es la referencia inferior,
 - **C conduce más suave que B:** mueve el volante unas ocho veces menos entre un instante y el siguiente, y casi siempre resuelve la maniobra en 3 tramos limpios.
 
 <p align="center">
-  <img src="media/galeria_C.gif" alt="Seis vehículos distintos, cada uno con un dibujo y un color, haciendo el mismo cambio de calle" width="760">
+  <img src="media/gallery_C.gif" alt="Seis vehículos distintos, cada uno con un dibujo y un color, haciendo el mismo cambio de calle" width="760">
 </p>
 <p align="center"><sub>La misma política con seis vehículos distintos (elegidos automáticamente para que sean lo más diferentes posible). El dibujo y el color son solo para distinguirlos; lo que cambia de verdad es la distancia entre ejes, el giro máximo y lo que tardan en responder. Cada uno ajusta la maniobra a su radio de giro.</sub></p>
 
@@ -1196,14 +1196,14 @@ La regla fijada elige la de marcha atrás: queda a menos de 1 punto y es algo m�
 | 43 | choca | choca | choca | se queda sin tiempo | ✔ |
 
 <p align="center">
-  <img src="media/rollout_mejoras.gif" alt="Cuatro escenarios del examen; en cada columna, una etapa de mejora desde F_pert hasta el mejor modelo" width="760">
+  <img src="media/rollout_improvements.gif" alt="Cuatro escenarios del examen; en cada columna, una etapa de mejora desde F_pert hasta el mejor modelo" width="760">
 </p>
 <p align="center"><sub>Color del trazo: azul, la política propia; morado, otra de la reserva; rojo, parado; naranja, retrocediendo para reintentar. El recuadro discontinuo marca el objetivo.</sub></p>
 
 - **Maniobras muy distintas según el viñedo y el vehículo.** Nueve escenarios del examen elegidos para ser lo más distintos posible; en todos completa la maniobra. Van desde un solo arco en 12 s (cabecera de 3,9 m con un vehículo ágil) hasta 9 tramos en 46 s (cabecera de 5,5 m con un vehículo de 4,6 m de radio de giro).
 
 <p align="center">
-  <img src="media/rollout_galeria.gif" alt="Nueve maniobras del mejor modelo en viñedos y vehículos muy distintos" width="760">
+  <img src="media/rollout_gallery.gif" alt="Nueve maniobras del mejor modelo en viñedos y vehículos muy distintos" width="760">
 </p>
 
 Las dos se generan con `experiments/10_rollout/visualizar.py`.
@@ -1638,7 +1638,7 @@ Primero se eligen en escenarios de entrenamiento; solo las elegidas pasan al exa
 | Vehículo más estrecho (1,0 m) | 93,9 % → **96,7 %** | 68,8 % → 76,4 % | 74,0 % → 75,9 % |
 | Vehículo más ancho (1,4 m) | 96,3 % → **92,0 %** | 72,4 % → 62,3 % | 77,8 % → 74,1 % |
 | Vehículo 40 cm más largo | 95,4 % → **93,5 %** | 71,2 % → 63,3 % | 76,3 % → 74,8 % |
-| Vehículo 1,5 veces más rápido | 93,7 % → 93,9 % | 68,6 % → 69,5 % | 73,8 % → 74,7 % |
+| Vehículo 1,5 veces más rápido (**no vale**, corregido el 17 dic: la orden de velocidad no pasa de 0,83 m/s, así que no fue más rápido) | 93,7 % → 93,9 % | 68,6 % → 69,5 % | 73,8 % → 74,7 % |
 | Paredes laterales a 6 m | 93,7 % → 94,3 % | 68,7 % → 69,1 % | 73,9 % → 74,1 % |
 
 - **El planificador aguanta otros tamaños mucho mejor que una política sola:** con el vehículo más ancho pierde 4 puntos y F_pert pierde 10 (y choca en el 40 %); con el más largo, 2 frente a 8. El planificador imagina con las medidas reales; las políticas nunca vieron otro tamaño.
@@ -1746,7 +1746,7 @@ Primero se eligen en escenarios de entrenamiento; solo las elegidas pasan al exa
 **Por qué se mide.** Todo el entrenamiento supone que el fin de calle es perpendicular a las filas. En una parcela triangular no lo es. Es una duda planteada al repasar los resultados.
 
 <p align="center">
-  <img src="media/fin_oblicuo.png" alt="El mismo viñedo con el fin de calle a menos 20 grados, perpendicular y a más 20 grados" width="720">
+  <img src="media/oblique_row_end.png" alt="El mismo viñedo con el fin de calle a menos 20 grados, perpendicular y a más 20 grados" width="720">
 </p>
 <p align="center"><sub>El mismo viñedo con tres fines de calle. Verde: filas. Sombreado: cabecera. Línea gris: camino de referencia del planificador clásico.</sub></p>
 
@@ -3472,3 +3472,113 @@ Esta es la tabla principal del paper. Qué sistema se presenta como propuesta de
 | **Modelo del mundo** | Red que aprende a predecir qué pasará si el vehículo da ciertas órdenes. Sirve para "imaginar" antes de actuar sin un simulador escrito a mano. |
 | **Aprender sin etiquetas (autosupervisado)** | Aprender solo de lo que el vehículo observa (por ejemplo, del error al predecir su propio movimiento), sin que nadie le diga la respuesta correcta. |
 | **Sim-to-real** | Llevar al vehículo real lo aprendido en simulación. |
+
+## 14 dic 2026 · Experimento 37: ¿enseñar a TurnWM a girar en bombilla? (preparado, no lanzado)
+
+**La pregunta.** TurnWM nunca gira en bombilla (solo hacia delante, abriéndose hacia el lado contrario): en las 94 maniobras del examen final donde cabe, siempre usa marcha atrás. La idea era entrenarlo con caminos guía que fueran bombillas cuando la bombilla se conduce antes, y con las paredes laterales a 6 m en vez de 2 m.
+
+**Lo que se vio antes de lanzar.** Se midió cuánto tarda de verdad cada cambio de sentido en el examen final: unos 3 s. Con eso, en 4 cabeceras hondas donde la bombilla cabe, la bombilla tarda 20–26 s y la maniobra de 3 tramos 17–22 s. TurnWM ya hace esas maniobras en unos 20 s. Con este vehículo (lento hacia delante y con un cambio de marcha rápido), la bombilla no ahorra tiempo.
+
+**Decisión.** Así no se lanza: la biblioteca casi no tendría bombillas.
+
+**Segunda versión (lanzada el 14 dic a las 15:47).** Se pidió enseñarla igualmente, no por tiempo sino porque con un apero o un remolque la marcha atrás es incómoda: el camino guía es una bombilla siempre que quepa, y cada cambio de sentido resta 6 en el premio en vez de 2. Se acepta que tarde como mucho 5 s más de media, sin perder maniobras ni chocar más. Detalle y reglas en `experiments/37_bombilla/README.md`.
+
+**Resultado (15 dic).** No aprende la bombilla: en las 25 maniobras del examen donde cabe, hace siempre la maniobra de 3 tramos. La bombilla cabe en muy pocos escenarios (74 de 1 999 en el entrenamiento, el 3,7 %), así que casi no la ve. Lo que sí consigue el castigo por cambio de sentido es que haga menos cambios (2,2 tramos de media frente a 2,8) y tarde algo menos (23,7 s frente a 24,6 s), sin perder maniobras ni chocar más de forma significativa. No se adopta.
+
+**Tercera versión (lanzada el 15 dic a las 11:25).** Lo mismo, pero entrenando con muchas más bombillas: se añaden 4 000 viñedos sorteados solo donde la bombilla puede caber, quedándose con los que tienen camino guía en bombilla. Se espera que entre el 30 y el 45 % del entrenamiento sean bombillas, frente al 3,7 % de antes. Mismas reglas y mismo examen de desarrollo.
+
+**Resultado (15 dic).** Esta vez sí aprende la bombilla: la hace en 18 de las 23 maniobras que completa donde cabe (antes, ninguna). Tarda unos 5 s más en ellas, como se esperaba. Pero no pasa las reglas fijadas: en el simulador propio completa 2,5 puntos menos de maniobras, y el límite era 2. Además, si las paredes laterales están a 2 m en vez de a 6 m, choca en uno de cada tres escenarios: el modelo no recibe la distancia a esas paredes y no puede saber si tiene sitio para abrirse. No se adopta; TurnWM sigue igual. Experimento cerrado el 16 dic.
+
+## 16 dic 2026 · Experimento 38: un rival más fuerte para el paper (ajustado, examen sin lanzar)
+
+**La pregunta.** El único método ajeno con el que se comparaba el paper planifica el giro una vez y no corrige. Es un rival fácil y un revisor lo diría. Se ha programado uno más serio, sin nada aprendido: MPPI, que en cada instante prueba en simulación cientos de formas de conducir los próximos segundos y se queda con una mezcla de las mejores. Se le da la misma información sobre el vehículo que a nuestro planificador.
+
+**El segundo añadido.** Nuestro planificador lleva una corrección aprendida que en MuJoCo le perjudica. Para que la comparación con el modelo del mundo sea justa, se mide también sin ella.
+
+**Resultado en los escenarios de desarrollo.** La mejor de las cinco versiones de MPPI completa el 80 % de los giros posibles y casi no choca (0,8 %); lo que falla es por quedarse sin tiempo. En MuJoCo, el modelo del mundo completa el 93,3 %, el planificador sin la corrección el 90,9 % y con ella el 88,8 %. Quitarla acerca el planificador al modelo del mundo, que sigue por delante por poco.
+
+**Qué falta.** El examen final de estos dos sistemas, con las reglas ya escritas en `experiments/38_mppi/README.md`. Usa los mismos escenarios que el examen del 10 de diciembre, y el paper tendrá que decir que se añadieron después.
+
+## 17 dic 2026 · Experimento 38: el modelo del mundo gana también al rival más fuerte
+
+**Qué se ha hecho.** Se ha pasado el examen final a los dos sistemas preparados ayer: MPPI (un control clásico que simula muchas formas de conducir y mezcla las mejores, sin nada aprendido) y nuestro planificador sin su corrección. Son los mismos 1200 escenarios y las mismas 11 condiciones de la tabla principal del paper.
+
+**Resultado.** El modelo del mundo supera a MPPI en las ocho comparaciones: completa entre 11 y 24 puntos más de giros posibles y en ninguna choca más. El planificador también supera a MPPI en el simulador propio. MPPI casi nunca falla por chocar, sino por quedarse atascado a medio giro hasta que se acaba el tiempo. También es más lento: cuando completa un giro tarda unos 31 s, frente a 23 s del modelo del mundo.
+
+**Frente al planificador sin la corrección.** La ventaja del modelo del mundo se reduce, pero se mantiene. En terreno de campo completa el 90,1 % frente al 86,1 %, y con barro el 93,4 % frente al 81,8 %, con menos de la mitad de choques. En la condición más dura, ladera con actuadores defectuosos, la diferencia en giros (78,7 frente a 76,3 %) no es concluyente, aunque choca menos de la mitad. Es la única de las 15 predicciones que no se cumple.
+
+**Qué hay que decir con cuidado.** Estos escenarios ya se habían usado el 10 de diciembre, así que el paper debe decir que los dos sistemas se añadieron después. En el simulador propio, cuando la maniobra es imposible, MPPI choca menos que el modelo del mundo (1,5 % frente a 6,9 %).
+
+**En el paper.** Los dos sistemas ya están en la versión reestructurada (`paper2_revised_v2`), en local y en Overleaf: tablas, descripción del método, resultados, limitaciones, resumen y conclusiones. El texto dice que se añadieron después de conocer los demás resultados.
+
+## 17 dic 2026 · El paper, sin huecos pendientes que no necesiten experimentos
+
+**Qué se ha hecho.** Se han cerrado 18 de las 20 notas `TODO` de `paper2_revised_v2`, en local y en Overleaf. Hay un apéndice nuevo con los detalles para reproducir el planificador, 14 referencias nuevas y un párrafo que explica qué significan los resultados para un viñedo. Las otras dos notas dependen de los autores: la licencia del código con su DOI, y la última comprobación de que nadie haya hecho esto antes.
+
+**Un error encontrado.** La prueba con el vehículo «1,5 veces más rápido» no medía eso. La orden de velocidad está limitada a 0,83 m/s, así que el vehículo nunca fue más deprisa. Se ha quitado del paper y se ha marcado en la tabla del 17 de noviembre. La prueba a la mitad de velocidad sí es válida.
+
+**Estadística más exigente.** Al hacer muchas comparaciones, alguna puede salir bien por azar. Se ha aplicado una corrección habitual para eso (Holm, sobre 86 comparaciones). Las conclusiones principales se mantienen. Dejan de ser concluyentes la ventaja del modelo del mundo sobre el planificador en campo con ruido de sensores (94,4 frente a 92,4 %) y sobre el planificador sin corrección en ladera (82,6 frente a 79,0 %).
+
+**Lectura práctica.** De cada 100 giros posibles en terreno de campo, el modelo del mundo completa 91 o 92, deja 6 a medias y choca en 2 o 3. Lo que más limita es el ancho de la cabecera: con 5 o 6 m hay maniobra en el 91 % de los casos, y con 3 o 4 m, en el 58 %.
+
+## 17 dic 2026 · Una revisión externa del paper encuentra fallos de verdad
+
+**Qué se ha hecho.** Se ha contrastado una revisión externa del paper con el código y los datos, punto por punto. Lo que era cierto y no necesitaba experimentos está corregido en `paper2_revised_v2`, en local y en Overleaf (34 páginas).
+
+**Lo que estaba mal.**
+- **Se contaba dos veces la misma mejora.** Se decía que juntar tres modelos aporta 4 puntos e imaginar el futuro otros 3. Son 4 puntos en total entre las dos cosas, más o menos a medias.
+- **La regla de parar estaba incompleta.** Además de la votación de choque hay dos umbrales sobre la nota del giro. Actúan poco (11 de 1200 escenarios uno, y 6 como mucho el otro), pero hay que contarlo.
+- **La política suelta de la comparación final es una semilla buena.** En el examen 1 completa el 68,6 %, y la media de las diez semillas es el 57,8 %.
+
+**Lo más importante: el número de tramos.** Si solo se cuentan los giros hechos en cinco tramos o menos, la ventaja del modelo del mundo se reduce mucho:
+- En el simulador propio gana el planificador (87,2 frente a 82,6 %).
+- En campo, el planificador sin corrección empata con el modelo del mundo (85,0 y 84,1 %).
+- En barro el modelo del mundo sigue ganando (87,6 frente a 80,7 %).
+
+La razón es que al planificador se le pide evitar los giros de más de cinco tramos y al modelo del mundo no.
+
+**Estadística rehecha.** Cada escenario cuenta ahora una sola vez aunque aparezca en dos condiciones. Las conclusiones no cambian, salvo una: en campo con ruido, la ventaja sobre el planificador sin corrección pasa a ser significativa (94,4 frente a 92,0 %, p = 0,04).
+
+**Qué falta, y necesita experimentos.** Pasar las diez semillas de la política suelta por el examen final, repetir el conjunto de tres modelos con otras semillas, y entrenar PPO en MuJoCo con el mismo tiempo de conducción que el modelo del mundo.
+
+## 17 dic 2026 · Experimento 39: lo que pedía la revisión externa, medido
+
+**Qué se ha hecho.** Esta noche se lanzaron en el CESGA los experimentos que pedía la revisión externa, con las reglas y las predicciones fijadas antes en `experiments/39_revision/README.md`. Todo lo que ha salido ya está en el paper, también en Overleaf. Se ha procurado sustituir texto en vez de añadirlo: la política PPO nueva reemplaza a la antigua, y los conjuntos nuevos caben en una frase de las limitaciones.
+
+**Diez semillas de la política suelta.** Completa de media entre el 45 y el 56 % de los giros posibles, según la condición, y sus semillas varían mucho (unos 10 puntos de desviación). La mejor no pasa del 66 % en ninguna condición. El modelo del mundo supera a las diez en las once condiciones. En el paper la política suelta pasa a contarse con la media de las diez.
+
+**Un tercer rival: optimización de trayectorias.** Es un optimizador al estilo de las «bandas elásticas»: recibe lo mismo que MPPI y reoptimiza el giro cada medio segundo. Es algo mejor que MPPI, 3 a 5 puntos más en el simulador propio, en campo y en barro. Aun así, el modelo del mundo completa entre 11 y 19 puntos más en todas las condiciones, también si solo se cuentan los giros de cinco tramos o menos (8 a 13 puntos más). Además choca igual o menos. Falla como MPPI: casi siempre se queda parado sin encontrar un camino que le parezca seguro.
+
+**PPO con el mismo tiempo de conducción.** Se afinó la política PPO en MuJoCo durante tanto tiempo como el modelo del mundo y con los mismos escenarios. Pasa del 56 al 68,5 % de giros completados, mediana de tres semillas. Mejora más de lo previsto (se esperaba menos de 10 puntos), pero sigue 20 puntos por debajo de un solo modelo con memoria (88,9 %). Entrenar más en MuJoCo ayuda, pero no explica por sí solo la ventaja del modelo del mundo.
+
+**Dos conjuntos de tres modelos más.** Se entrenaron con otras semillas para ver cuánto depende el resultado de la suerte del entrenamiento. Se cumplen las tres predicciones: los dos superan al planificador en campo sin ruido y en las cuatro físicas no vistas, empatan con él en el simulador propio, y en campo se separan menos de 4 puntos. La sorpresa es que el conjunto del paper es el más prudente de los tres: completa menos giros que los otros dos, pero choca menos. Con la media de los tres, el modelo del mundo completa el 92 % de los giros en campo y entre el 82 y el 95 % en las físicas no vistas. Donde más se separan los conjuntos es en ladera (entre 8 y 9 puntos).
+
+**Figura 3.** Se le dio más margen a la caja de la dinámica para que la flecha no se salga. Está en Overleaf.
+
+**Un modelo del mundo que evita los giros largos (parte E).** Se entrenaron tres variantes a las que cada tramo a partir del quinto les cuesta puntos, y que saben cuántos tramos llevan. En el conjunto de desarrollo se eligió `t20`, en la que cada tramo de más cuesta 20 puntos (completar el giro vale 100). Después se confirmó una sola vez en un examen nuevo, `eval_set_v13`, con 1200 escenarios que nadie había mirado. Se cumplen las cuatro predicciones fijadas antes:
+
+| Giros completados en cinco tramos o menos | `t20` | Planificador | Planificador sin corrección | Modelo del mundo anterior |
+|---|---|---|---|---|
+| Simulador propio | **88,6 %** | 87,0 % | 86,4 % | 82,8 % |
+| MuJoCo, campo | **90,8 %** | 83,1 % | 85,5 % | 84,4 % |
+| Física no vista | **78–93 %** | 64–85 % | 74–84 % | 73–88 % |
+
+- **Se recupera la conclusión perdida.** Con cinco tramos o menos, el modelo del mundo ya no queda por debajo del planificador en el simulador propio, y gana en todo lo demás. En total completa lo mismo que el modelo anterior.
+- **La pega:** en el simulador propio choca más, en el 3,8 % de los escenarios frente al 1,0 % del planificador y el 2,1 % del modelo anterior.
+- **En el paper:** se ha sustituido la frase que decía que al modelo del mundo nunca se le pidió evitar los giros largos, y la frase equivalente de las conclusiones. Las tablas siguen con el examen anterior, como estaba fijado. El resumen no se ha tocado, porque ya está en 248 de las 250 palabras permitidas.
+
+## 21 dic 2026 · El modelo final, con diez conjuntos, y el código preparado para publicarlo
+
+**Diez conjuntos del modelo final.** En la reunión del 17 de diciembre se pidió media y desviación con el mismo número de repeticiones para todo lo que se aprende. Se entrenaron 21 modelos más de `t20`, hasta tener diez conjuntos de tres. Un fallo al reanudar hizo que siete conjuntos entrenaran algo más de lo previsto (entre 5,3 y 6,9 horas en vez de 5,3). Se decidió usarlos tal cual, porque solo sirven para medir la variación, y no salen mejores que los tres primeros.
+
+- **Varían poco.** De un conjunto a otro, el porcentaje de giros completados cambia entre 1 y 2 puntos en casi todas las condiciones (3 y 4,5 en ladera). Una política suelta varía unos 10 puntos.
+- **Con la media se mantienen las conclusiones:** el modelo del mundo supera al planificador en todas las físicas de MuJoCo y choca casi la mitad, y queda unos 2 puntos por debajo en el simulador propio, que es el modelo exacto del planificador.
+- **En el paper:** la tabla final da media ± desviación del modelo del mundo y de F_pert, y un apéndice da cada conjunto. Se resolvieron los comentarios en rojo de los coautores y todas las tablas tienen el mismo tamaño de letra.
+
+**El código, listo para Zenodo.** Para que la revista pueda citar el código con un DOI, se ha preparado una versión publicable en la rama `zenodo`:
+
+- **Todo en inglés:** comentarios, nombres de funciones y variables, archivos y carpetas, también los resultados guardados en el repositorio y las tareas del clúster.
+- **Las cifras no cambian.** Los scripts traducidos dan exactamente los mismos números del paper que los originales (se comprobaron todos, unos 1400 por examen).
+- **Los resultados antiguos siguen sirviendo.** Los modelos guardados se cargan sin cambios, y un script (`scripts/migrate_legacy_runs.py`) pasa a los nombres nuevos las carpetas de resultados que se guardaron con nombres en español.
+- **Nuevo README** que relaciona cada sección del paper con su código, y archivos de licencia y de cita.
+- **Pendiente:** confirmar la licencia con los coautores (se ha puesto MIT de forma provisional), guardar en git y crear la versión en GitHub, que es lo que genera el DOI en Zenodo.

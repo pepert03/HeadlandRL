@@ -1,4 +1,4 @@
-# Solo para fases 5+ (entrenamiento PPO). No necesario para el entorno base.
+# Only for phases 5+ (PPO training). Not needed for the base environment.
 -r requirements.txt
 stable-baselines3>=2.0
 tensorboard>=2.0

@@ -1,4 +1,4 @@
-"""Visor en vivo del entorno (ventana matplotlib interactiva)."""
+"""Live viewer of the environment (interactive matplotlib window)."""
 import sys
 from pathlib import Path
 
@@ -6,11 +6,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import matplotlib
 try:
-    matplotlib.use("TkAgg")  # backend interactivo (ventana)
+    matplotlib.use("TkAgg")  # interactive backend (window)
 except Exception:
     pass
 import matplotlib.pyplot as plt
-import numpy as np
 
 from headland_rl.envs.headland_env import HeadlandTurnEnv
 
@@ -21,8 +20,8 @@ def main(episodes: int = 3, seed: int = 0, pause: float = 0.02):
     ax_img.axis("off")
     img_handle = None
 
-    for ep in range(episodes):
-        obs, _ = env.reset(seed=seed + ep)
+    for episode in range(episodes):
+        obs, _ = env.reset(seed=seed + episode)
         done = False
         while not done and plt.fignum_exists(fig.number):
             act = env.action_space.sample()
@@ -34,15 +33,15 @@ def main(episodes: int = 3, seed: int = 0, pause: float = 0.02):
             else:
                 img_handle.set_data(frame)
             ax_img.set_title(
-                f"ep={ep} step={info['steps']} dpos={info['dpos']:.2f}m "
+                f"ep={episode} step={info['steps']} dpos={info['dpos']:.2f}m "
                 f"{'OK' if info['success'] else info['collision_reason'] if info['collided'] else ''}"
             )
             plt.pause(pause)
         print(
-            f"ep={ep} success={info['success']} collided={info['collided']} "
+            f"ep={episode} success={info['success']} collided={info['collided']} "
             f"({info['collision_reason']}) dpos={info['dpos']:.2f}m"
         )
-    print("Cierra la ventana para terminar.")
+    print("Close the window to finish.")
     plt.show()
 
 

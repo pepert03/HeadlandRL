@@ -1,0 +1,3 @@
+$UVRUN python scripts/derive_exam.py --base data/eval/dev_set_v2.json --relabel --workers $W --end-angle-max 35 --seed 1 --out data/eval/dev_oblique_v1.json
+$UVRUN python scripts/derive_exam.py --base data/eval/dev_set_v2.json --relabel --workers $W --x-margin 1.0 --out data/eval/dev_walls1_v1.json
+$UVRUN python scripts/derive_exam.py --base data/eval/dev_set_v2.json --relabel --workers $W --edge-angle-max 15 --seed 2 --out data/eval/dev_wedge_v1.json

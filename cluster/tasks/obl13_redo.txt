@@ -1,0 +1,1 @@
+for a in m10 p10; do rm -rf runs/zs/oblicuo_$a/oracles/E_pert_obl0/seed_1; SEED=1 EVAL=data/eval/eval_set_v2_oblicuo_$a.json ROOT=runs/zs/oblicuo_$a bash experiments/11_robustness/exam.sh $W base "oracle=E_pert_obl0"; done

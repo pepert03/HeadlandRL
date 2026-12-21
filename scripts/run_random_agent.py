@@ -1,15 +1,14 @@
-"""Smoke test: agente aleatorio sobre el entorno (sin entrenamiento)."""
+"""Smoke test: random agent on the environment (no training)."""
 import argparse
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-import numpy as np
 import yaml
 
 from headland_rl.envs.headland_env import HeadlandTurnEnv
-from headland_rl.envs.params import CropParams, DomainRanges, InitNoise, VehicleParams
+from headland_rl.envs.params import CropParams, InitNoise, VehicleParams
 
 
 def load_config(path: str | None) -> dict:
@@ -38,9 +37,8 @@ def main():
         fixed_crop=CropParams(**cfg.get("fixed_crop", {})) if cfg.get("fixed_crop") else None,
         init_noise=InitNoise(**cfg.get("init_noise", {})) if cfg.get("init_noise") else None,
     )
-    rng = np.random.default_rng(args.seed)
-    for ep in range(args.episodes):
-        obs, info = env.reset(seed=args.seed + ep)
+    for episode in range(args.episodes):
+        obs, info = env.reset(seed=args.seed + episode)
         done = False
         ret, steps = 0.0, 0
         while not done:
@@ -50,7 +48,7 @@ def main():
             steps += 1
             done = term or trunc
         print(
-            f"ep={ep} steps={steps} ret={ret:.2f} success={info['success']} "
+            f"ep={episode} steps={steps} ret={ret:.2f} success={info['success']} "
             f"collided={info['collided']}({info['collision_reason']}) "
             f"dpos={info['dpos']:.2f}m dtheta={info['dtheta_deg']:.1f}deg "
             f"Rmin={info['R_min']:.2f}m H={env.get_params().crop.headland_width:.2f}m"
@@ -60,7 +58,7 @@ def main():
     import matplotlib.pyplot as plt
 
     plt.imsave("runs/smoke_last_frame.png", img)
-    print("Frame guardado en runs/smoke_last_frame.png, obs_dim:", env.observation_space.shape)
+    print("Frame saved to runs/smoke_last_frame.png, obs_dim:", env.observation_space.shape)
 
 
 if __name__ == "__main__":

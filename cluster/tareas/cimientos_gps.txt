@@ -1,3 +1,0 @@
-bash experiments/11_robustez/examen.sh $W "gps gps_ambas gps2" "octava"
-bash experiments/11_robustez/examen.sh $W "gps gps_ambas gps2" "fpert clasico"
-bash experiments/11_robustez/examen.sh $W "gps gps_ambas" "sinpol"

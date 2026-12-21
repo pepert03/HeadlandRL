@@ -1,0 +1,1 @@
+$UVRUN python scripts/derive_exam.py --base data/eval/dev_set_v2.json --x-margin 6 --relabel --workers $W --out data/eval/dev_set_v2_walls6.json && $UVRUN python experiments/archive/37_bulb_turn/annotate.py --exam data/eval/dev_set_v2_walls6.json --workers $W
